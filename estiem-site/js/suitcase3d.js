@@ -1477,12 +1477,13 @@
       });
     }
 
-    // Ticket Popover events — let data-calc/data-info/data-visa bubble natively to app.js, with direct fallback!
+    // Ticket Popover events — handle directly & synchronously so Safari/WebKit never drops clicks on hide
     if (state.ticketPop) {
       bind(state.ticketPop, "pointerdown", function (e) { e.stopPropagation(); });
       bind(state.ticketPop, "click", function (e) {
         var navBtn = e.target.closest("[data-tp]");
         if (navBtn) {
+          e.preventDefault();
           e.stopPropagation();
           var act = navBtn.dataset.tp;
           if (act === "close") { state.ticketPopOpen = false; state.ticketPop.hidden = true; }
@@ -1492,25 +1493,24 @@
         }
         var actBtn = e.target.closest("[data-tp-action]");
         if (actBtn) {
+          e.preventDefault();
+          e.stopPropagation();
           var kind = actBtn.dataset.tpAction;
           var evId = actBtn.dataset.calc || actBtn.dataset.info || actBtn.dataset.visa || "";
           state.ticketPopOpen = false;
           state.ticketPop.hidden = true;
-          // Do NOT stopPropagation so app.js global [data-calc]/[data-info]/[data-visa] handles it natively!
-          // Safety fallback in case a dialog did not open synchronously:
-          setTimeout(function () {
-            var dlgEl = document.getElementById("dlg");
-            var vsdEl = document.getElementById("vsd");
-            if (kind === "calc" && !(dlgEl && dlgEl.open)) {
-              if (window.ESTIEM_UI && window.ESTIEM_UI.openCalc) window.ESTIEM_UI.openCalc(evId);
-              if (!(dlgEl && dlgEl.open)) location.hash = "#/travel";
-            } else if (kind === "info" && !(dlgEl && dlgEl.open)) {
-              if (window.ESTIEM_UI && window.ESTIEM_UI.openInfo) window.ESTIEM_UI.openInfo(evId);
-              if (!(dlgEl && dlgEl.open)) location.hash = "#/travel";
-            } else if (kind === "visa" && !(vsdEl && vsdEl.open)) {
-              if (window.ESTIEM_UI && window.ESTIEM_UI.openVisa) window.ESTIEM_UI.openVisa(evId);
-            }
-          }, 0);
+          var dlgEl = document.getElementById("dlg");
+          var vsdEl = document.getElementById("vsd");
+          if (kind === "calc") {
+            if (window.ESTIEM_UI && window.ESTIEM_UI.openCalc) window.ESTIEM_UI.openCalc(evId);
+            if (!(dlgEl && dlgEl.open)) location.hash = "#/travel";
+          } else if (kind === "info") {
+            if (window.ESTIEM_UI && window.ESTIEM_UI.openInfo) window.ESTIEM_UI.openInfo(evId);
+            if (!(dlgEl && dlgEl.open)) location.hash = "#/travel";
+          } else if (kind === "visa") {
+            if (window.ESTIEM_UI && window.ESTIEM_UI.openVisa) window.ESTIEM_UI.openVisa(evId);
+            if (!(vsdEl && vsdEl.open)) location.hash = "#/guide";
+          }
         }
       });
     }
