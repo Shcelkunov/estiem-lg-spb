@@ -178,8 +178,12 @@ header.top .tabs {
   align-items: center;
   gap: 2px;
   margin: 0 auto;
+  padding: 4px 2px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+@media (min-width: 981px) {
+  header.top .tabs { overflow: visible; }
 }
 header.top .tabs::-webkit-scrollbar { display: none; }
 
@@ -187,10 +191,13 @@ header.top .tabs a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 8px 13px;
-  border-radius: 999px;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 8px 14px;
+  border-radius: 999px !important;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.2 !important;
   color: var(--ink-muted) !important;
   background: transparent !important;
   white-space: nowrap;
@@ -202,12 +209,14 @@ header.top .tabs a:active { transform: scale(0.97); }
 header.top .tabs a.on {
   color: #ffffff !important;
   background: #123f30 !important;
-  box-shadow: 0 4px 12px -4px rgba(18, 63, 48, 0.45);
+  border-radius: 999px !important;
+  box-shadow: 0 4px 12px -4px rgba(18, 63, 48, 0.45) !important;
 }
 body.dark header.top .tabs a.on {
   color: #0f2a1d !important;
   background: var(--accent-lime) !important;
-  box-shadow: 0 4px 14px -4px rgba(198, 238, 82, 0.35);
+  border-radius: 999px !important;
+  box-shadow: 0 4px 14px -4px rgba(198, 238, 82, 0.35) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -265,7 +274,7 @@ header.top .lang button {
   min-width: 34px;
   height: 28px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: 999px !important;
   border: 0 !important;
   font-family: var(--ft-mono);
   font-size: 11px;
