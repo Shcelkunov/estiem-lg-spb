@@ -495,7 +495,7 @@ body #view:not(.pg-home) .clubGuide :is(.guideSectionHead,.guideQuestions) h2 {
 .guideLinks { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 0; }
 .preservedGuide { margin-inline: calc((min(1220px, 100vw - 56px) - 100vw) / 2); }
 .preservedGuide .gd-fs { margin-inline: auto; }
-.guideQuestions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 34px; }
+.guideQuestions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 760px; }
 .guideQuestions .ask { margin-top: 18px; }
 .guideQuestions label { display: block; margin-bottom: 8px; font-weight: 750; }
 .guideQuestions input { width: 100%; color: inherit; background: var(--card); border: 1px solid var(--guide-rule); border-radius: 8px; padding: 12px; font-size: 16px; }

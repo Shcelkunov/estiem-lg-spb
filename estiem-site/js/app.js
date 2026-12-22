@@ -1700,7 +1700,7 @@ document.addEventListener("change",async ev=>{
 function voyagePage(shown,chips){
  const mode=section(),browse=!["mine","compare"].includes(mode);
  book.compare=book.compare.filter(id=>eventBy(id)&&estimate(eventBy(id)));
- return `<div class="voy"><header class="vhero"><div class="wrap"><div><small>ESTIEM SPb &nbsp; / &nbsp; ${bi("Из Петербурга","From St Petersburg")}</small><h1>${esc(tr("t_h"))}</h1></div>${modeBar()}</div></header><section class="blk"><div class="wrap">${browse?assistPanel("travel")+`<details class="vfilters" ${mode==="list"&&matchMedia("(min-width:760px)").matches?"open":""}><summary>${bi("Фильтры","Filters")} · ${esc(tr("tag_"+evTag))} (‌${shown.length})</summary><div class="filters" role="group">${chips}</div></details>`:""}
+ return `<div class="voy"><header class="vhero"><div class="wrap"><div><small>ESTIEM SPb &nbsp; / &nbsp; ${bi("Из Петербурга","From St Petersburg")}</small><h1>${esc(tr("t_h"))}</h1></div>${modeBar()}</div></header><section class="blk"><div class="wrap">${browse?`<details class="vfilters" ${mode==="list"&&matchMedia("(min-width:760px)").matches?"open":""}><summary>${bi("Фильтры","Filters")} · ${esc(tr("tag_"+evTag))} (‌${shown.length})</summary><div class="filters" role="group">${chips}</div></details>`:""}
  ${mode==="mine"?myTrips():mode==="compare"?priceTable():!shown.length?esc(tr("t_empty")):mode==="map"?mapPanel(shown):mode==="dates"?agenda(shown):'<div class="mag">'+shown.map(eventCard).join("")+'</div>'}`;
 }
 function placePins(){
@@ -2263,9 +2263,10 @@ function pageGuide() {
       <section class="preservedGuide gx" id="guide-passports">${classicPassports()}</section>
       <section class="preservedGuide gx" id="guide-region">${classicRegion()}</section>
       <section class="guideQuestions">
-        <div><h2>${bi("Остались вопросы?","Still have a question?")}</h2>${assistPanel("guide")}</div>
-        <div><label for="guide-search">${bi("Словарь ESTIEM","ESTIEM glossary")}</label>
-          <input id="guide-search" type="search" placeholder="${bi("Например, Local Responsible","For example, Local Responsible")}">
+        <div>
+          <h2>${bi("Словарь ESTIEM","ESTIEM glossary")}</h2>
+          <label for="guide-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${bi("Словарь ESTIEM","ESTIEM glossary")}</label>
+          <input id="guide-search" type="search" placeholder="${bi("Например, Local Responsible","For example, Local Responsible")}" style="margin-top:16px">
           <p id="guide-empty" hidden>${bi("Ничего не найдено","No matches")}</p>
           <div id="guide-glossary">${(S.guide.glossary || []).map(([term, body], i) => `<details class="guideDefinition" id="guide-term-${i}"><summary>${esc(term)}</summary><p>${esc(gT(body))}</p></details>`).join("")}</div>
         </div>
@@ -3453,7 +3454,6 @@ function openInfo(id) {
     '<p'+(ev.descAuto?' lang="en"':'')+'>'+esc(L(ev.desc))+'</p>' +
     '<p class="event-note">'+esc(saved?(saved.note?L(saved.note):missing):"")+'</p></div></div>' +
     tripOptions(ev)+'<table class="info-t">' + rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join("") + '</table>' +
-    (ev.portalId && byPeriod(ev)!=="past" ? assistPanel("fit",ev)+assistPanel("motivation",ev) : "") +
     visaRow(city) + (ev.online ? '<p class="hint">' + esc(tr("t_online_note")) + '</p>' : "") +
     '<div class="links">' + (hasRoute ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + '</button>' : "") +
     (ev.link && (ev.portalId||byPeriod(ev)!=="past") ? '<a class="btn '+(hasRoute?"line":"pri")+'" href="' + esc(ev.link) + '" target="_blank" rel="noopener">' + esc(tr("i_link")) + '</a>' : "") + '</div></div>';
