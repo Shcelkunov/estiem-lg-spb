@@ -75,10 +75,12 @@
     var c = document.createElement("canvas");
     c.width = 256; c.height = 256;
     var ctx = c.getContext("2d");
-    var g = ctx.createRadialGradient(128, 128, 12, 128, 128, 122);
-    g.addColorStop(0, "rgba(8, 22, 16, 0.42)");
-    g.addColorStop(0.55, "rgba(8, 22, 16, 0.16)");
-    g.addColorStop(1, "rgba(8, 22, 16, 0)");
+    var g = ctx.createRadialGradient(128, 128, 6, 128, 128, 104);
+    g.addColorStop(0, "rgba(16, 52, 38, 0.28)");
+    g.addColorStop(0.32, "rgba(16, 52, 38, 0.14)");
+    g.addColorStop(0.62, "rgba(16, 52, 38, 0.04)");
+    g.addColorStop(0.86, "rgba(16, 52, 38, 0)");
+    g.addColorStop(1, "rgba(16, 52, 38, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
     var tex = new T.CanvasTexture(c);
@@ -879,13 +881,13 @@
     var brassMat = new T.MeshStandardMaterial({ color: 0xc9a34e, roughness: 0.36, metalness: 0.84, envMapIntensity: 0.9 });
     var darkMat = new T.MeshStandardMaterial({ color: 0x2a2f2c, roughness: 0.76, metalness: 0.12 });
 
-    // Soft contact shadow plane
+    // Soft compact under-wheel contact shadow (fades cleanly to zero well inside canvas bounds)
     var shadowPlane = new T.Mesh(
-      new T.PlaneGeometry(3.8, 3.8),
-      new T.MeshBasicMaterial({ map: makeShadowTex(), transparent: true, opacity: 0.65, depthWrite: false })
+      new T.PlaneGeometry(2.55, 1.45),
+      new T.MeshBasicMaterial({ map: makeShadowTex(), transparent: true, opacity: 0.55, depthWrite: false })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0, -1.66, 0);
+    shadowPlane.position.set(0, -1.61, -0.06);
     scene.add(shadowPlane);
 
     var root = new T.Group();
@@ -1275,13 +1277,13 @@
         keyLight.color.setHex(0xffe9c2); keyLight.intensity = 1.65;
         rimLight.color.setHex(0xc6ee52); rimLight.intensity = 1.25;
         renderer.toneMappingExposure = 1.05;
-        shadowPlane.material.opacity = 0.9;
+        shadowPlane.material.opacity = 0.42;
       } else {
         hemi.color.setHex(0xf6fbf7); hemi.groundColor.setHex(0x3b4d42); hemi.intensity = 0.92;
         keyLight.color.setHex(0xfff6e8); keyLight.intensity = 1.55;
         rimLight.color.setHex(0x9bd7b6); rimLight.intensity = 0.72;
         renderer.toneMappingExposure = 0.98;
-        shadowPlane.material.opacity = 0.65;
+        shadowPlane.material.opacity = 0.55;
       }
     }
     syncTheme(!!(UI && UI.isDark && UI.isDark()));
