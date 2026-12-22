@@ -359,12 +359,12 @@ function pageHome() {
     '<span class="wh-b">' + esc(L({ ru: "Смотреть итоги года", en: "Watch the year recap" })) + ' →</span></div>' +
     '<div class="wh-r" aria-hidden="true"><img src="img/spb/isaac.jpg" alt=""><i class="a"></i></div></a></div></section>';
 
-  var statsBlk = '<section class="blk alt hx-dark">' + hxContour({ cls: "d1", w: 600, h: 600, cx: 40, cy: 520, r0: 30, step: 12, n: 26, a1: .18, a2: .1, a3: .06, ph: [1.1, .2, 2.7] }) + '<div class="wrap"><div class="net-h"><img class="est-badge" src="img/brand/estiem-logo.jpg" alt="ESTIEM"><h2>' + esc(tr("net_h")) + '</h2></div><div class="stats" style="margin-top:14px">' +
+  var statsBlk = '<section class="blk alt hx-dark">' + hxContour({ cls: "d1", w: 600, h: 600, cx: 40, cy: 520, r0: 30, step: 12, n: 26, a1: .18, a2: .1, a3: .06, ph: [1.1, .2, 2.7] }) + '<div class="wrap"><div class="net-h"><img class="est-badge" src="img/brand/estiem-logo.jpg" alt="ESTIEM"><h2>' + esc(tr("net_h")) + '</h2></div><div class="stats">' +
     '<div class="stat"><b class="num" data-to="1990" data-plain="1" data-suffix="">1990</b><span>' + esc(tr("st_year")) + '</span></div>' +
     '<div class="stat"><b class="num" data-to="' + netCities() + '" data-plain="0" data-suffix="">' + esc(String(netCities())) + '</b><span>' + esc(tr("st_lgs")) + '</span></div>' +
     '<div class="stat"><b class="num" data-to="' + (S.network || []).length + '" data-plain="0" data-suffix="">' + esc(String((S.network || []).length)) + '</b><span>' + esc(tr("st_countries")) + '</span></div>' +
     '<div class="stat"><b class="num" data-to="10000" data-plain="0" data-suffix="+">' + esc(nf(10000) + "+") + '</b><span>' + esc(tr("st_students")) + '</span></div>' +
-  '</div><p class="note" style="margin-top:10px">' + esc(tr("net_src")) + '</p></div></section>';
+  '</div></div></section>';
 
   var partnerCta = '<section class="blk"><div class="wrap"><div class="cta cta-art"><div><h2>' + esc(tr("partner_h")) + '</h2><p>' + esc(tr("partner_p")) + '</p><a class="btn pri" style="margin-top:18px" href="#/partners">' + esc(tr("partner_btn")) + '</a></div>' +
     '<img class="cta-svg" src="img/brand/spb-bridges.svg" alt=""></div></div></section>';
