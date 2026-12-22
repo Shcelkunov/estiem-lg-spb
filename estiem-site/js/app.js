@@ -1060,45 +1060,59 @@ function visaBadge(city) {
 }
 function eventCard(ev) {
   var city = ev.city ? S.cities[ev.city] : null, online = !!ev.online, hasRoute = !!(city && S.cityRoutes[city.key]);
-  var sticker = !online ? findLgSticker(ev, city) : null;
+  var hasVisa = !!(city && S.visa && S.visa.countries[city.country.en]);
   var place = city
     ? flag(city.flag) + '<span>' + esc(L(city.name)) + ', ' + esc(L(city.country)) + '</span>'
     : ev.placeText ? '<span>🌍 ' + esc(L(ev.placeText)) + '</span>' : online ? '<span>🌐 ' + esc(tr("t_online")) + '</span>' : '<span>' + esc(tr("t_city_tbd")) + '</span>';
-  var cover = city ? (city.photo ? ph(city.photo, L(city.name), "", city.tint, ' data-idx="' + S.events.filter(function (e) { return e.city === ev.city; }).indexOf(ev) + '" data-wiki="' + esc(city.wiki || "") + '" data-local="' + esc(city.photo) + '"')
-    : '<div class="ph" style="--tint:' + city.tint + '" data-idx="' + S.events.filter(function (e) { return e.city === ev.city; }).indexOf(ev) + '" data-wiki="' + esc(city.wiki || "") + '"><span class="ph-label">' + esc(L(city.name)) + '</span></div>')
-    : ph(ev.logo, ev.type, "", "#1b4234");
+  var savedPhoto = window.EVENT_DETAILS[ev.portalId]?.photos?.[0];
+  var coverSrc = savedPhoto || ev.cover || (city && city.photo) || ev.logo;
+  var alterra = ev.portalId === 7100;
+  var tint = (city && city.tint) || "#1b4234";
+  var cover = coverSrc && typeof coverSrc === "string"
+    ? ph(alterra ? (ev.logo || coverSrc) : coverSrc, L(ev.title), "", alterra ? "#105399" : tint, (!savedPhoto && !ev.cover && city ? ' data-wiki="' + esc(city.wiki || "") + '"' : ""))
+    : '<div class="ph" style="--tint:' + tint + '"><span class="ph-label">' + esc(city ? L(city.name) : L(ev.title)) + '</span></div>';
+  var past = byPeriod(ev) === "past";
   var chipKey = ev.status === "ok" ? "st_ok" : ev.status === "candidate" ? "st_candidate" : "st_tbd";
-  const shot=window.EVENT_DETAILS[ev.portalId]?.photos?.[0] || ev.cover;
-  if(shot && typeof shot==="string")cover=ph(shot,L(ev.title),"","#1b4234");
-  var alterra=ev.portalId===7100;
-  var badge=esc(byPeriod(ev)==="past"?tr("tag_past"):tr(chipKey));
-  var routeStrip = hasRoute && city
-    ? '<div class="ev-rstrip"><span class="ev-leg"><b>LED</b><i aria-hidden="true">✈</i><b>' + esc(city.iata || "EU") + '</b></span>' + visaBadge(city) + '</div>'
+  var badge = esc(past ? tr("tag_past") : tr(chipKey));
+  var dotCls = past ? "is-past" : ev.status === "ok" ? "is-ok" : ev.status === "candidate" ? "is-candidate" : "is-tbd";
+  var fav = !!entry(ev).fav;
+  var routeTxt = hasRoute && city
+    ? '<span class="ev-route"><b>LED</b><i aria-hidden="true">→</i><b>' + esc(city.iata || "EU") + '</b></span>'
     : online
-      ? '<div class="ev-rstrip is-online"><span class="ev-leg"><b>ONLINE</b></span><span class="vb vb-free">' + esc(bi("Из любой точки", "Anywhere")) + '</span></div>'
-      : "";
+      ? '<span class="ev-route is-online"><b>ONLINE</b></span>'
+      : '<span class="ev-route"><b>' + esc(ev.type || "ESTIEM") + '</b></span>';
+  var visaPill = hasRoute && city ? visaBadge(city) : (online ? '<span class="vb vb-free">' + esc(bi("Из любой точки", "Anywhere")) + '</span>' : "");
+  var applyTxt = ev.deadline ? application(ev) : (past ? bi("Закрыты", "Closed") : bi("Уточняется", "TBC"));
+  var feeTxt = online ? bi("Бесплатно", "Free") : L(ev.feeText);
+  var icCal = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+  var icClock = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>';
+  var icFee = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+  var icHeart = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
   return '<article class="ev" data-event-card="' + esc(ev.id) + '">' +
-    (alterra ? '<div class="ev-cover alterra-preview">'+ph(ev.logo,L(ev.title),"","#105399")+'</div>' :
-    '<div class="ev-cover">' + cover +
-      (!city || shot ? "" : '<div class="ev-logo">' + ph(ev.logo, ev.type, "", "#1b4234") + '</div>') +
-      (sticker ? '<span class="ev-lgst" title="' + esc(ev.org || ("LG " + L(city.name))) + '"><img src="' + esc(sticker.image) + '" alt="" width="34" height="34" loading="lazy"></span>' : "") +
-      '<span class="ev-chip ' + esc(ev.status) + '">' + badge + '</span>' +
-      '<div class="ev-place">' + place + '</div></div>') +
+    '<div class="ev-cover' + (alterra ? ' alterra-preview' : '') + '">' + cover +
+      '<div class="ev-place">' + place + '</div>' +
+    '</div>' +
     '<div class="ev-body">' +
-      (alterra ? '<div class="alterra-place">'+place+'<small>'+badge+'</small></div>' : "") +
-      routeStrip +
-      '<div class="ev-tags">' + tagChip(ev) + (online && ev.tag !== "online" ? '<span class="tag t-online">' + esc(tr("tag_online")) + '</span>' : "") + '</div>' +
+      '<div class="ev-toprow">' + routeTxt +
+        '<div class="ev-pills">' + visaPill + tagChip(ev) + (online && ev.tag !== "online" ? '<span class="tag t-online">' + esc(tr("tag_online")) + '</span>' : "") + '</div>' +
+      '</div>' +
       '<h3>' + esc(L(ev.title)) + '</h3>' +
-      '<div class="ev-meta"><b>' + esc(tr("t_dates")) + ':</b> ' + esc(evDatesText(ev)) + '</div>' +
-      (ev.deadline ? '<div class="ev-meta application'+(stillOpen(ev)?' accepting':'')+'"><b>'+esc(tr("apply_period"))+'</b> '+esc(application(ev))+'</div>' : "") +
-      (online?"":'<div class="ev-meta"><b>' + esc(tr("t_fee")) + ':</b> ' + esc(L(ev.feeText)) + '</div>') +
-      '<div class="vprice"><div><small>'+bi("Вся поездка","Trip total")+'</small><strong>'+fareLabel(ev)+'</strong></div>'+choice(ev)+'</div>' +
+      '<div class="ev-grid">' +
+        '<div class="ev-cell"><span class="ev-clab">' + icCal + ' ' + esc(tr("t_dates")) + '</span><b class="ev-cval">' + esc(evDatesText(ev)) + '</b></div>' +
+        '<div class="ev-cell"><span class="ev-clab">' + icClock + ' ' + esc(bi("Заявки", "Apply")) + '</span><b class="ev-cval' + (stillOpen(ev) ? ' is-open' : '') + '">' + esc(applyTxt) + '</b></div>' +
+        '<div class="ev-cell"><span class="ev-clab">' + icFee + ' ' + esc(tr("t_fee")) + '</span><b class="ev-cval">' + esc(feeTxt) + '</b></div>' +
+        '<div class="ev-cell"><span class="ev-clab"><i class="ev-sdot ' + dotCls + '" aria-hidden="true"></i> ' + esc(bi("Статус", "Status")) + '</span><b class="ev-cval">' + badge + '</b></div>' +
+      '</div>' +
+      '<div class="vprice">' +
+        '<div class="ev-total"><small>' + esc(bi("ВСЯ ПОЕЗДКА", "TRIP TOTAL")) + '</small><strong>' + fareLabel(ev) + '</strong></div>' +
+        '<button type="button" class="ev-fav" data-fav="' + esc(ev.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(bi("В избранное", "Favourite")) + '">' + icHeart + '</button>' +
+      '</div>' +
       '<div class="ev-actions">' +
         '<button class="btn line" type="button" data-info="' + esc(ev.id) + '">' + esc(tr("t_info")) + '</button>' +
-        (city && S.visa && S.visa.countries[city.country.en] ? '<button class="btn line" type="button" data-visa="' + esc(ev.id) + '">' + esc(tr("vz_btn")) + '</button>' : "") +
+        (hasVisa ? '<button class="btn line" type="button" data-visa="' + esc(ev.id) + '">' + esc(tr("vz_btn")) + '</button>' : "") +
         (hasRoute
-          ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + '</button>'
-          : ev.portalId ? '<a class="btn pri" target="_blank" rel="noopener" href="'+esc(ev.link)+'">ESTIEM ↗</a>' : online ? '<span class="btn dis">' + esc(tr("t_online")) + '</span>' : '<span class="btn pri dis">' + esc(tr("t_calc_off")) + '</span>') +
+          ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + ' <span aria-hidden="true">→</span></button>'
+          : ev.portalId ? '<a class="btn pri" target="_blank" rel="noopener" href="' + esc(ev.link) + '">ESTIEM ↗</a>' : online ? '<span class="btn dis">' + esc(tr("t_online")) + '</span>' : '<span class="btn pri dis">' + esc(tr("t_calc_off")) + '</span>') +
       '</div>' +
     '</div></article>';
 }
@@ -1640,7 +1654,10 @@ document.addEventListener("click",ev=>{
    remember(e,{fav:!entry(e).fav});
    if(section()==="mine")render(false);
    document.querySelectorAll("[data-fav]").forEach(btn=>{
-     if(btn.dataset.fav===e.id){btn.textContent=entry(e).fav?"♥":"♡";btn.setAttribute("aria-pressed",!!entry(e).fav)}
+     if(btn.dataset.fav===e.id){
+       btn.setAttribute("aria-pressed",!!entry(e).fav);
+       if(!btn.classList.contains("ev-fav"))btn.textContent=entry(e).fav?"♥":"♡";
+     }
    });
  }else if(d.compare){
    const id=d.compare;
