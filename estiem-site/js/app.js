@@ -182,128 +182,228 @@ function heroBarcodeSvg() {
   return '<svg class="tk-bar" viewBox="0 0 ' + x + ' 22" preserveAspectRatio="none" aria-hidden="true">' + rects + '</svg>';
 }
 function spbPalaceBridgeSvg() {
-  function trussSpan(x0, x1) {
-    var mid = (x0 + x1) / 2, w = x1 - x0;
-    var struts = "";
-    for (var k = 1; k <= 7; k++) {
-      var t = k / 8, x = x0 + w * t;
-      var yArch = 226 + (4 * t * (1 - t)) * (-32) + 28;
-      var nx = x0 + w * ((k + 1) / 8);
-      var ny = 226 + (4 * ((k + 1) / 8) * (1 - (k + 1) / 8)) * (-32) + 28;
-      struts += '<line x1="' + x.toFixed(1) + '" y1="226" x2="' + x.toFixed(1) + '" y2="' + yArch.toFixed(1) + '"/>';
-      if (k < 7) struts += '<line x1="' + x.toFixed(1) + '" y1="226" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" opacity=".55"/>';
+  function windowRow(x0, x1, y, step, w, h) {
+    var out = "";
+    for (var x = x0; x < x1 - w; x += step) {
+      out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + h + '" rx="' + (w * 0.25).toFixed(1) + '"/>';
     }
-    return '<path class="spb-arch-path" d="M' + x0 + ' 254 Q' + mid + ' 190 ' + x1 + ' 254"/>' +
-      '<path class="spb-arch-inner" d="M' + x0 + ' 260 Q' + mid + ' 200 ' + x1 + ' 260"/>' +
-      '<g class="spb-struts">' + struts + '</g>';
+    return out;
   }
-  function lampPost(x) {
-    return '<g class="spb-candelabra" transform="translate(' + x + ' 222)">' +
-      '<path d="M-4 0 H4 L2 -22 H-2 Z" fill="currentColor"/>' +
-      '<path d="M0 -22 V-40 M0 -30 C-10 -30 -14 -24 -14 -19 M0 -30 C10 -30 14 -24 14 -19" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
-      '<circle class="spb-lamp" cx="0" cy="-43" r="4.4"/>' +
-      '<circle class="spb-lamp" cx="-14" cy="-21" r="3.4"/>' +
-      '<circle class="spb-lamp" cx="14" cy="-21" r="3.4"/>' +
-      '<rect class="spb-reflect" x="-6" y="54" width="12" height="34" rx="6"/>' +
+  function fixedSpan(x0, x1) {
+    var w = x1 - x0, mid = (x0 + x1) / 2;
+    var n = 10;
+    var deckY = 205, railTop = 189, springY = 256, crownY = 219;
+    function archY(t) {
+      var u = 1 - t;
+      return u * u * springY + 2 * u * t * (2 * crownY - springY) + t * t * springY;
+    }
+    var truss = "", balusters = "";
+    for (var i = 0; i < n; i++) {
+      var t0 = i / n, t1 = (i + 1) / n;
+      var xa = x0 + w * t0, xb = x0 + w * t1;
+      var ya = archY(t0), yb = archY(t1);
+      if (i > 0) truss += '<line x1="' + xa.toFixed(1) + '" y1="' + deckY + '" x2="' + xa.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
+      truss += '<line x1="' + xa.toFixed(1) + '" y1="' + deckY + '" x2="' + xb.toFixed(1) + '" y2="' + yb.toFixed(1) + '" opacity=".85"/>';
+      truss += '<line x1="' + xa.toFixed(1) + '" y1="' + ya.toFixed(1) + '" x2="' + xb.toFixed(1) + '" y2="' + deckY + '" opacity=".6"/>';
+    }
+    for (var r = x0 + 6; r < x1 - 4; r += 6) {
+      balusters += '<line x1="' + r.toFixed(1) + '" y1="' + railTop + '" x2="' + r.toFixed(1) + '" y2="198"/>';
+    }
+    var ctrlY = 2 * crownY - springY;
+    return '<g class="spb-span">' +
+      /* Delicate cast-iron parapet railing */
+      '<line class="spb-rail" x1="' + x0 + '" y1="' + railTop + '" x2="' + x1 + '" y2="' + railTop + '" stroke-width="1.6"/>' +
+      '<line class="spb-rail" x1="' + x0 + '" y1="193" x2="' + x1 + '" y2="193" stroke-width="0.9" opacity=".65"/>' +
+      '<g class="spb-baluster" stroke-width="1">' + balusters + '</g>' +
+      /* Arch spandrel steel lattice */
+      '<g class="spb-truss" stroke-width="1.45">' + truss + '</g>' +
+      /* Cast-iron lower arch chord + shadowed flange */
+      '<path class="spb-iron-dark" d="M' + x0 + ' ' + (springY + 5) + ' Q' + mid.toFixed(1) + ' ' + (ctrlY + 5) + ' ' + x1 + ' ' + (springY + 5) + ' L' + x1 + ' ' + (springY - 3) + ' Q' + mid.toFixed(1) + ' ' + (ctrlY - 3) + ' ' + x0 + ' ' + (springY - 3) + ' Z"/>' +
+      '<path class="spb-iron-hi-line" d="M' + x0 + ' ' + (springY - 2) + ' Q' + mid.toFixed(1) + ' ' + (ctrlY - 2) + ' ' + x1 + ' ' + (springY - 2) + '" fill="none" stroke-width="1.4"/>' +
+      /* Horizontal deck girder + sunlit top bevel */
+      '<rect class="spb-iron-body" x="' + x0 + '" y="198" width="' + w + '" height="14"/>' +
+      '<rect class="spb-iron-dark" x="' + x0 + '" y="209" width="' + w + '" height="4"/>' +
+      '<line class="spb-iron-hi-line" x1="' + x0 + '" y1="198.8" x2="' + x1 + '" y2="198.8" stroke-width="1.4"/>' +
+      '<line class="spb-iron-hi-line" x1="' + x0 + '" y1="204.5" x2="' + x1 + '" y2="204.5" stroke-width="0.8" opacity=".45"/>' +
     '</g>';
   }
-  function wingTruss(dir) {
-    // dir = 1 (left wing 549 -> 718), dir = -1 (right wing 891 -> 722)
-    var x0 = dir === 1 ? 549 : 891;
-    var x1 = dir === 1 ? 718 : 722;
+  function basculeWing(dir) {
+    // Left wing: 582 -> 719.5 (pivot 582, 210); Right wing: 858 -> 720.5 (pivot 858, 210)
+    var x0 = dir === 1 ? 582 : 858;
+    var x1 = dir === 1 ? 719.5 : 720.5;
     var len = Math.abs(x1 - x0);
-    var struts = "", rails = "";
-    for (var i = 1; i <= 7; i++) {
-      var t = i / 8;
-      var x = x0 + dir * len * t;
-      var yBot = 256 - Math.pow(t, 0.72) * 28;
-      struts += '<line x1="' + x.toFixed(1) + '" y1="226" x2="' + x.toFixed(1) + '" y2="' + yBot.toFixed(1) + '"/>';
-      if (i < 7) {
-        var nx = x0 + dir * len * ((i + 1) / 8);
-        var ny = 256 - Math.pow((i + 1) / 8, 0.72) * 28;
-        struts += '<line x1="' + x.toFixed(1) + '" y1="226" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" opacity=".55"/>';
-      }
-      rails += '<line x1="' + x.toFixed(1) + '" y1="219" x2="' + x.toFixed(1) + '" y2="226"/>';
+    var n = 8;
+    var deckY = 205, railTop = 189, springY = 255, crownY = 221;
+    function archY(t) {
+      return crownY + (springY - crownY) * Math.pow(1 - t, 1.8);
     }
-    var cx = x0 + dir * len * 0.45;
+    var truss = "", balusters = "", botD = "M" + x0 + " " + (springY + 5);
+    var topPts = [];
+    for (var i = 0; i <= n; i++) {
+      var t = i / n;
+      var x = x0 + dir * len * t;
+      var y = archY(t);
+      if (i > 0) botD += " L" + x.toFixed(1) + " " + (y + 5).toFixed(1);
+      topPts.push([x, y - 2.5]);
+    }
+    for (var j = topPts.length - 1; j >= 0; j--) {
+      botD += " L" + topPts[j][0].toFixed(1) + " " + topPts[j][1].toFixed(1);
+    }
+    botD += " Z";
+    var hiD = "M" + topPts[0][0].toFixed(1) + " " + topPts[0][1].toFixed(1);
+    for (var h = 1; h < topPts.length; h++) hiD += " L" + topPts[h][0].toFixed(1) + " " + topPts[h][1].toFixed(1);
+
+    for (var k = 0; k < n; k++) {
+      var t0 = k / n, t1 = (k + 1) / n;
+      var xa = x0 + dir * len * t0, xb = x0 + dir * len * t1;
+      var ya = archY(t0), yb = archY(t1);
+      if (k > 0) truss += '<line x1="' + xa.toFixed(1) + '" y1="' + deckY + '" x2="' + xa.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
+      truss += '<line x1="' + xa.toFixed(1) + '" y1="' + deckY + '" x2="' + xb.toFixed(1) + '" y2="' + yb.toFixed(1) + '" opacity=".85"/>';
+      truss += '<line x1="' + xa.toFixed(1) + '" y1="' + ya.toFixed(1) + '" x2="' + xb.toFixed(1) + '" y2="' + deckY + '" opacity=".6"/>';
+    }
+    for (var b = 5; b < len - 3; b += 6) {
+      var bx = x0 + dir * b;
+      balusters += '<line x1="' + bx.toFixed(1) + '" y1="' + railTop + '" x2="' + bx.toFixed(1) + '" y2="198"/>';
+    }
+    var gx = Math.min(x0, x1);
     return '<g class="spb-wing ' + (dir === 1 ? "spb-wing-l" : "spb-wing-r") + '">' +
-      '<line x1="' + x0 + '" y1="219" x2="' + x1 + '" y2="219" stroke="currentColor" stroke-width="1.6" opacity=".7"/>' +
-      '<g stroke="currentColor" stroke-width="1.3" opacity=".55">' + rails + '</g>' +
-      '<line x1="' + x0 + '" y1="226" x2="' + x1 + '" y2="226" stroke="url(#spbDeck)" stroke-width="6.5" stroke-linecap="round"/>' +
-      '<path d="M' + x0 + ' 256 Q' + cx.toFixed(1) + ' 230 ' + x1 + ' 229" stroke="url(#spbDeck)" stroke-width="3.4" fill="none"/>' +
-      '<g stroke="url(#spbDeck)" stroke-width="1.8" opacity=".82">' + struts + '</g>' +
-      '<circle class="spb-tip-lamp" cx="' + (x1 - dir * 5) + '" cy="218" r="3.4"/>' +
+      '<line class="spb-rail" x1="' + x0 + '" y1="' + railTop + '" x2="' + x1 + '" y2="' + railTop + '" stroke-width="1.6"/>' +
+      '<line class="spb-rail" x1="' + x0 + '" y1="193" x2="' + x1 + '" y2="193" stroke-width="0.9" opacity=".65"/>' +
+      '<g class="spb-baluster" stroke-width="1">' + balusters + '</g>' +
+      '<g class="spb-truss" stroke-width="1.45">' + truss + '</g>' +
+      '<path class="spb-iron-dark" d="' + botD + '"/>' +
+      '<path class="spb-iron-hi-line" d="' + hiD + '" fill="none" stroke-width="1.35"/>' +
+      '<rect class="spb-iron-body" x="' + gx + '" y="198" width="' + len.toFixed(1) + '" height="14"/>' +
+      '<rect class="spb-iron-dark" x="' + gx + '" y="209" width="' + len.toFixed(1) + '" height="4"/>' +
+      '<line class="spb-iron-hi-line" x1="' + x0 + '" y1="198.8" x2="' + x1 + '" y2="198.8" stroke-width="1.4"/>' +
+      '<line class="spb-iron-hi-line" x1="' + x0 + '" y1="204.5" x2="' + x1 + '" y2="204.5" stroke-width="0.8" opacity=".45"/>' +
+      '<circle class="spb-tip-lamp" cx="' + (x1 - dir * 5) + '" cy="188" r="3.1"/>' +
+    '</g>';
+  }
+  function pier(cx, hw) {
+    var xL = cx - hw, xR = cx + hw, w = hw * 2;
+    var nw = Math.round(hw * 0.62);
+    return '<g class="spb-pier">' +
+      /* Main masonry shaft */
+      '<path class="spb-pier-body" d="M' + xL + ' 197 H' + xR + ' V254 L' + (xR + 5) + ' 268 H' + (xL - 5) + ' L' + xL + ' 254 Z"/>' +
+      /* Side shadow bevel */
+      '<path class="spb-pier-shade" d="M' + (xR - 9) + ' 197 H' + xR + ' V254 L' + (xR + 5) + ' 268 H' + (xR - 5) + ' Z"/>' +
+      /* Rusticated granite joint lines */
+      '<g class="spb-pier-seam" stroke-width="0.9">' +
+        '<line x1="' + (xL + 2) + '" y1="216" x2="' + (xR - 2) + '" y2="216"/>' +
+        '<line x1="' + (xL + 2) + '" y1="229" x2="' + (xR - 2) + '" y2="229"/>' +
+        '<line x1="' + (xL + 2) + '" y1="242" x2="' + (xR - 2) + '" y2="242"/>' +
+        '<line x1="' + (xL + 1) + '" y1="254" x2="' + (xR - 1) + '" y2="254"/>' +
+      '</g>' +
+      /* Recessed arched architectural niche */
+      '<rect class="spb-pier-niche" x="' + (cx - nw / 2) + '" y="220" width="' + nw + '" height="27" rx="' + (nw / 2) + '"/>' +
+      /* Molded cornice capital + plinth footing */
+      '<rect class="spb-pier-cap" x="' + (xL - 4) + '" y="194" width="' + (w + 8) + '" height="7" rx="1.5"/>' +
+      '<line class="spb-iron-hi-line" x1="' + (xL - 3) + '" y1="194.8" x2="' + (xR + 3) + '" y2="194.8" stroke-width="1.2"/>' +
+      '<rect class="spb-pier-foot" x="' + (xL - 7) + '" y="261" width="' + (w + 14) + '" height="7" rx="1.5"/>' +
+    '</g>';
+  }
+  function candelabra(cx) {
+    return '<g class="spb-candelabra" transform="translate(' + cx + ' 194)">' +
+      /* Soft night-only radial halos behind globes */
+      '<circle class="spb-lamp-halo" cx="0" cy="-58" r="18" fill="url(#spbLampGlow)"/>' +
+      '<circle class="spb-lamp-halo" cx="-16" cy="-42" r="13" fill="url(#spbLampGlow)"/>' +
+      '<circle class="spb-lamp-halo" cx="16" cy="-42" r="13" fill="url(#spbLampGlow)"/>' +
+      /* Fluted cast-iron pedestal + shaft */
+      '<path class="spb-lamp-iron" d="M-7 0 H7 L5 -7 H-5 Z M-4 -7 H4 L2.6 -18 H-2.6 Z M-1.8 -18 H1.8 L1.3 -51 H-1.3 Z"/>' +
+      '<rect class="spb-lamp-iron" x="-4" y="-21" width="8" height="2.6" rx="1"/>' +
+      /* Ornate symmetrical wrought-iron S-scroll side arms */
+      '<path class="spb-lamp-arm" d="M0 -34 C-9 -34 -16 -33 -16 -39 M0 -34 C9 -34 16 -33 16 -39 M-6 -34 C-9 -40 -14 -40 -16 -38 M6 -34 C9 -40 14 -40 16 -38" fill="none" stroke-width="1.9" stroke-linecap="round"/>' +
+      /* Three glass globes + finial caps */
+      '<circle class="spb-lamp" cx="0" cy="-58" r="5.2"/>' +
+      '<circle class="spb-lamp" cx="-16" cy="-43" r="4.1"/>' +
+      '<circle class="spb-lamp" cx="16" cy="-43" r="4.1"/>' +
+      '<path class="spb-lamp-iron" d="M-4 -62.5 Q0 -66.5 4 -62.5 Z M-0.6 -65 L0 -68.5 L0.6 -65 Z"/>' +
+      '<path class="spb-lamp-iron" d="M-19.2 -46.5 Q-16 -49.5 -12.8 -46.5 Z M12.8 -46.5 Q16 -49.5 19.2 -46.5 Z"/>' +
+    '</g>';
+  }
+  function reflection(cx, hw) {
+    return '<g class="spb-water-ref">' +
+      '<rect x="' + (cx - hw) + '" y="268" width="' + (hw * 2) + '" height="36" opacity=".28"/>' +
+      '<rect class="spb-reflect" x="' + (cx - 18) + '" y="269" width="36" height="6" rx="3"/>' +
+      '<rect class="spb-reflect" x="' + (cx - 12) + '" y="279" width="24" height="5" rx="2.5"/>' +
+      '<rect class="spb-reflect" x="' + (cx - 7) + '" y="289" width="14" height="4" rx="2"/>' +
     '</g>';
   }
   return '<div class="spb-scene">' +
     '<svg class="spb-bridge" viewBox="0 0 1440 310" preserveAspectRatio="xMidYMax slice" overflow="visible" aria-hidden="true">' +
       '<defs>' +
-        '<linearGradient id="spbDeck" x1="0" x2="1"><stop offset="0" stop-color="#14543a"/><stop offset=".5" stop-color="#2da573"/><stop offset="1" stop-color="#c6ee52"/></linearGradient>' +
-        '<linearGradient id="spbRiver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#144432" stop-opacity=".18"/><stop offset="1" stop-color="#0b241a" stop-opacity=".55"/></linearGradient>' +
+        '<linearGradient id="spbIronDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a62"/><stop offset="0.5" stop-color="#235742"/><stop offset="1" stop-color="#143a2b"/></linearGradient>' +
+        '<linearGradient id="spbIronNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c6350"/><stop offset="1" stop-color="#0f2920"/></linearGradient>' +
+        '<linearGradient id="spbPierDay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c624d"/><stop offset="0.65" stop-color="#1e4a39"/><stop offset="1" stop-color="#113124"/></linearGradient>' +
+        '<linearGradient id="spbRiverDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c9c2" stop-opacity=".55"/><stop offset="0.55" stop-color="#87a69b" stop-opacity=".62"/><stop offset="1" stop-color="#4e7869" stop-opacity=".72"/></linearGradient>' +
+        '<linearGradient id="spbRiverNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2b24" stop-opacity=".86"/><stop offset="1" stop-color="#061410" stop-opacity=".96"/></linearGradient>' +
         '<radialGradient id="spbAurora" cx="50%" cy="62%" r="48%"><stop offset="0" stop-color="#c6ee52" stop-opacity=".18"/><stop offset=".55" stop-color="#2c8e6b" stop-opacity=".1"/><stop offset="1" stop-color="#091410" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="spbLampGlow"><stop offset="0" stop-color="#ffe88a" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd15c" stop-opacity=".28"/><stop offset="1" stop-color="#ffd15c" stop-opacity="0"/></radialGradient>' +
       '</defs>' +
-      '<ellipse class="spb-aurora" cx="720" cy="185" rx="520" ry="155" fill="url(#spbAurora)"/>' +
+      /* Night-only White Nights aurora & stars */
+      '<ellipse class="spb-aurora" cx="720" cy="180" rx="540" ry="150" fill="url(#spbAurora)"/>' +
       '<g class="spb-stars">' +
-        '<circle cx="95" cy="46" r="1.8"/><circle cx="215" cy="28" r="1.4"/><circle cx="360" cy="54" r="2"/>' +
-        '<circle cx="490" cy="24" r="1.5"/><circle cx="620" cy="42" r="1.8"/><circle cx="720" cy="18" r="2.2"/>' +
-        '<circle cx="835" cy="38" r="1.6"/><circle cx="970" cy="22" r="2"/><circle cx="1115" cy="48" r="1.5"/><circle cx="1295" cy="32" r="1.9"/>' +
+        '<circle cx="95" cy="46" r="1.6"/><circle cx="205" cy="24" r="1.3"/><circle cx="385" cy="48" r="1.8"/>' +
+        '<circle cx="515" cy="20" r="1.4"/><circle cx="640" cy="38" r="1.7"/><circle cx="720" cy="14" r="2"/>' +
+        '<circle cx="825" cy="36" r="1.5"/><circle cx="955" cy="18" r="1.8"/><circle cx="1095" cy="44" r="1.4"/><circle cx="1310" cy="28" r="1.8"/>' +
       '</g>' +
-      '<!-- Iconic Saint Petersburg Horizon: Peter & Paul Spire (left), St Isaac Dome & Rostral Column (right) -->' +
+      /* Layer 1: Soft Classical Saint Petersburg Embankment Horizon */
       '<g class="spb-skyline">' +
-        '<path d="M90 264 V238 H185 V224 H238 V198 L250 186 V164 L257 156 L261 72 L265 156 L272 164 V186 L284 198 V224 H345 V238 H440 V264 Z"/>' +
-        '<circle class="spb-spire-dot" cx="261" cy="70" r="2.8"/>' +
-        '<path d="M1010 264 V238 H1085 V218 H1110 V198 Q1114 166 1150 166 Q1186 166 1190 198 V218 H1215 V238 H1345 V264 Z"/>' +
-        '<rect x="1146" y="148" width="8" height="20" rx="3"/>' +
-        '<circle cx="1150" cy="145" r="4"/>' +
-        '<path d="M1268 264 V156 H1282 V264 Z M1260 194 H1290 M1262 214 H1288"/>' +
-        '<circle class="spb-flame" cx="1275" cy="148" r="6"/>' +
+        /* Far-left Hermitage / Winter Palace neoclassical wing */
+        '<path class="spb-skyline-main" d="M0 266 V178 H258 V266 Z"/>' +
+        '<path class="spb-skyline-shade" d="M0 178 H258 V184 H0 Z M80 178 L138 158 L196 178 Z M22 266 V184 H30 V266 Z M90 266 V184 H97 V266 Z M108 266 V184 H115 V266 Z M162 266 V184 H169 V266 Z M180 266 V184 H187 V266 Z"/>' +
+        '<g class="spb-skyline-win">' + windowRow(10, 78, 194, 16, 7, 13) + windowRow(10, 78, 222, 16, 7, 16) + windowRow(122, 158, 194, 15, 7, 13) + windowRow(196, 250, 194, 16, 7, 13) + '</g>' +
+        /* Left-center Peter & Paul Fortress Cathedral with slender golden spire */
+        '<path class="spb-skyline-main" d="M262 266 V196 H398 V266 Z M308 196 V152 H356 V196 Z M318 152 V122 H346 V152 Z"/>' +
+        '<path class="spb-skyline-shade" d="M306 150 H358 V155 H306 Z M316 120 H348 V125 H316 Z M326 120 L332 104 L338 120 Z"/>' +
+        '<path class="spb-skyline-win" d="M326 164 A6 6 0 0 1 338 164 V184 H326 Z M328 130 A4 4 0 0 1 336 130 V146 H328 Z"/>' +
+        '<path class="spb-gold" d="M329 108 L332 34 L335 108 Z M331.4 30 V40 M328.5 33.5 H335.5" stroke-width="1.3"/>' +
+        /* Center continuous low classical embankment facades (clear sky for raised wings) */
+        '<path class="spb-skyline-main" d="M398 266 V206 H488 V266 Z M488 266 V198 H618 V266 Z M618 266 V212 H812 V266 Z M812 266 V198 H942 V266 Z M942 266 V206 H1038 V266 Z"/>' +
+        '<path class="spb-skyline-shade" d="M398 206 H488 V210 H398 Z M488 198 H618 V202 H488 Z M812 198 H942 V202 H812 Z M942 206 H1038 V210 H942 Z"/>' +
+        '<g class="spb-skyline-win">' + windowRow(408, 480, 218, 16, 7, 13) + windowRow(498, 608, 210, 17, 7, 13) + windowRow(822, 932, 210, 17, 7, 13) + windowRow(952, 1028, 218, 16, 7, 13) + '</g>' +
+        /* Right-center Saint Isaac's Cathedral — colonnaded drum, ribbed cupola & portico */
+        '<path class="spb-skyline-main" d="M1038 266 V178 H1266 V266 Z M1088 178 V152 H1216 V178 Z M1108 152 V120 H1196 V152 Z"/>' +
+        /* Corner mini-cupolas */
+        '<path class="spb-skyline-shade" d="M1092 152 A8 9 0 0 1 1108 152 Z M1196 152 A8 9 0 0 1 1212 152 Z M1098 144 H1102 V148 H1098 Z M1202 144 H1206 V148 H1202 Z"/>' +
+        /* Grand ribbed main cupola dome */
+        '<path class="spb-gold" d="M1110 120 Q1112 66 1152 66 Q1192 66 1194 120 Z"/>' +
+        '<g class="spb-dome-rib" stroke-width="1" fill="none"><path d="M1126 120 Q1132 76 1152 67"/><path d="M1140 120 Q1144 74 1152 67"/><path d="M1152 120 V67"/><path d="M1164 120 Q1160 74 1152 67"/><path d="M1178 120 Q1172 76 1152 67"/></g>' +
+        /* Lantern cupola & golden cross */
+        '<path class="spb-skyline-main" d="M1143 68 V54 H1161 V68 Z"/>' +
+        '<path class="spb-gold" d="M1143 54 Q1152 44 1161 54 Z"/>' +
+        '<path class="spb-gold" d="M1152 46 V34 M1148.5 38 H1155.5" stroke-width="1.4"/>' +
+        /* Colonnade drum + portico pediment */
+        '<g class="spb-skyline-shade">' + windowRow(1114, 1190, 126, 9, 4, 22) + '<path d="M1088 178 L1152 158 L1216 178 Z M1038 178 H1266 V183 H1038 Z"/></g>' +
+        '<g class="spb-skyline-win">' + windowRow(1050, 1084, 194, 15, 7, 13) + windowRow(1220, 1256, 194, 15, 7, 13) + '</g>' +
+        /* Far-right neoclassical Admiralty / University embankment */
+        '<path class="spb-skyline-main" d="M1266 266 V188 H1440 V266 Z"/>' +
+        '<path class="spb-skyline-shade" d="M1266 188 H1440 V193 H1266 Z"/>' +
+        '<g class="spb-skyline-win">' + windowRow(1278, 1432, 202, 16, 7, 13) + windowRow(1278, 1432, 228, 16, 7, 15) + '</g>' +
       '</g>' +
-      '<!-- Neva River Surface -->' +
-      '<rect class="spb-river-fill" x="0" y="264" width="1440" height="46" fill="url(#spbRiver)"/>' +
-      '<!-- Sailing Riverboat gliding through open drawbridge span in White Nights -->' +
-      '<g class="spb-ship">' +
-        '<path d="M686 259 L694 268 H748 L758 258 H686 Z" fill="#17382b" stroke="#c6ee52" stroke-width="1.3"/>' +
-        '<path d="M700 258 V248 H740 V258 Z" fill="#1e4c3a" stroke="#9be0be" stroke-width="1.1"/>' +
-        '<line x1="720" y1="248" x2="720" y2="232" stroke="#c6ee52" stroke-width="1.5"/>' +
-        '<circle class="spb-lamp" cx="720" cy="230" r="2.8"/>' +
-        '<circle cx="708" cy="253" r="1.8" fill="#ffe37a"/><circle cx="716" cy="253" r="1.8" fill="#ffe37a"/><circle cx="724" cy="253" r="1.8" fill="#ffe37a"/><circle cx="732" cy="253" r="1.8" fill="#ffe37a"/>' +
+      /* Layer 2: Neva River Surface, Pier Reflections & Night Sightseeing Boat */
+      '<g class="spb-river">' +
+        '<rect class="spb-river-fill" x="0" y="264" width="1440" height="46"/>' +
+        reflection(270, 22) + reflection(556, 28) + reflection(884, 28) + reflection(1170, 22) +
+        '<g class="spb-ship">' +
+          '<path d="M686 259 L694 268 H748 L758 258 H686 Z" fill="#17382b" stroke="#c6ee52" stroke-width="1.3"/>' +
+          '<path d="M700 258 V248 H740 V258 Z" fill="#1e4c3a" stroke="#9be0be" stroke-width="1.1"/>' +
+          '<line x1="720" y1="248" x2="720" y2="232" stroke="#c6ee52" stroke-width="1.5"/>' +
+          '<circle class="spb-lamp" cx="720" cy="230" r="2.8"/>' +
+          '<circle cx="708" cy="253" r="1.8" fill="#ffe37a"/><circle cx="716" cy="253" r="1.8" fill="#ffe37a"/><circle cx="724" cy="253" r="1.8" fill="#ffe37a"/><circle cx="732" cy="253" r="1.8" fill="#ffe37a"/>' +
+        '</g>' +
+        '<path class="spb-water" d="M0 278 Q72 273 144 278 T288 278 T432 278 T576 278 T720 278 T864 278 T1008 278 T1152 278 T1296 278 T1440 278" fill="none" stroke-width="1.6"/>' +
+        '<path class="spb-water w2" d="M0 293 Q90 288 180 293 T360 293 T540 293 T720 293 T900 293 T1080 293 T1260 293 T1440 293" fill="none" stroke-width="1.2"/>' +
       '</g>' +
-      '<!-- Fixed Arched Lattice Spans of Palace Bridge -->' +
-      '<g class="spb-fixed" stroke="url(#spbDeck)" fill="none" stroke-linecap="round">' +
-        '<line x1="0" y1="219" x2="532" y2="219" stroke-width="1.5" opacity=".55"/>' +
-        '<line x1="908" y1="219" x2="1440" y2="219" stroke-width="1.5" opacity=".55"/>' +
-        '<line x1="0" y1="226" x2="532" y2="226" stroke-width="6"/>' +
-        '<line x1="908" y1="226" x2="1440" y2="226" stroke-width="6"/>' +
-        trussSpan(10, 246) + trussSpan(280, 526) + trussSpan(914, 1160) + trussSpan(1194, 1430) +
-      '</g>' +
-      '<!-- Animated Central Bascule Wings -->' +
-      wingTruss(1) + wingTruss(-1) +
-      '<!-- Stepped Granite Piers with Arched Niches & Candelabra Lanterns -->' +
-      '<g class="spb-piers">' +
-        '<path d="M248 223 H278 V254 L283 276 H243 L248 254 Z"/>' +
-        '<path d="M526 220 H572 V252 L578 278 H520 L526 252 Z"/>' +
-        '<rect class="spb-niche" x="541" y="232" width="16" height="22" rx="8"/>' +
-        '<path d="M868 220 H914 V252 L920 278 H862 L868 252 Z"/>' +
-        '<rect class="spb-niche" x="883" y="232" width="16" height="22" rx="8"/>' +
-        '<path d="M1162 223 H1192 V254 L1197 276 H1157 L1162 254 Z"/>' +
-        lampPost(263) + lampPost(549) + lampPost(891) + lampPost(1177) +
-      '</g>' +
-      '<!-- Shimmering Neva Water Lines -->' +
-      '<path class="spb-water" d="M0 278 Q72 272 144 278 T288 278 T432 278 T576 278 T720 278 T864 278 T1008 278 T1152 278 T1296 278 T1440 278" fill="none" stroke-width="2.2"/>' +
-      '<path class="spb-water w2" d="M0 294 Q90 288 180 294 T360 294 T540 294 T720 294 T900 294 T1080 294 T1260 294 T1440 294" fill="none" stroke-width="1.6"/>' +
+      /* Layer 3: Authentic 5-Span Cast-Iron Palace Bridge */
+      fixedSpan(-10, 250) + fixedSpan(290, 530) + fixedSpan(910, 1150) + fixedSpan(1190, 1450) +
+      basculeWing(1) + basculeWing(-1) +
+      /* Layer 4: Four Rusticated Granite & Cast-Iron Piers */
+      pier(270, 21) + pier(556, 28) + pier(884, 28) + pier(1170, 21) +
+      /* Layer 5: Four Ornate Triple-Globe Candelabra Lamp Posts */
+      candelabra(270) + candelabra(556) + candelabra(884) + candelabra(1170) +
     '</svg>' +
-    '<div class="spb-dock">' +
-      '<button type="button" class="spb-lever" data-hx="theme" aria-label="' + esc(bi("Переключить развод Дворцового моста", "Toggle Palace Bridge opening")) + '">' +
-        '<span class="spb-l-dot" aria-hidden="true"></span>' +
-        '<span class="spb-l-txt">' +
-          '<b class="mood-day">' + esc(bi("Дворцовый мост сведён", "Palace Bridge closed")) + '</b>' +
-          '<b class="mood-night">' + esc(bi("01:10 · Мост разведён", "01:10 · Bridge open")) + '</b>' +
-          '<small class="mood-day">' + esc(bi("Нажми, чтобы развести на Белые ночи", "Click to open for White Nights")) + '</small>' +
-          '<small class="mood-night">' + esc(bi("Нажми, чтобы свести на питерский день", "Click to close for Neva Day")) + '</small>' +
-        '</span>' +
-        '<span class="spb-switch" aria-hidden="true"><i></i></span>' +
-      '</button>' +
-    '</div>' +
   '</div>';
 }
 function getUpcomingTrips() {

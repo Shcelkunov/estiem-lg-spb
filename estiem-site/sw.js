@@ -1,4 +1,4 @@
-const version='estiem-voyage-20';
+const version='estiem-voyage-21';
 const shell=['./index.html','./css/style.css','./css/voyage.css','./css/polish.css','./css/playground.css','./manifest.webmanifest','./img/logo.png','./img/app192.png','./img/app512.png','./js/vendor/three-suitcase.min.js',...('app calendar catalog data europe event-details events fares geomap group-archive guide i18n media nerpa-ai playground portal prices suitcase-logos suitcase3d wrapped'.split(' ').map(x=>'./js/'+x+'.js'))];
 const staticAsset=/\.(woff2?|ttf|webp|png|svg|jpg|jpeg)$/i;
 self.addEventListener('install',e=>{

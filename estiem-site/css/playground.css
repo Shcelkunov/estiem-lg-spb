@@ -49,23 +49,21 @@ body.dark .bb-spb {
 .spb-scene {
   position: relative;
   width: 100%;
-  margin-top: -28px;
+  margin-top: -22px;
   z-index: 3;
   pointer-events: none;
 }
 .spb-bridge {
   display: block;
   width: 100%;
-  height: clamp(175px, 20vw, 255px);
+  height: clamp(185px, 20.5vw, 268px);
   overflow: visible;
-  color: #164935;
   pointer-events: none;
 }
-body.dark .spb-bridge { color: #3d886b; }
 
 .spb-aurora {
   opacity: 0;
-  transition: opacity 800ms var(--ease-out);
+  transition: opacity 850ms var(--ease-out);
 }
 body.dark .spb-aurora { opacity: 1; }
 
@@ -74,69 +72,48 @@ body.dark .spb-aurora { opacity: 1; }
   opacity: 0;
   transition: opacity 750ms var(--ease-out);
 }
-body.dark .spb-stars { opacity: 0.88; }
+body.dark .spb-stars { opacity: 0.85; }
 
-.spb-skyline {
-  fill: rgba(20, 84, 58, 0.11);
-  transition: fill 600ms var(--ease-out);
+/* Soft classical Saint Petersburg embankment horizon */
+.spb-skyline-main {
+  fill: #ded9cf;
+  transition: fill 650ms var(--ease-out);
 }
-body.dark .spb-skyline { fill: rgba(44, 118, 88, 0.24); }
+.spb-skyline-shade {
+  fill: #c6c0b2;
+  transition: fill 650ms var(--ease-out);
+}
+.spb-skyline-win {
+  fill: rgba(112, 108, 96, 0.28);
+  transition: fill 650ms var(--ease-out);
+}
+.spb-gold {
+  fill: #d7b25f;
+  stroke: #b58d3c;
+  transition: fill 650ms var(--ease-out), stroke 650ms var(--ease-out);
+}
+.spb-dome-rib {
+  stroke: rgba(140, 104, 34, 0.48);
+  transition: stroke 650ms var(--ease-out);
+}
+body.dark .spb-skyline-main { fill: #122921; }
+body.dark .spb-skyline-shade { fill: #0b1c16; }
+body.dark .spb-skyline-win { fill: rgba(255, 224, 140, 0.32); }
+body.dark .spb-gold { fill: #c6a553; stroke: #8d6e26; }
+body.dark .spb-dome-rib { stroke: rgba(34, 24, 8, 0.55); }
 
-.spb-spire-dot {
-  fill: #d4a63a;
-  opacity: 0.6;
-  transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out);
+/* Neva River & Reflections */
+.spb-river-fill {
+  fill: url(#spbRiverDay);
+  transition: opacity 650ms var(--ease-out);
 }
-body.dark .spb-spire-dot {
-  fill: #ffe682;
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.95));
-}
+body.dark .spb-river-fill { fill: url(#spbRiverNight); }
 
-.spb-flame {
-  fill: #ff8e47;
-  opacity: 0;
-  transition: opacity 600ms var(--ease-out);
+.spb-water-ref rect:first-child {
+  fill: #1a4736;
+  transition: fill 650ms var(--ease-out);
 }
-body.dark .spb-flame {
-  opacity: 0.92;
-  filter: drop-shadow(0 0 10px rgba(255, 130, 60, 0.95));
-  animation: spbFlicker 1.9s ease-in-out infinite alternate;
-}
-@keyframes spbFlicker {
-  from { transform: scale(0.92); opacity: 0.8; }
-  to   { transform: scale(1.1);  opacity: 1; }
-}
-
-.spb-arch-path { stroke-width: 3.4; }
-.spb-arch-inner { stroke-width: 1.5; opacity: 0.55; }
-.spb-struts { stroke-width: 1.5; opacity: 0.7; }
-
-.spb-piers path {
-  fill: #154532;
-  transition: fill 500ms var(--ease-out);
-}
-body.dark .spb-piers path { fill: #18362a; }
-.spb-piers .spb-niche {
-  fill: rgba(255, 255, 255, 0.18);
-}
-body.dark .spb-piers .spb-niche { fill: rgba(198, 238, 82, 0.12); }
-
-.spb-lamp, .spb-tip-lamp {
-  fill: #e0b248;
-  opacity: 0.5;
-  transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out);
-}
-body.dark .spb-lamp {
-  fill: #ffe682;
-  opacity: 1;
-  filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.95));
-}
-body.dark .spb-tip-lamp {
-  fill: #ff7c57;
-  opacity: 1;
-  filter: drop-shadow(0 0 7px rgba(255, 110, 74, 0.95));
-}
+body.dark .spb-water-ref rect:first-child { fill: #071913; }
 
 .spb-reflect {
   fill: #ffe37a;
@@ -144,18 +121,78 @@ body.dark .spb-tip-lamp {
   transition: opacity 750ms var(--ease-out);
 }
 body.dark .spb-reflect {
-  opacity: 0.22;
-  filter: blur(4px);
+  opacity: 0.34;
+  filter: blur(2.5px);
 }
 
-/* Central Bascule Drawbridge Wings — ZERO clipping, soaring cleanly into open sky! */
+/* Cast-iron 5-span Palace Bridge structure */
+.spb-iron-body { fill: url(#spbIronDay); }
+.spb-iron-dark { fill: #123628; }
+.spb-iron-hi-line { stroke: #64a087; }
+.spb-truss { stroke: #1a4836; }
+.spb-rail { stroke: #184231; }
+.spb-baluster { stroke: #245c46; }
+
+body.dark .spb-iron-body { fill: url(#spbIronNight); }
+body.dark .spb-iron-dark { fill: #0a2018; }
+body.dark .spb-iron-hi-line { stroke: #4b9478; }
+body.dark .spb-truss { stroke: #29634d; }
+body.dark .spb-rail { stroke: #317059; }
+body.dark .spb-baluster { stroke: #245946; }
+
+/* Rusticated granite & cast-iron piers */
+.spb-pier-body { fill: url(#spbPierDay); }
+.spb-pier-shade { fill: rgba(6, 22, 16, 0.32); }
+.spb-pier-seam { stroke: rgba(255, 255, 255, 0.14); }
+.spb-pier-niche { fill: rgba(8, 28, 20, 0.32); }
+.spb-pier-cap { fill: #29604a; }
+.spb-pier-foot { fill: #103024; }
+
+body.dark .spb-pier-body { fill: #133227; }
+body.dark .spb-pier-cap { fill: #1f4c3b; }
+body.dark .spb-pier-foot { fill: #0a1f17; }
+body.dark .spb-pier-niche { fill: rgba(198, 238, 82, 0.08); }
+
+/* Ornate triple-globe candelabra lamp posts */
+.spb-lamp-iron { fill: #142c22; }
+.spb-lamp-arm { stroke: #142c22; }
+.spb-lamp {
+  fill: #fff7dc;
+  stroke: #b9a46d;
+  stroke-width: 1;
+  transition: fill 600ms var(--ease-out), stroke 600ms var(--ease-out), filter 600ms var(--ease-out);
+}
+.spb-lamp-halo {
+  opacity: 0;
+  transition: opacity 750ms var(--ease-out);
+}
+.spb-tip-lamp {
+  fill: #b85b42;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out);
+}
+body.dark .spb-lamp-iron { fill: #0b1c16; }
+body.dark .spb-lamp-arm { stroke: #1a3a2e; }
+body.dark .spb-lamp {
+  fill: #fff2b2;
+  stroke: #ffe070;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.9));
+}
+body.dark .spb-lamp-halo { opacity: 1; }
+body.dark .spb-tip-lamp {
+  fill: #ff7c57;
+  opacity: 1;
+  filter: drop-shadow(0 0 7px rgba(255, 110, 74, 0.95));
+}
+
+/* Central Bascule Drawbridge Wings — raise smoothly ONLY on dark theme */
 .spb-wing-l {
-  transform-origin: 549px 226px;
+  transform-origin: 582px 210px;
   transform: rotate(0deg);
   transition: transform 1100ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .spb-wing-r {
-  transform-origin: 891px 226px;
+  transform-origin: 858px 210px;
   transform: rotate(0deg);
   transition: transform 1100ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -174,108 +211,19 @@ body.dark .spb-ship {
 }
 
 .spb-water {
-  stroke: rgba(20, 92, 66, 0.28);
+  stroke: rgba(255, 255, 255, 0.42);
   animation: spbWave 9s ease-in-out infinite alternate;
 }
 .spb-water.w2 {
-  stroke: rgba(20, 92, 66, 0.16);
+  stroke: rgba(255, 255, 255, 0.24);
   animation-duration: 12s;
   animation-direction: alternate-reverse;
 }
-body.dark .spb-water { stroke: rgba(198, 238, 82, 0.32); }
-body.dark .spb-water.w2 { stroke: rgba(124, 214, 182, 0.22); }
+body.dark .spb-water { stroke: rgba(198, 238, 82, 0.28); }
+body.dark .spb-water.w2 { stroke: rgba(124, 214, 182, 0.2); }
 @keyframes spbWave {
   from { transform: translateX(-14px); }
   to   { transform: translateX(14px); }
-}
-
-/* Integrated Embankment Bridge Lever Dock (tucked cleanly below the left-center embankment, leaving open span & riverboat 100% clear!) */
-.spb-dock {
-  position: absolute;
-  left: max(20px, calc(50% - 560px));
-  bottom: 14px;
-  transform: none;
-  z-index: 6;
-  pointer-events: auto;
-}
-.spb-lever {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(16, 41, 31, 0.16);
-  background: rgba(255, 254, 248, 0.88);
-  color: #10291f;
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 12px 28px -10px rgba(8, 28, 20, 0.35);
-  cursor: pointer;
-  pointer-events: auto;
-  text-align: left;
-  transition: transform 160ms var(--ease-out), border-color 200ms var(--ease-out);
-}
-.spb-lever:active { transform: scale(0.97); }
-body.dark .spb-lever {
-  background: rgba(12, 26, 21, 0.86);
-  border-color: rgba(198, 238, 82, 0.34);
-  color: #eef7f2;
-  box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.65);
-}
-.spb-l-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #248f64;
-  box-shadow: 0 0 8px rgba(36, 143, 100, 0.65);
-  flex: none;
-}
-body.dark .spb-l-dot {
-  background: #ffe37a;
-  box-shadow: 0 0 10px rgba(255, 227, 122, 0.9);
-}
-.spb-l-txt {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-.spb-l-txt b {
-  font-family: var(--ft-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-.spb-l-txt small {
-  font-size: 10.5px;
-  color: var(--ink-muted);
-}
-.spb-lever .mood-night { display: none; }
-body.dark .spb-lever .mood-day { display: none; }
-body.dark .spb-lever .mood-night { display: block; }
-
-.spb-switch {
-  width: 42px;
-  height: 24px;
-  border-radius: 999px;
-  background: #d9e6df;
-  padding: 3px;
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  transition: background-color 240ms var(--ease-out);
-}
-.spb-switch i {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #123f30;
-  transform: translateX(0);
-  transition: transform 280ms var(--ease-out), background-color 240ms var(--ease-out);
-}
-body.dark .spb-switch { background: rgba(198, 238, 82, 0.28); }
-body.dark .spb-switch i {
-  background: #cdf47c;
-  transform: translateX(18px);
 }
 
 /* ---------- 3. Three.js WebGL 3D Interactive Suitcase ---------- */
@@ -733,9 +681,6 @@ body.dark .sc3d-hatch-chips button:hover {
   .sc3d-hatch-bubble { width: min(280px, 86vw); }
   .spb-scene { margin-top: 8px; }
   .spb-bridge { height: 155px; }
-  .spb-dock { left: 50%; transform: translateX(-50%); bottom: 6px; }
-  .spb-lever { padding: 6px 10px 6px 12px; gap: 9px; }
-  .spb-l-txt small { display: none !important; }
 }
 
 /* ---------- 3. Pulkovo LED Mechanical Split-Flap Departure Board ---------- */
