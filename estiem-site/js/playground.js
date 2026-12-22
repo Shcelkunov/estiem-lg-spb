@@ -152,12 +152,12 @@
     var dark = UI.isDark();
     var bank = {
       home: [
-        bi("Псс! Нажми «Развести мосты» вверху — Дворцовый реально разводится!", "Psst! Hit “Raise bridge” up top — the Palace Bridge actually opens!"),
-        bi("Тащи стикеры прямо по чемодану или шлёпай новые кнопкой «+»!", "Drag stickers on the suitcase or slap fresh ones with the “+” button!"),
-        bi("Кликни по любому рейсу на табло Пулково — посчитаю билеты и визу.", "Click any flight on the Pulkovo board for live tickets & visa."),
+        bi("Потяни тумблер у Дворцового моста внизу — увидишь, как он разводится и заходит кораблик!", "Flip the Palace Bridge lever down at the embankment — watch the bridge open and the riverboat sail through!"),
+        bi("Нажми «Открыть чемодан» или кликни по металлическим замкам сбоку — внутри кое-кто прячется!", "Click “Open suitcase” or tap the metallic latches on the side — someone’s hiding inside!"),
+        bi("Тащи стикеры прямо по чемодану (двойной клик — снять) или шлёпай новые кнопкой «+»!", "Drag stickers on the suitcase (double-click to peel) or slap fresh ones with “+”!"),
         dark
-          ? bi("Белые ночи над Невой! Самое время планировать поездку в Европу.", "White Nights over the Neva! Best time to plan a European trip.")
-          : bi("Я нерпа из Финского залива. Погладь меня 3 раза — поставлю штамп!", "I’m a Neva Bay Nerpa. Pet me 3 times for an ink passport stamp!")
+          ? bi("Белые ночи над Невой! Дворцовый разведён — самое время планировать поездку в Европу.", "White Nights over the Neva! The bridge is open — best time to plan a European trip.")
+          : bi("Я нерпа из Финского залива. Погладь меня 3 раза — поставлю чернильный штамп!", "I’m a Neva Bay Nerpa. Pet me 3 times for an ink passport stamp!")
       ],
       travel: [
         bi("Через Стамбул и Белград чаще всего дешевле всего — жми «Рассчитать»!", "Istanbul & Belgrade are usually cheapest — hit “Calculate”!"),
@@ -364,13 +364,30 @@
   }
 
   function initSuitcase() {
+    var stage = document.getElementById("hero-suitcase");
     var canvas = document.getElementById("suitcase-canvas");
-    if (!canvas) return;
+    var body3d = document.getElementById("sc-3d");
+    if (!stage || !canvas) return;
     var items = loadSuitcase();
     var cnt = document.getElementById("sc-count");
+    var openBtn = document.getElementById("sc-open-btn");
+    var isOpen = false;
 
     function updateCount() {
       if (cnt) cnt.textContent = items.length + " " + bi("стикеров", "stickers");
+    }
+    function setOpen(next) {
+      isOpen = !!next;
+      stage.classList.toggle("is-open", isOpen);
+      if (body3d && isOpen) body3d.style.transform = "";
+      if (openBtn) {
+        openBtn.textContent = isOpen
+          ? "🔒 " + bi("Закрыть чемодан", "Close suitcase")
+          : "🔓 " + bi("Открыть чемодан", "Open suitcase");
+        openBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+      Sfx.flap();
+      if (isOpen) unlockStamp("suitcase");
     }
     function paint(lastNew) {
       canvas.innerHTML = "";
@@ -381,13 +398,76 @@
     }
     paint(false);
 
-    // Drag stickers inside the suitcase shell
+    // Subtle live 3D 3/4 hover response on desktop (pauses while dragging or open)
+    var draggingNow = false;
+    if (body3d && !reduced() && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      var tiltRaf = 0, tx = 0, ty = 0;
+      function applyTilt() {
+        tiltRaf = 0;
+        if (isOpen || draggingNow) return;
+        var ry = (16 + tx * 11).toFixed(2);
+        var rx = (3 - ty * 8).toFixed(2);
+        body3d.style.transform = "translateZ(48px) rotateY(" + ry + "deg) rotateX(" + rx + "deg)";
+      }
+      stage.addEventListener("pointermove", function (e) {
+        if (isOpen || draggingNow) return;
+        var r = stage.getBoundingClientRect();
+        tx = (e.clientX - r.left) / r.width - 0.5;
+        ty = (e.clientY - r.top) / r.height - 0.5;
+        if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
+      });
+      stage.addEventListener("pointerleave", function () {
+        if (tiltRaf) { cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
+        body3d.style.transform = "";
+      });
+    }
+
+    // Open / Close via button or metallic side latches
+    stage.querySelectorAll("[data-sc-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setOpen(!isOpen);
+      });
+    });
+
+    // Secret stowaway Nerpa inside the open suitcase!
+    var secretNerpa = document.getElementById("sc-secret-nerpa");
+    if (secretNerpa) {
+      secretNerpa.addEventListener("click", function (e) {
+        e.stopPropagation();
+        petCount++;
+        try { localStorage.setItem("lg-nerpa-pets", String(petCount)); } catch (err) {}
+        Sfx.pop();
+        burstSparkles(secretNerpa);
+        nerpaCustomMsg = bi("Тсс! Я еду зайцем в чемодане на ближайший ивент в Европу 🦭✈", "Shhh! I’m stowing away in the suitcase for the next European trip 🦭✈");
+        nerpaOpen = true;
+        if (petCount >= 3) unlockStamp("nerpa");
+        renderNerpa();
+      });
+    }
+    stage.querySelectorAll("[data-go-href]").forEach(function (btn) {
+      btn.addEventListener("click", function () { location.hash = btn.dataset.goHref; });
+    });
+
+    // Drag stickers inside the front shell + double-click to remove
     var drag = null;
+    canvas.addEventListener("dblclick", function (e) {
+      var st = e.target.closest(".sc-st");
+      if (!st || items.length <= 2) return;
+      var idx = +st.dataset.sidx;
+      items.splice(idx, 1);
+      saveSuitcase();
+      paint(false);
+      Sfx.pop();
+    });
     canvas.addEventListener("pointerdown", function (e) {
+      if (isOpen) return;
       var st = e.target.closest(".sc-st");
       if (!st) return;
       e.preventDefault();
+      e.stopPropagation();
       st.setPointerCapture(e.pointerId);
+      draggingNow = true;
       var rect = canvas.getBoundingClientRect();
       var idx = +st.dataset.sidx;
       topZ++;
@@ -405,8 +485,8 @@
       var dx = e.clientX - drag.startX;
       var dy = e.clientY - drag.startY;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      var nx = Math.max(4, Math.min(76, drag.origX + (dx / drag.rect.width) * 100));
-      var ny = Math.max(6, Math.min(76, drag.origY + (dy / drag.rect.height) * 100));
+      var nx = Math.max(6, Math.min(76, drag.origX + (dx / drag.rect.width) * 100));
+      var ny = Math.max(12, Math.min(76, drag.origY + (dy / drag.rect.height) * 100));
       items[drag.idx].x = Math.round(nx * 10) / 10;
       items[drag.idx].y = Math.round(ny * 10) / 10;
       drag.el.style.left = items[drag.idx].x + "%";
@@ -415,6 +495,7 @@
     function endDrag() {
       if (!drag) return;
       drag.el.classList.remove("dragging");
+      draggingNow = false;
       if (drag.moved) {
         saveSuitcase();
         Sfx.pop();
@@ -428,6 +509,7 @@
     var addBtn = document.getElementById("sc-add-btn");
     if (addBtn) {
       addBtn.onclick = function () {
+        if (isOpen) setOpen(false);
         var used = {};
         items.forEach(function (it) { used[it.src || it.text] = 1; });
         var pool = EXTRA_STICKERS.filter(function (c) { return !used[c.src || c.text]; });
@@ -435,9 +517,9 @@
         var pick = pool[Math.floor(Math.random() * pool.length)];
         if (items.length >= 16) items.splice(2, 1);
         var next = Object.assign({}, pick, {
-          x: Math.round(8 + Math.random() * 64),
-          y: Math.round(10 + Math.random() * 62),
-          rot: Math.round((Math.random() - 0.5) * 26)
+          x: Math.round(10 + Math.random() * 62),
+          y: Math.round(16 + Math.random() * 58),
+          rot: Math.round((Math.random() - 0.5) * 24)
         });
         items.push(next);
         saveSuitcase();
@@ -449,6 +531,7 @@
     var rstBtn = document.getElementById("sc-rst-btn");
     if (rstBtn) {
       rstBtn.onclick = function () {
+        if (isOpen) setOpen(false);
         suitcaseItems = DEFAULT_STICKERS.map(function (s) { return Object.assign({}, s); });
         items = suitcaseItems;
         saveSuitcase();
