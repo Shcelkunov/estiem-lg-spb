@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JS syntax
+        run: |
+          for f in estiem-site/js/*.js estiem-site/sw.js server/*.mjs netlify/functions/*.mjs estiem-tools/*.mjs; do
+            node --check "$f"
+          done
+
+      - name: Check Python tools syntax
+        run: python3 -m py_compile estiem-tools/add_local_media.py estiem-tools/update_media.py estiem-tools/build_single.py
+
+      - name: Run test suite
+        run: npm test
