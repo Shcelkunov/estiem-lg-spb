@@ -2,7 +2,8 @@ const tasks={
  fit:'Assess fit with the supplied programme and personal goals. Give a specific benefit and a limitation or one question for the organiser. Do not invent facts. Return {"analysis":"up to three sentences"}.',
  travel:'Rank up to six supplied trips by the interests, best first. Return {"choices":[{"id":0,"reason":"one specific short sentence about the programme"}]}. Only use supplied numeric ids. Never mention prices or deadlines.',
  guide:'Answer only from the supplied excerpts in at most three sentences. Return {"answer":"...", "sources":[0]} using numeric excerpt ids. If unsupported return {"sources":[]}.',
- motivation:'Draft a natural first-person English application of 80–120 words for the supplied event. Use only facts in the answers and event. No invented experience, names or placeholders. Return {"draft":"..."}.'};
+ motivation:'Draft a natural first-person English application of 80–120 words for the supplied event. Use only facts in the answers and event. No invented experience, names or placeholders. Return {"draft":"..."}.',
+ nerpa:'You are Nerpa, the friendly AI assistant of ESTIEM LG Saint Petersburg. Help choose and organise European ESTIEM trips from St Petersburg (LED) and answer questions about ESTIEM using only the supplied trips, visa rules, and guide facts. Never invent prices, dates, or deadlines. Return {"reply":"concise helpful answer (up to 5 sentences, friendly tone)","eventIds":["optional matching event id strings, max 3"],"routes":["optional site hashes like #/travel, #/guide, #/committees, #/merch, #/partners, max 2"]}.'};
 export const config={rateLimit:{windowLimit:12,windowSize:60,aggregateBy:["ip"]}};
 
 function allowedOrigin(req,local){
@@ -30,6 +31,13 @@ function sanitizeOutput(task,out){
   if(!Array.isArray(out.sources))return null;
   const sources=out.sources.filter(Number.isInteger).slice(0,6);
   return typeof out.answer==='string'?{answer:out.answer.trim().slice(0,1200),sources}:{sources};
+ }
+ if(task==='nerpa'){
+  if(typeof out.reply!=='string'||!out.reply.trim())return null;
+  const allowedRoute=/^#\/(travel|guide|committees|merch|partners|schedule)?$/;
+  const eventIds=Array.isArray(out.eventIds)?out.eventIds.filter(x=>typeof x==='string'&&x.length<=120).slice(0,3):[];
+  const routes=Array.isArray(out.routes)?out.routes.filter(x=>typeof x==='string'&&allowedRoute.test(x)).slice(0,2):[];
+  return {reply:out.reply.trim().slice(0,1600),eventIds,routes};
  }
  return null;
 }

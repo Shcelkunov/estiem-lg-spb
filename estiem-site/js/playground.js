@@ -141,45 +141,59 @@
     return true;
   }
 
-  /* ---------- Nerpa Mascot Widget ---------- */
+  /* ---------- Nerpa AI Assistant & Stamps Widget ---------- */
   var nerpaOpen = false;
   var nerpaMin = false;
+  var nerpaTab = "chat";
+  var nerpaBusy = false;
+  var nerpaHatched = false;
   try { nerpaMin = localStorage.getItem("lg-nerpa-min") === "1"; } catch (e) {}
+  try { nerpaHatched = sessionStorage.getItem("lg-nerpa-hatched") === "1"; } catch (e) {}
   var nerpaSayIdx = 0;
   var nerpaCustomMsg = "";
+  var nerpaChat = [];
+
+  function ensureWelcomeMsg() {
+    if (nerpaChat.length) return;
+    nerpaChat.push({
+      role: "assistant",
+      text: bi(
+        "Привет! Я Нерпа — твой ИИ-ассистент ESTIEM LG Saint Petersburg ✨ Помогу выбрать поездку по Европе, организовать вылет из Пулково (LED), проверить визу или ответить на вопросы о проектах и комитетах!",
+        "Hi! I’m Nerpa — your ESTIEM LG Saint Petersburg AI assistant ✨ I can help pick a European trip, plan departures from Pulkovo (LED), check visas, or answer questions about ESTIEM projects and committees!"
+      ),
+      eventIds: [],
+      routes: [],
+      mode: "local"
+    });
+  }
+
+  function routeLabel(hash) {
+    var map = {
+      "#/travel": bi("Путешествия", "Travel"),
+      "#/guide": bi("Гид и визы", "Guide & visas"),
+      "#/committees": bi("Комитеты", "Committees"),
+      "#/merch": bi("Мерч", "Merch"),
+      "#/partners": bi("Партнёрам", "Partners"),
+      "#/schedule": bi("Расписание", "Schedule")
+    };
+    return map[hash] || hash;
+  }
 
   function nerpaLines(page) {
     var dark = UI.isDark();
     var bank = {
       home: [
         bi("Потяни тумблер у Дворцового моста внизу — увидишь, как он разводится и заходит кораблик!", "Flip the Palace Bridge lever down at the embankment — watch the bridge open and the riverboat sail through!"),
-        bi("Нажми «Открыть чемодан» или кликни по металлическим замкам сбоку — внутри кое-кто прячется!", "Click “Open suitcase” or tap the metallic latches on the side — someone’s hiding inside!"),
-        bi("Тащи стикеры прямо по чемодану (двойной клик — снять) или шлёпай новые кнопкой «+»!", "Drag stickers on the suitcase (double-click to peel) or slap fresh ones with “+”!"),
         dark
           ? bi("Белые ночи над Невой! Дворцовый разведён — самое время планировать поездку в Европу.", "White Nights over the Neva! The bridge is open — best time to plan a European trip.")
           : bi("Я нерпа из Финского залива. Погладь меня 3 раза — поставлю чернильный штамп!", "I’m a Neva Bay Nerpa. Pet me 3 times for an ink passport stamp!")
       ],
-      travel: [
-        bi("Через Стамбул и Белград чаще всего дешевле всего — жми «Рассчитать»!", "Istanbul & Belgrade are usually cheapest — hit “Calculate”!"),
-        bi("Включи фильтр «Приём заявок», чтобы увидеть открытые прямо сейчас поездки.", "Toggle “Open now” to see trips accepting applications right now."),
-        bi("Не забудь нажать «Сравнить» на 2–3 поездках — покажу честную таблицу цен.", "Compare 2–3 trips side-by-side in the Compare tab!")
-      ],
-      guide: [
-        bi("Полистай 26 настоящих паспортов сети чуть ниже — там почти вся Европа!", "Swipe through all 26 real network passports just below!"),
-        bi("Набор в LG Saint Petersburg открывается каждый сентябрь в СПбГЭУ.", "LG Saint Petersburg recruitment opens every September at SPbGEU.")
-      ],
-      partners: [
-        bi("Кейс-чемпионаты, лекции, стажировки — CR-команда отвечает быстро в Telegram!", "Case comps, lectures, internships — our CR team replies fast on Telegram!")
-      ],
-      committees: [
-        bi("CR, HR или Media — у каждого комитета внутри интерактивная папка!", "CR, HR or Media — click any committee to open its interactive folder!")
-      ],
-      merch: [
-        bi("Мерч с нерпой — официально лучший сувенир из Петербурга.", "Nerpa merch is officially the best souvenir from St Petersburg.")
-      ],
-      schedule: [
-        bi("Можно подписаться на календарь встреч в 1 клик — всё синхронизируется само!", "Subscribe to the club calendar in 1 click so you never miss a meetup!")
-      ]
+      travel: [bi("Через Стамбул и Белград чаще всего дешевле всего — жми «Рассчитать»!", "Istanbul & Belgrade are usually cheapest — hit “Calculate”!")],
+      guide: [bi("Полистай 26 настоящих паспортов сети чуть ниже — там почти вся Европа!", "Swipe through all 26 real network passports just below!")],
+      partners: [bi("Кейс-чемпионаты, лекции, стажировки — CR-команда отвечает быстро в Telegram!", "Case comps, lectures, internships — our CR team replies fast on Telegram!")],
+      committees: [bi("CR, HR или Media — у каждого комитета внутри интерактивная папка!", "CR, HR or Media — click any committee to open its interactive folder!")],
+      merch: [bi("Мерч с нерпой — официально лучший сувенир из Петербурга.", "Nerpa merch is officially the best souvenir from St Petersburg.")],
+      schedule: [bi("Можно подписаться на календарь встреч в 1 клик — всё синхронизируется само!", "Subscribe to the club calendar in 1 click so you never miss a meetup!")]
     };
     return bank[page] || bank.home;
   }
@@ -201,10 +215,32 @@
     }
   }
 
+  function renderTripCard(evId) {
+    var S = UI.getSite();
+    var ev = S.events.filter(function (x) { return x.id === evId; })[0];
+    if (!ev) return "";
+    var c = ev.city ? S.cities[ev.city] : null;
+    var est = UI.estimate ? UI.estimate(ev) : null;
+    var hasVisa = !!(c && S.visa && S.visa.countries[c.country.en]);
+    return '<div class="np-trip-card">' +
+      '<div class="npt-top">' +
+        '<b>' + (c ? UI.flag(c.flag) + " " + esc(UI.L(c.name)) : "") + (c && c.iata ? ' <span>LED→' + esc(c.iata) + '</span>' : '') + '</b>' +
+        (est ? '<em class="npt-price">≈ ' + esc(UI.rub(est.total)) + '</em>' : '') +
+      '</div>' +
+      '<small>' + esc(UI.L(ev.title)) + ' · ' + esc(UI.evDatesText(ev)) + '</small>' +
+      '<div class="npt-btns">' +
+        '<button type="button" data-np-calc="' + esc(ev.id) + '">✈ ' + esc(bi("Маршрут", "Route")) + '</button>' +
+        '<button type="button" data-np-info="' + esc(ev.id) + '">📋 ' + esc(bi("Детали", "Details")) + '</button>' +
+        '<button type="button" data-np-visa="' + esc(ev.id) + '">🛂 ' + esc(hasVisa ? bi("Виза", "Visa") : bi("Гид", "Guide")) + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
   function renderNerpa() {
     var page = UI.getRoute().page;
     var host = document.getElementById("nerpa-widget");
-    if (page === "wrapped") {
+    // Hide floating mascot on Home before Nerpa pops out of the shaking suitcase!
+    if (page === "wrapped" || (page === "home" && !nerpaHatched)) {
       if (host) host.style.display = "none";
       return;
     }
@@ -212,13 +248,14 @@
       host = document.createElement("aside");
       host.id = "nerpa-widget";
       host.className = "nerpa-wrap";
-      host.setAttribute("aria-label", bi("Компаньон-нерпа и паспорт штампов", "Nerpa companion and stamp passport"));
+      host.setAttribute("aria-label", bi("ИИ-ассистент Нерпа и паспорт штампов", "Nerpa AI assistant and stamp passport"));
       document.body.appendChild(host);
     }
     host.style.display = "";
     host.classList.toggle("is-open", nerpaOpen);
     host.classList.toggle("is-min", nerpaMin && !nerpaOpen);
 
+    ensureWelcomeMsg();
     var count = unlockedCount();
     var lines = nerpaLines(page);
     var speech = nerpaCustomMsg || lines[nerpaSayIdx % lines.length];
@@ -232,32 +269,123 @@
       '</div>';
     }).join("");
 
+    var chatHtml = nerpaChat.map(function (m) {
+      var cards = (m.eventIds || []).map(renderTripCard).join("");
+      var links = (m.routes || []).map(function (h) {
+        return '<a class="np-route-pill" href="' + esc(h) + '">' + esc(routeLabel(h)) + ' →</a>';
+      }).join("");
+      var textHtml = esc(m.text).replace(/\n/g, "<br>");
+      return '<div class="np-msg ' + (m.role === "user" ? "is-user" : "is-bot") + '">' +
+        '<p>' + textHtml + '</p>' +
+        (cards ? '<div class="np-trip-list">' + cards + '</div>' : "") +
+        (links ? '<div class="np-route-list">' + links + '</div>' : "") +
+        (m.role === "assistant" && m.mode === "ai" ? '<span class="np-mode">AI</span>' : "") +
+      '</div>';
+    }).join("");
+
+    var aiMod = window.ESTIEM_NERPA_AI;
+    var chips = aiMod && aiMod.getWelcomeChips ? aiMod.getWelcomeChips() : [];
+    var chipsHtml = chips.map(function (c) {
+      var lbl = bi(c.ru, c.en);
+      return '<button type="button" class="np-chip" data-np-ask="' + esc(lbl) + '">' + esc(lbl) + '</button>';
+    }).join("");
+
     host.innerHTML =
       (nerpaOpen
-        ? '<div class="np-drawer">' +
+        ? '<div class="np-drawer np-ai-drawer">' +
             '<div class="np-dhead">' +
-              '<div><small>ESTIEM SPB · PASSPORT</small><strong>' + esc(bi("Паспорт эстимера", "ESTIEMer Passport")) + ' · ' + count + '/' + STAMP_DEFS.length + '</strong></div>' +
+              '<div class="np-id">' +
+                '<img src="img/brand/seal.png" alt="" class="np-head-ico">' +
+                '<div><small>ESTIEM SPB · AI ASSISTANT</small><strong>' + esc(bi("Нерпа-ассистент", "Nerpa Assistant")) + '</strong></div>' +
+              '</div>' +
               '<button type="button" class="np-close" data-np="close" aria-label="' + esc(bi("Свернуть", "Close")) + '">×</button>' +
             '</div>' +
-            '<div class="np-bubble">' + esc(speech) + '</div>' +
-            '<div class="np-actions">' +
-              '<button type="button" class="np-pet" data-np="pet">♡ ' + esc(bi("Погладить нерпу", "Pet the Nerpa")) + (petCount ? " (" + petCount + ")" : "") + '</button>' +
-              '<button type="button" class="np-next" data-np="next">' + esc(bi("Ещё факт", "Another tip")) + ' →</button>' +
+            '<div class="np-tabs" role="tablist">' +
+              '<button type="button" role="tab" aria-selected="' + (nerpaTab === "chat") + '" data-np-tab="chat">💬 ' + esc(bi("Ассистент", "Assistant")) + '</button>' +
+              '<button type="button" role="tab" aria-selected="' + (nerpaTab === "passport") + '" data-np-tab="passport">🛂 ' + esc(bi("Паспорт", "Passport")) + ' (' + count + '/' + STAMP_DEFS.length + ')</button>' +
             '</div>' +
-            '<div class="np-grid">' + stampsHtml + '</div>' +
-            (count === STAMP_DEFS.length ? '<div class="np-win">🎉 ' + esc(bi("Все 6 штампов собраны! Ты настоящий эстимер!", "All 6 stamps collected! True ESTIEMer!")) + '</div>' : "") +
+            (nerpaTab === "chat"
+              ? '<div class="np-chat" id="np-chat">' + chatHtml + (nerpaBusy ? '<div class="np-msg is-bot is-typing"><p>' + esc(bi("Нерпа думает…", "Nerpa is thinking…")) + '</p></div>' : "") + '</div>' +
+                '<div class="np-chips">' + chipsHtml + '</div>' +
+                '<form class="np-form" id="np-form">' +
+                  '<input type="text" id="np-input" maxlength="400" autocomplete="off" placeholder="' + esc(bi("Спроси про поездки, визы или ESTIEM…", "Ask about trips, visas or ESTIEM…")) + '">' +
+                  '<button type="submit" aria-label="' + esc(bi("Отправить", "Send")) + '"' + (nerpaBusy ? " disabled" : "") + '>↑</button>' +
+                '</form>'
+              : '<div class="np-bubble">' + esc(speech) + '</div>' +
+                '<div class="np-actions">' +
+                  '<button type="button" class="np-pet" data-np="pet">♡ ' + esc(bi("Погладить нерпу", "Pet the Nerpa")) + (petCount ? " (" + petCount + ")" : "") + '</button>' +
+                  '<button type="button" class="np-next" data-np="next">' + esc(bi("Ещё факт", "Another tip")) + ' →</button>' +
+                '</div>' +
+                '<div class="np-grid">' + stampsHtml + '</div>' +
+                (count === STAMP_DEFS.length ? '<div class="np-win">🎉 ' + esc(bi("Все 6 штампов собраны! Ты настоящий эстимер!", "All 6 stamps collected! True ESTIEMer!")) + '</div>' : "")) +
           '</div>'
         : "") +
       '<div class="np-fab-row">' +
-        (!nerpaOpen && !nerpaMin ? '<button type="button" class="np-hide" data-np="min" title="' + esc(bi("Свернуть нерпу", "Minimize")) + '">×</button>' : "") +
-        '<button type="button" class="np-fab" data-np="toggle" aria-expanded="' + nerpaOpen + '" title="' + esc(bi("Нерпа и паспорт штампов", "Nerpa & stamp passport")) + '">' +
+        (!nerpaOpen && !nerpaMin ? '<button type="button" class="np-hide" data-np="min" title="' + esc(bi("Уменьшить нерпу", "Minimize")) + '">×</button>' : "") +
+        '<button type="button" class="np-mascot-btn" data-np="toggle" aria-expanded="' + nerpaOpen + '" title="' + esc(bi("ИИ-ассистент Нерпа — спроси про поездки и ESTIEM", "Nerpa AI Assistant — ask about trips and ESTIEM")) + '">' +
           '<img src="img/brand/seal.png" alt="ESTIEM Nerpa" draggable="false">' +
-          '<span class="np-cnt">' + count + '/' + STAMP_DEFS.length + '</span>' +
+          '<span class="np-ai-pill">AI ✨</span>' +
         '</button>' +
       '</div>';
+
+    if (nerpaOpen && nerpaTab === "chat") {
+      var chatBox = document.getElementById("np-chat");
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }
   }
 
+  async function askNerpa(text) {
+    var q = (text || "").trim();
+    if (!q || nerpaBusy) return;
+    ensureWelcomeMsg();
+    nerpaOpen = true;
+    nerpaTab = "chat";
+    nerpaMin = false;
+    nerpaChat.push({ role: "user", text: q });
+    nerpaBusy = true;
+    renderNerpa();
+    Sfx.pop();
+
+    var ai = window.ESTIEM_NERPA_AI;
+    var res = ai ? await ai.ask(q, nerpaChat.slice(0, -1)) : {
+      reply: bi("Ассистент ещё загружается, попробуй через секунду!", "Assistant is still loading, try again in a second!"),
+      eventIds: [], routes: [], mode: "local"
+    };
+    nerpaBusy = false;
+    nerpaChat.push({
+      role: "assistant",
+      text: res.reply,
+      eventIds: res.eventIds || [],
+      routes: res.routes || [],
+      mode: res.mode || "local"
+    });
+    renderNerpa();
+    Sfx.flap();
+  }
+
+  document.addEventListener("submit", function (e) {
+    if (!e.target || e.target.id !== "np-form") return;
+    e.preventDefault();
+    var inp = document.getElementById("np-input");
+    if (!inp) return;
+    var val = inp.value.trim();
+    if (!val) return;
+    inp.value = "";
+    askNerpa(val);
+  });
+
   document.addEventListener("click", function (e) {
+    var tBtn = e.target.closest && e.target.closest("[data-np-tab]");
+    if (tBtn) { nerpaTab = tBtn.dataset.npTab; Sfx.pop(); renderNerpa(); return; }
+    var aBtn = e.target.closest && e.target.closest("[data-np-ask]");
+    if (aBtn) { askNerpa(aBtn.dataset.npAsk); return; }
+    var cBtn = e.target.closest && e.target.closest("[data-np-calc]");
+    if (cBtn) { if (UI.openCalc) UI.openCalc(cBtn.dataset.npCalc); return; }
+    var iBtn = e.target.closest && e.target.closest("[data-np-info]");
+    if (iBtn) { if (UI.openInfo) UI.openInfo(iBtn.dataset.npInfo); return; }
+    var vBtn = e.target.closest && e.target.closest("[data-np-visa]");
+    if (vBtn) { if (UI.openVisa) UI.openVisa(vBtn.dataset.npVisa); return; }
+
     var btn = e.target.closest && e.target.closest("[data-np]");
     if (!btn) return;
     var act = btn.dataset.np;
@@ -296,252 +424,7 @@
     }
   });
 
-  /* ---------- 3. Interactive 3D Sticker Suitcase (Hero) ---------- */
-  var DEFAULT_STICKERS = [
-    { kind: "img",   src: "img/logo.png",                label: "LG SPb",      x: 11, y: 18, rot: -8 },
-    { kind: "badge", text: "LED ✈ EU",    sub: "PULKOVO", bg: "#cdf47c", fg: "#10291f", x: 54, y: 14, rot: 6 },
-    { kind: "img",   src: "img/brand/seal.png",          label: "Nerpa",       x: 68, y: 42, rot: 9 },
-    { kind: "img",   src: "img/stickers/ig-porto.webp",  label: "LG Porto",    x: 14, y: 54, rot: -11 },
-    { kind: "badge", text: "FOUR SEAS",   sub: "REGION",  bg: "#fffef7", fg: "#145c42", x: 37, y: 46, rot: -4 },
-    { kind: "img",   src: "img/stickers/ig-munich.webp", label: "LG Munich",   x: 44, y: 69, rot: 7 }
-  ];
-
-  var EXTRA_STICKERS = [
-    { kind: "img",   src: "img/stickers/ig-barcelona.webp", label: "LG Barcelona" },
-    { kind: "img",   src: "img/stickers/4.webp",            label: "LG Belgrade" },
-    { kind: "img",   src: "img/stickers/2.webp",            label: "LG Istanbul" },
-    { kind: "img",   src: "img/stickers/ig-tallinn.webp",   label: "LG Tallinn" },
-    { kind: "img",   src: "img/stickers/ig-tampere.webp",   label: "LG Tampere" },
-    { kind: "img",   src: "img/stickers/ig-zurich.webp",    label: "LG Zurich" },
-    { kind: "img",   src: "img/stickers/ig-lisbon.webp",    label: "LG Lisbon" },
-    { kind: "img",   src: "img/stickers/ig-zagreb.webp",    label: "LG Zagreb" },
-    { kind: "img",   src: "img/stickers/ig-warsaw.webp",    label: "LG Warsaw" },
-    { kind: "img",   src: "img/stickers/ig-lulea.webp",     label: "LG Luleå" },
-    { kind: "img",   src: "img/stickers/ig-seville.webp",   label: "LG Seville" },
-    { kind: "img",   src: "img/stickers/ig-brussels.webp",  label: "LG Brussels" },
-    { kind: "badge", text: "СПбГЭУ",       sub: "EST. 1990",   bg: "#ffc051", fg: "#10291f" },
-    { kind: "badge", text: "EUROPE 3D",    sub: "CULTURE",     bg: "#c2efd9", fg: "#10291f" },
-    { kind: "badge", text: "WHITE NIGHTS", sub: "59°57′N",     bg: "#163f6b", fg: "#eef7f2" },
-    { kind: "badge", text: "TIMES",        sub: "CASE COMP",   bg: "#ff835c", fg: "#fffef7" }
-  ];
-
-  var suitcaseItems = null;
-  var topZ = 20;
-
-  function loadSuitcase() {
-    if (suitcaseItems) return suitcaseItems;
-    try {
-      var raw = JSON.parse(localStorage.getItem("lg-suitcase-v1") || "null");
-      if (Array.isArray(raw) && raw.length >= 3 && raw.length <= 24) {
-        suitcaseItems = raw;
-        return suitcaseItems;
-      }
-    } catch (e) {}
-    suitcaseItems = DEFAULT_STICKERS.map(function (s) { return Object.assign({}, s); });
-    return suitcaseItems;
-  }
-  function saveSuitcase() {
-    try { localStorage.setItem("lg-suitcase-v1", JSON.stringify(suitcaseItems)); } catch (e) {}
-  }
-
-  function makeStickerEl(item, idx, isNew) {
-    var el = document.createElement("div");
-    el.className = "sc-st " + (item.kind === "badge" ? "sc-st-badge" : "sc-st-img") + (isNew ? " sc-slap" : "");
-    el.dataset.sidx = String(idx);
-    el.style.left = item.x + "%";
-    el.style.top = item.y + "%";
-    el.style.setProperty("--r", item.rot + "deg");
-    el.style.zIndex = String(10 + idx);
-    if (item.kind === "badge") {
-      el.style.setProperty("--bg", item.bg || "#cdf47c");
-      el.style.setProperty("--fg", item.fg || "#10291f");
-      el.innerHTML = '<b>' + esc(item.text) + '</b>' + (item.sub ? '<small>' + esc(item.sub) + '</small>' : "");
-    } else {
-      el.title = item.label || "ESTIEM sticker";
-      el.innerHTML = '<img src="' + esc(item.src) + '" alt="' + esc(item.label || "") + '" draggable="false">';
-    }
-    return el;
-  }
-
-  function initSuitcase() {
-    var stage = document.getElementById("hero-suitcase");
-    var canvas = document.getElementById("suitcase-canvas");
-    var body3d = document.getElementById("sc-3d");
-    if (!stage || !canvas) return;
-    var items = loadSuitcase();
-    var cnt = document.getElementById("sc-count");
-    var openBtn = document.getElementById("sc-open-btn");
-    var isOpen = false;
-
-    function updateCount() {
-      if (cnt) cnt.textContent = items.length + " " + bi("стикеров", "stickers");
-    }
-    function setOpen(next) {
-      isOpen = !!next;
-      stage.classList.toggle("is-open", isOpen);
-      if (body3d && isOpen) body3d.style.transform = "";
-      if (openBtn) {
-        openBtn.textContent = isOpen
-          ? "🔒 " + bi("Закрыть чемодан", "Close suitcase")
-          : "🔓 " + bi("Открыть чемодан", "Open suitcase");
-        openBtn.setAttribute("aria-expanded", String(isOpen));
-      }
-      Sfx.flap();
-      if (isOpen) unlockStamp("suitcase");
-    }
-    function paint(lastNew) {
-      canvas.innerHTML = "";
-      items.forEach(function (it, i) {
-        canvas.appendChild(makeStickerEl(it, i, lastNew && i === items.length - 1));
-      });
-      updateCount();
-    }
-    paint(false);
-
-    // Subtle live 3D 3/4 hover response on desktop (pauses while dragging or open)
-    var draggingNow = false;
-    if (body3d && !reduced() && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      var tiltRaf = 0, tx = 0, ty = 0;
-      function applyTilt() {
-        tiltRaf = 0;
-        if (isOpen || draggingNow) return;
-        var ry = (16 + tx * 11).toFixed(2);
-        var rx = (3 - ty * 8).toFixed(2);
-        body3d.style.transform = "translateZ(48px) rotateY(" + ry + "deg) rotateX(" + rx + "deg)";
-      }
-      stage.addEventListener("pointermove", function (e) {
-        if (isOpen || draggingNow) return;
-        var r = stage.getBoundingClientRect();
-        tx = (e.clientX - r.left) / r.width - 0.5;
-        ty = (e.clientY - r.top) / r.height - 0.5;
-        if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
-      });
-      stage.addEventListener("pointerleave", function () {
-        if (tiltRaf) { cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
-        body3d.style.transform = "";
-      });
-    }
-
-    // Open / Close via button or metallic side latches
-    stage.querySelectorAll("[data-sc-toggle]").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        setOpen(!isOpen);
-      });
-    });
-
-    // Secret stowaway Nerpa inside the open suitcase!
-    var secretNerpa = document.getElementById("sc-secret-nerpa");
-    if (secretNerpa) {
-      secretNerpa.addEventListener("click", function (e) {
-        e.stopPropagation();
-        petCount++;
-        try { localStorage.setItem("lg-nerpa-pets", String(petCount)); } catch (err) {}
-        Sfx.pop();
-        burstSparkles(secretNerpa);
-        nerpaCustomMsg = bi("Тсс! Я еду зайцем в чемодане на ближайший ивент в Европу 🦭✈", "Shhh! I’m stowing away in the suitcase for the next European trip 🦭✈");
-        nerpaOpen = true;
-        if (petCount >= 3) unlockStamp("nerpa");
-        renderNerpa();
-      });
-    }
-    stage.querySelectorAll("[data-go-href]").forEach(function (btn) {
-      btn.addEventListener("click", function () { location.hash = btn.dataset.goHref; });
-    });
-
-    // Drag stickers inside the front shell + double-click to remove
-    var drag = null;
-    canvas.addEventListener("dblclick", function (e) {
-      var st = e.target.closest(".sc-st");
-      if (!st || items.length <= 2) return;
-      var idx = +st.dataset.sidx;
-      items.splice(idx, 1);
-      saveSuitcase();
-      paint(false);
-      Sfx.pop();
-    });
-    canvas.addEventListener("pointerdown", function (e) {
-      if (isOpen) return;
-      var st = e.target.closest(".sc-st");
-      if (!st) return;
-      e.preventDefault();
-      e.stopPropagation();
-      st.setPointerCapture(e.pointerId);
-      draggingNow = true;
-      var rect = canvas.getBoundingClientRect();
-      var idx = +st.dataset.sidx;
-      topZ++;
-      st.style.zIndex = String(topZ);
-      st.classList.add("dragging");
-      drag = {
-        el: st, idx: idx, rect: rect,
-        startX: e.clientX, startY: e.clientY,
-        origX: items[idx].x, origY: items[idx].y,
-        moved: false
-      };
-    });
-    canvas.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.startX;
-      var dy = e.clientY - drag.startY;
-      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      var nx = Math.max(6, Math.min(76, drag.origX + (dx / drag.rect.width) * 100));
-      var ny = Math.max(12, Math.min(76, drag.origY + (dy / drag.rect.height) * 100));
-      items[drag.idx].x = Math.round(nx * 10) / 10;
-      items[drag.idx].y = Math.round(ny * 10) / 10;
-      drag.el.style.left = items[drag.idx].x + "%";
-      drag.el.style.top = items[drag.idx].y + "%";
-    });
-    function endDrag() {
-      if (!drag) return;
-      drag.el.classList.remove("dragging");
-      draggingNow = false;
-      if (drag.moved) {
-        saveSuitcase();
-        Sfx.pop();
-        unlockStamp("suitcase");
-      }
-      drag = null;
-    }
-    canvas.addEventListener("pointerup", endDrag);
-    canvas.addEventListener("pointercancel", endDrag);
-
-    var addBtn = document.getElementById("sc-add-btn");
-    if (addBtn) {
-      addBtn.onclick = function () {
-        if (isOpen) setOpen(false);
-        var used = {};
-        items.forEach(function (it) { used[it.src || it.text] = 1; });
-        var pool = EXTRA_STICKERS.filter(function (c) { return !used[c.src || c.text]; });
-        if (!pool.length) pool = EXTRA_STICKERS;
-        var pick = pool[Math.floor(Math.random() * pool.length)];
-        if (items.length >= 16) items.splice(2, 1);
-        var next = Object.assign({}, pick, {
-          x: Math.round(10 + Math.random() * 62),
-          y: Math.round(16 + Math.random() * 58),
-          rot: Math.round((Math.random() - 0.5) * 24)
-        });
-        items.push(next);
-        saveSuitcase();
-        paint(true);
-        Sfx.pop();
-        unlockStamp("suitcase");
-      };
-    }
-    var rstBtn = document.getElementById("sc-rst-btn");
-    if (rstBtn) {
-      rstBtn.onclick = function () {
-        if (isOpen) setOpen(false);
-        suitcaseItems = DEFAULT_STICKERS.map(function (s) { return Object.assign({}, s); });
-        items = suitcaseItems;
-        saveSuitcase();
-        paint(false);
-        Sfx.flap();
-      };
-    }
-  }
-
-  /* ---------- 4. Pulkovo LED Mechanical Split-Flap Departure Board ---------- */
+  /* ---------- 3. Pulkovo LED Mechanical Split-Flap Departure Board ---------- */
   var boardPage = 0;
   var clockInterval = 0;
 
@@ -749,15 +632,58 @@
     }
   }
 
-  /* ---------- 6. Lifecycle hooks ---------- */
+  /* ---------- 6. Shared Bridge & Lifecycle hooks ---------- */
+  function onNerpaHatched(initialPrompt) {
+    nerpaHatched = true;
+    try { sessionStorage.setItem("lg-nerpa-hatched", "1"); } catch (err) {}
+    nerpaMin = false;
+    renderNerpa();
+    Sfx.pop();
+    var mascot = document.querySelector(".np-mascot-btn");
+    if (mascot) {
+      mascot.classList.add("np-land");
+      setTimeout(function () { mascot.classList.remove("np-land"); }, 600);
+      burstSparkles(mascot);
+    }
+    if (initialPrompt) {
+      setTimeout(function () { askNerpa(initialPrompt); }, 180);
+    }
+  }
+  function openAssistant(prompt) {
+    nerpaHatched = true;
+    try { sessionStorage.setItem("lg-nerpa-hatched", "1"); } catch (err) {}
+    nerpaOpen = true;
+    nerpaMin = false;
+    nerpaTab = "chat";
+    renderNerpa();
+    if (prompt) askNerpa(prompt);
+  }
+  function shufflePolaroids() {
+    var b = document.getElementById("pol-shuffle");
+    if (b) b.click();
+  }
+
+  window.ESTIEM_PLAY = {
+    Sfx: Sfx,
+    unlockStamp: unlockStamp,
+    burstSparkles: burstSparkles,
+    isNerpaHatched: function () { return nerpaHatched; },
+    onNerpaHatched: onNerpaHatched,
+    openAssistant: openAssistant,
+    shufflePolaroids: shufflePolaroids
+  };
+
   function bootPage() {
     var page = UI.getRoute().page;
     if (page === "home") {
-      initSuitcase();
+      if (window.ESTIEM_SUITCASE3D && window.ESTIEM_SUITCASE3D.mount) window.ESTIEM_SUITCASE3D.mount();
       initPulkovoBoard();
       initPolaroidDesk();
-    } else if (page === "travel" || page === "guide") {
-      unlockStamp("explorer");
+    } else {
+      if (window.ESTIEM_SUITCASE3D && window.ESTIEM_SUITCASE3D.unmount) window.ESTIEM_SUITCASE3D.unmount();
+      if (page === "travel" || page === "guide") {
+        unlockStamp("explorer");
+      }
     }
     renderNerpa();
   }
@@ -766,6 +692,9 @@
   window.addEventListener("estiem:theme", function (e) {
     if (e.detail && e.detail.dark && e.detail.manual) {
       unlockStamp("bridge");
+    }
+    if (window.ESTIEM_SUITCASE3D && window.ESTIEM_SUITCASE3D.syncTheme) {
+      window.ESTIEM_SUITCASE3D.syncTheme(UI.isDark());
     }
     renderNerpa();
   });

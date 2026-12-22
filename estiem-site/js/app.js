@@ -306,86 +306,44 @@ function spbPalaceBridgeSvg() {
     '</div>' +
   '</div>';
 }
-function hxHero() {
+function getUpcomingTrips() {
   var today = todayISO();
-  var trips = S.events.filter(function (e) { return e.city && S.cities[e.city] && S.cityRoutes[e.city] && e.type !== "LGX" && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today; })
-    .sort(function (a, b) { return a.dates.start < b.dates.start ? -1 : 1; });
+  return S.events.filter(function (e) {
+    return e.city && S.cities[e.city] && S.cityRoutes[e.city] && e.type !== "LGX" && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today;
+  }).sort(function (a, b) {
+    return a.dates.start < b.dates.start ? -1 : 1;
+  });
+}
+function hxHero() {
+  var trips = getUpcomingTrips();
   var tv = trips[0], tc = tv && S.cities[tv.city];
   var est = tv ? estimate(tv) : null;
-  var priceTag = est ? '<span class="hfp-price">≈ ' + esc(rub(est.total)) + '</span>' : "";
-  var flightPill = tv ? '<button type="button" class="hero-flight-pill" data-calc="' + esc(tv.id) + '">' +
-    '<span class="hfp-code"><b>LED</b><i aria-hidden="true">✈</i><b>' + esc(tc.iata || "EU") + '</b></span>' +
-    '<span class="hfp-info"><small>' + esc(bi("Ближайший вылет", "Next departure")) + ' · ' + esc(evDatesText(tv)) + '</small><strong>' + esc(L(tc.name)) + ' — ' + esc(L(tv.title)) + '</strong></span>' +
-    priceTag +
-    '<span class="hfp-go" aria-hidden="true">→</span>' +
-  '</button>' : "";
   var cities = citySpread().map(function (k) { var c = S.cities[k]; return '<span>' + flag(c.flag) + esc(L(c.name)) + '</span>'; }).join("");
   var words = function (t, c) { return t.split(" ").map(function (w, k) { return '<span class="wd ' + (c || "") + '"><i style="--i:' + k + '">' + esc(w) + '</i></span>'; }).join(" "); };
 
-  var visaAttr = tv && tc && S.visa && S.visa.countries[tc.country.en] ? ' data-visa="' + esc(tv.id) + '"' : ' data-go-href="#/guide"';
-  var calcAttr = tv ? ' data-calc="' + esc(tv.id) + '"' : ' data-go-href="#/travel"';
-  var suitcase = '<div class="sc-stage" id="hero-suitcase">' +
-    '<div class="sc-3d" id="sc-3d">' +
-      '<div class="sc-handle" aria-hidden="true"><i></i><span></span><i></i></div>' +
-      '<div class="sc-top-grip" aria-hidden="true"></div>' +
-      '<div class="sc-shell">' +
-        '<!-- Interior revealed when hinged lid opens! -->' +
-        '<div class="sc-interior">' +
-          '<div class="sc-liner" aria-hidden="true"></div>' +
-          '<div class="sc-xstraps" aria-hidden="true"><i></i><i></i><span>ESTIEM</span></div>' +
-          '<div class="sc-pack-grid">' +
-            '<button type="button" class="sc-item it-pass"' + visaAttr + '>' +
-              '<span class="it-pass-book"><em>PASSPORT</em><b>ESTIEM</b><small>VISA GUIDE</small></span>' +
-              '<span class="it-cap">' + esc(bi("Визы и паспорт", "Visa & passport")) + '</span>' +
-            '</button>' +
-            '<button type="button" class="sc-item it-tkt"' + calcAttr + '>' +
-              '<span class="it-tkt-card"><b>LED ✈ ' + esc((tc && tc.iata) || "EU") + '</b><small>' + esc(bi("Билет + расчёт", "Fare calculator")) + '</small></span>' +
-              '<span class="it-cap">' + esc(bi("Маршрут", "Route calc")) + '</span>' +
-            '</button>' +
-            '<a class="sc-item it-merch" href="#/merch">' +
-              '<span class="it-tee"><img src="img/logo.png" alt=""></span>' +
-              '<span class="it-cap">' + esc(bi("Мерч SPb", "SPb Merch")) + '</span>' +
-            '</a>' +
-            '<a class="sc-item it-flag" href="#/committees">' +
-              '<span class="it-banner">LG SPb</span>' +
-              '<span class="it-cap">' + esc(bi("Комитеты", "Committees")) + '</span>' +
-            '</a>' +
-            '<button type="button" class="sc-item it-nerpa" id="sc-secret-nerpa">' +
-              '<img src="img/brand/seal.png" alt="ESTIEM Nerpa">' +
-              '<span class="it-cap">' + esc(bi("Нерпа-заяц!", "Stowaway seal!")) + '</span>' +
-            '</button>' +
+  var suitcase = '<div class="sc3d-stage" id="hero-suitcase">' +
+    '<div class="sc3d-viewport" id="sc3d-viewport">' +
+      '<canvas id="sc3d-canvas" class="sc3d-canvas" aria-label="' + esc(bi("Интерактивный 3D-чемодан ESTIEM со стикерами и билетом", "Interactive ESTIEM 3D suitcase with stickers and boarding pass")) + '"></canvas>' +
+      '<div class="sc3d-hint" id="sc3d-hint">' + esc(bi("Кто-то внутри! Кликни по чемодану", "Someone’s inside! Click the suitcase")) + '</div>' +
+      '<div class="sc3d-tooltip" id="sc3d-tooltip" role="tooltip" hidden></div>' +
+      '<div class="sc3d-hatch" id="sc3d-hatch" hidden></div>' +
+      '<div class="sc3d-ticket-pop" id="sc3d-ticket-pop" role="dialog" aria-label="' + esc(bi("Посадочный талон на ближайшее событие", "Boarding pass for upcoming event")) + '" hidden></div>' +
+      '<div class="sc3d-fallback" id="sc3d-fallback" hidden>' +
+        '<div class="sc3d-fb-card">' +
+          '<div class="sc3d-fb-top"><span>ESTIEM · LG SPB</span><small>LED 59°N</small></div>' +
+          '<img src="img/logo.png" alt="ESTIEM LG SPb" class="sc3d-fb-logo">' +
+          (tv ? '<button type="button" class="sc3d-fb-tkt" data-calc="' + esc(tv.id) + '">' +
+            '<b>LED ✈ ' + esc((tc && tc.iata) || "EU") + '</b>' +
+            '<span>' + esc(L(tc.name)) + ' — ' + esc(L(tv.title)) + '</span>' +
+            '<small>' + esc(evDatesText(tv)) + (est ? ' · ≈ ' + esc(rub(est.total)) : '') + '</small>' +
+          '</button>' : '') +
+          '<div class="sc3d-fb-links">' +
+            '<a href="#/travel">' + esc(bi("Маршруты", "Routes")) + '</a>' +
+            '<a href="#/guide">' + esc(bi("Визы и гид", "Visa & guide")) + '</a>' +
+            '<a href="#/merch">' + esc(bi("Мерч", "Merch")) + '</a>' +
           '</div>' +
-        '</div>' +
-        '<!-- 3D Right Side Wall with zipper, metallic TSA latches & side handle -->' +
-        '<div class="sc-side">' +
-          '<div class="sc-zip" aria-hidden="true"></div>' +
-          '<button type="button" class="sc-latch l1" data-sc-toggle title="' + esc(bi("Открыть замок чемодана", "Open suitcase latch")) + '"></button>' +
-          '<div class="sc-side-handle" aria-hidden="true"></div>' +
-          '<button type="button" class="sc-latch l2" data-sc-toggle title="' + esc(bi("Открыть замок чемодана", "Open suitcase latch")) + '"></button>' +
-        '</div>' +
-        '<div class="sc-top-wall" aria-hidden="true"></div>' +
-        '<!-- Hinged 3D Front Lid (swings open on left hinges!) -->' +
-        '<div class="sc-lid">' +
-          '<div class="sc-front">' +
-            '<div class="sc-ribs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-            '<div class="sc-sheen-layer" aria-hidden="true"></div>' +
-            '<span class="sc-hinge h1" aria-hidden="true"></span><span class="sc-hinge h2" aria-hidden="true"></span>' +
-            '<span class="sc-corner c1" aria-hidden="true"><i></i></span><span class="sc-corner c2" aria-hidden="true"><i></i></span>' +
-            '<span class="sc-corner c3" aria-hidden="true"><i></i></span><span class="sc-corner c4" aria-hidden="true"><i></i></span>' +
-            '<div class="sc-badge-plate"><span>ESTIEM · LG SPB</span><small>LED 59°N</small></div>' +
-            '<div class="sc-canvas" id="suitcase-canvas" aria-label="' + esc(bi("Интерактивный чемодан со стикерами", "Interactive sticker suitcase")) + '"></div>' +
-          '</div>' +
-          '<div class="sc-lid-back" aria-hidden="true"><div class="sc-mesh"><span>ESTIEM LG SPB · PACKING LIST</span></div></div>' +
         '</div>' +
       '</div>' +
-      '<div class="sc-wheels" aria-hidden="true"><span></span><span></span><span></span><span></span></div>' +
-    '</div>' +
-    '<div class="sc-floor" aria-hidden="true"></div>' +
-    '<div class="sc-bar">' +
-      '<button type="button" class="sc-open-btn" id="sc-open-btn" data-sc-toggle>🔓 ' + esc(bi("Открыть чемодан", "Open suitcase")) + '</button>' +
-      '<button type="button" class="sc-add" id="sc-add-btn">+ ' + esc(bi("Стикер", "Sticker")) + '</button>' +
-      '<button type="button" class="sc-rst" id="sc-rst-btn" title="' + esc(bi("Сбросить стикеры", "Reset stickers")) + '">↻</button>' +
-      '<span class="sc-cnt" id="sc-count"></span>' +
     '</div>' +
   '</div>';
 
@@ -398,7 +356,6 @@ function hxHero() {
       '<p class="bb-ru">' + esc(L({ ru: "Строим мосты за пределами границ", en: "Student network of Saint Petersburg in Europe" })) + '</p>' +
       '<p>' + esc(tr("h_sub")) + '</p>' +
       '<div class="tv-btns"><a class="tv-b g" href="#/travel">' + esc(tr("h_cta1")) + ' →</a><a class="tv-b o" href="#/committees">' + esc(tr("h_cta2")) + '</a></div>' +
-      flightPill +
     '</div><div class="bb-vis sc-vis">' + suitcase + '</div></div>' +
     spbPalaceBridgeSvg() +
     '<div class="tv-mq"><div>' + cities + cities + '</div></div></section>';
@@ -2637,12 +2594,22 @@ function visaHtml(ev) {
     (steps ? '<h4>' + esc(tr("vz_steps")) + '</h4>' + steps : "") +
     '<p class="vz-warn">' + esc(tr("vz_warn")) + ' (' + V.updated + ')</p><button type="button" class="btn pri" data-vsd-x>' + esc(tr("g_close")) + '</button></div></div>';
 }
+function openVisa(evId) {
+  var d = document.getElementById("vsd");
+  var ev = S.events.filter(function (x) { return x.id === evId; })[0];
+  var city = ev && ev.city ? S.cities[ev.city] : null;
+  if (ev && city && S.visa && S.visa.countries[city.country.en] && d) {
+    d.innerHTML = visaHtml(ev);
+    if (!d.open) d.showModal();
+    return true;
+  }
+  location.hash = "#/guide";
+  return false;
+}
 document.addEventListener("click", function (e) {
   var b = e.target.closest("[data-visa]"), d = document.getElementById("vsd");
   if (b && d) {
-    var ev = S.events.filter(function (x) { return x.id === b.dataset.visa; })[0];
-    if (!ev) return;
-    d.innerHTML = visaHtml(ev); d.showModal(); return;
+    openVisa(b.dataset.visa); return;
   }
   if (d && (e.target.closest("[data-vsd-x]") || e.target === d)) d.close();
 });
@@ -3801,6 +3768,11 @@ window.ESTIEM_UI = {
   isDark: function () { return dark; },
   isReduced: function () { return REDUCED; },
   openCalc: openCalc,
+  openInfo: openInfo,
+  openVisa: openVisa,
+  estimate: estimate,
+  rub: rub,
+  getUpcomingTrips: getUpcomingTrips,
   fareLabel: fareLabel,
   evDatesText: evDatesText,
   stillOpen: stillOpen,
