@@ -181,6 +181,57 @@ function heroBarcodeSvg() {
   });
   return '<svg class="tk-bar" viewBox="0 0 ' + x + ' 22" preserveAspectRatio="none" aria-hidden="true">' + rects + '</svg>';
 }
+function spbPalaceBridgeSvg() {
+  return '<svg class="spb-bridge" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+    '<defs>' +
+      '<linearGradient id="spbDeck" x1="0" x2="1"><stop offset="0" stop-color="#14543a"/><stop offset=".5" stop-color="#289468"/><stop offset="1" stop-color="#b8e24c"/></linearGradient>' +
+      '<linearGradient id="spbGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6ee52" stop-opacity=".35"/><stop offset="1" stop-color="#14543a" stop-opacity="0"/></linearGradient>' +
+    '</defs>' +
+    '<!-- Subtle stars & White Nights aurora visible in dark mode -->' +
+    '<g class="spb-stars">' +
+      '<circle cx="110" cy="36" r="1.8"/><circle cx="240" cy="24" r="1.4"/><circle cx="385" cy="48" r="2.1"/>' +
+      '<circle cx="520" cy="22" r="1.5"/><circle cx="670" cy="30" r="1.9"/><circle cx="810" cy="44" r="1.4"/>' +
+      '<circle cx="960" cy="26" r="2.2"/><circle cx="1090" cy="42" r="1.6"/>' +
+    '</g>' +
+    '<!-- Fixed side spans -->' +
+    '<g class="spb-side" stroke="url(#spbDeck)" fill="none" stroke-linecap="round">' +
+      '<path d="M0 154 H420 M780 154 H1200" stroke-width="5"/>' +
+      '<path d="M0 154 Q105 112 210 154 Q315 112 420 154" stroke-width="3.2"/>' +
+      '<path d="M780 154 Q885 112 990 154 Q1095 112 1200 154" stroke-width="3.2"/>' +
+      '<path d="M55 140 V154 M105 133 V154 M155 140 V154 M265 140 V154 M315 133 V154 M365 140 V154" stroke-width="1.8" opacity=".65"/>' +
+      '<path d="M835 140 V154 M885 133 V154 M935 140 V154 M1045 140 V154 M1095 133 V154 M1145 140 V154" stroke-width="1.8" opacity=".65"/>' +
+    '</g>' +
+    '<!-- Movable Palace Bridge Bascule Wings (raise open in White Nights dark mode!) -->' +
+    '<g class="spb-wing spb-wing-l">' +
+      '<path d="M420 154 L598 154" stroke="url(#spbDeck)" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M420 154 Q510 116 598 144" stroke="url(#spbDeck)" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M454 143 V154 M490 135 V154 M526 133 V154 M562 138 V154" stroke="url(#spbDeck)" stroke-width="2" opacity=".75"/>' +
+      '<circle class="spb-lamp" cx="592" cy="144" r="4"/>' +
+    '</g>' +
+    '<g class="spb-wing spb-wing-r">' +
+      '<path d="M780 154 L602 154" stroke="url(#spbDeck)" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M780 154 Q690 116 602 144" stroke="url(#spbDeck)" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M746 143 V154 M710 135 V154 M674 133 V154 M638 138 V154" stroke="url(#spbDeck)" stroke-width="2" opacity=".75"/>' +
+      '<circle class="spb-lamp" cx="608" cy="144" r="4"/>' +
+    '</g>' +
+    '<!-- Stone piers & iconic Palace Bridge lanterns -->' +
+    '<g class="spb-piers">' +
+      '<rect x="200" y="150" width="20" height="54" rx="4"/>' +
+      '<rect x="406" y="146" width="28" height="60" rx="5"/>' +
+      '<rect x="766" y="146" width="28" height="60" rx="5"/>' +
+      '<rect x="980" y="150" width="20" height="54" rx="4"/>' +
+      '<line x1="420" y1="146" x2="420" y2="122" stroke="currentColor" stroke-width="2.4"/>' +
+      '<line x1="780" y1="146" x2="780" y2="122" stroke="currentColor" stroke-width="2.4"/>' +
+      '<circle class="spb-lamp" cx="420" cy="119" r="5"/>' +
+      '<circle class="spb-lamp" cx="780" cy="119" r="5"/>' +
+      '<circle class="spb-lamp" cx="210" cy="144" r="3.5"/>' +
+      '<circle class="spb-lamp" cx="990" cy="144" r="3.5"/>' +
+    '</g>' +
+    '<!-- Neva River shimmer -->' +
+    '<path class="spb-water" d="M0 198 Q60 190 120 198 T240 198 T360 198 T480 198 T600 198 T720 198 T840 198 T960 198 T1080 198 T1200 198" fill="none" stroke-width="2.5"/>' +
+    '<path class="spb-water w2" d="M0 210 Q75 203 150 210 T300 210 T450 210 T600 210 T750 210 T900 210 T1050 210 T1200 210" fill="none" stroke-width="1.8"/>' +
+  '</svg>';
+}
 function hxHero() {
   var today = todayISO();
   var trips = S.events.filter(function (e) { return e.city && S.cities[e.city] && S.cityRoutes[e.city] && e.type !== "LGX" && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today; })
@@ -188,13 +239,13 @@ function hxHero() {
   var tv = trips[0], tc = tv && S.cities[tv.city];
   var est = tv ? estimate(tv) : null;
   var priceTag = est ? '<span class="tk-price">≈ ' + esc(rub(est.total)) + '</span>' : "";
-  var ticket = tv ? '<a class="tv-tk" href="#/travel" data-calc="' + esc(tv.id) + '" data-ticket-tilt>' +
+  var ticket = tv ? '<a class="tv-tk sc-tag" href="#/travel" data-calc="' + esc(tv.id) + '" data-ticket-tilt>' +
     '<i class="tk-sheen" aria-hidden="true"></i>' +
     '<div class="tk-l">' +
-      '<div class="tk-top"><small>' + esc(L({ ru: "Ближайшая поездка", en: "Next trip" })) + '</small>' + priceTag + '</div>' +
+      '<div class="tk-top"><small>' + esc(L({ ru: "Ближайший вылет", en: "Next departure" })) + '</small>' + priceTag + '</div>' +
       '<div class="tk-r"><b>LED</b><span class="tk-arc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span><b>' + esc(tc.iata || "EU") + '</b></div>' +
       '<div class="tk-n">' + esc(L(tv.title)) + '</div>' +
-      '<div class="tk-hint">' + esc(L({ ru: "Нажми для расчёта маршрута →", en: "Tap to calculate route →" })) + '</div>' +
+      '<div class="tk-hint">' + esc(L({ ru: "Открыть калькулятор →", en: "Open calculator →" })) + '</div>' +
     '</div>' +
     '<div class="tk-s">' +
       '<span class="tk-gate">ESTIEM PASS</span>' +
@@ -202,30 +253,40 @@ function hxHero() {
       '<span>' + esc(evDatesText(tv)) + '</span>' +
       heroBarcodeSvg() +
     '</div></a>' : "";
-  var mine = (window.MEDIA && window.MEDIA.photos) || [];
-  var snap = mine[0] ? '<img src="' + esc(mine[0].src) + '" alt="">' : '<span>' + esc(L({ ru: "ваше фото", en: "your photo" })) + '</span>';
   var cities = citySpread().map(function (k) { var c = S.cities[k]; return '<span>' + flag(c.flag) + esc(L(c.name)) + '</span>'; }).join("");
-  var AR = ""; for (var i = 0; i < 6; i++) AR += (i ? "" : "M0 150 ") + "A100 100 0 0 1 " + (200 * (i + 1)) + " 150 ";
-  var hang = ""; for (var j = 0; j <= 12; j++) { var x = 100 * j, yy = j % 2 ? 150 - Math.sqrt(Math.max(0, 10000 - Math.pow(x - (Math.floor(j / 2) * 200 + 100), 2))) : 150; hang += j % 2 ? '<path d="M' + x + ' ' + yy.toFixed(1) + 'V150"/>' : ""; }
-  var bridge = '<svg class="bb-bridge" viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bbg" x1="0" x2="1"><stop offset="0" stop-color="#14543a"/><stop offset=".55" stop-color="#2fb67a"/><stop offset="1" stop-color="#b6e04a"/></linearGradient></defs>' +
-    '<path class="a" pathLength="1" d="' + AR + '"/><g class="h">' + hang + '</g><path class="d" pathLength="1" d="M0 150H1200"/>' +
-    '<path class="w" d="M0 172q50-10 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0"/>' +
-    '<circle r="7" class="dot"><animateMotion dur="9s" repeatCount="indefinite" path="' + AR + '"/></circle></svg>';
   var words = function (t, c) { return t.split(" ").map(function (w, k) { return '<span class="wd ' + (c || "") + '"><i style="--i:' + k + '">' + esc(w) + '</i></span>'; }).join(" "); };
-  return '<div class="hx-home"><section class="bb">' +
+  var bridgeBtn = '<button type="button" class="spb-mood-btn" data-hx="theme">' +
+    '<span class="mood-day">☀ ' + esc(bi("День на Неве · Развести мосты", "Neva Day · Raise bridge")) + '</span>' +
+    '<span class="mood-night">✦ ' + esc(bi("Белые ночи · Мосты разведены", "White Nights · Bridge open")) + '</span>' +
+  '</button>';
+  var suitcase = '<div class="sc-stage" id="hero-suitcase">' +
+    '<div class="sc-handle" aria-hidden="true"><span></span></div>' +
+    '<div class="sc-case">' +
+      '<div class="sc-ribs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<span class="sc-corner c1" aria-hidden="true"></span><span class="sc-corner c2" aria-hidden="true"></span>' +
+      '<span class="sc-corner c3" aria-hidden="true"></span><span class="sc-corner c4" aria-hidden="true"></span>' +
+      '<div class="sc-badge-plate"><span>ESTIEM · LG SPB</span><small>LED 59°N</small></div>' +
+      '<div class="sc-canvas" id="suitcase-canvas" aria-label="' + esc(bi("Интерактивный чемодан со стикерами", "Interactive sticker suitcase")) + '"></div>' +
+    '</div>' +
+    '<div class="sc-strap" aria-hidden="true"></div>' +
+    ticket +
+    '<div class="sc-bar">' +
+      '<button type="button" class="sc-add" id="sc-add-btn">+ ' + esc(bi("Наклеить стикер", "Slap sticker")) + '</button>' +
+      '<button type="button" class="sc-rst" id="sc-rst-btn" title="' + esc(bi("Сбросить стикеры", "Reset stickers")) + '">↻</button>' +
+      '<span class="sc-cnt" id="sc-count"></span>' +
+    '</div>' +
+  '</div>';
+  return '<div class="hx-home"><section class="bb bb-spb">' +
     '<i class="bb-bl a"></i><i class="bb-bl b"></i><i class="bb-bl c"></i>' +
     hxContour({ cls: "l1", w: 900, h: 900, cx: 450, cy: 450, r0: 14, step: 15, n: 30, a1: .13, a2: .09, a3: .05, ph: [0.4, 1.3, 2.2], sw: 1.4 }) +
-    hxSwirl({ cls: "l2", w: 900, h: 400, x0: -40, y0: 260, dx: 980, dy: -120, amp: 70, gap: 7, n: 16, turns: 1.6 }) +
     '<div class="wrap bb-in"><div class="bb-txt">' +
-      '<div class="bb-k"><img src="img/logo.png" alt="" onerror="this.remove()"><span>ESTIEM LG Saint Petersburg<br><em>Est. 1990 · Four Seas</em></span></div>' +
+      '<div class="bb-k-row"><div class="bb-k"><img src="img/logo.png" alt="" onerror="this.remove()"><span>ESTIEM LG Saint Petersburg<br><em>Est. 1990 · Four Seas</em></span></div>' + bridgeBtn + '</div>' +
       '<h1>' + words("Building bridges") + '<br>' + words("beyond", "") + ' ' + words("borders", "hl") + '</h1>' +
       '<p class="bb-ru">' + esc(L({ ru: "Строим мосты за пределами границ", en: "Student network of Saint Petersburg in Europe" })) + '</p>' +
       '<p>' + esc(tr("h_sub")) + '</p>' +
       '<div class="tv-btns"><a class="tv-b g" href="#/travel">' + esc(tr("h_cta1")) + ' →</a><a class="tv-b o" href="#/committees">' + esc(tr("h_cta2")) + '</a></div>' +
-    '</div><div class="bb-vis">' +
-      '<div class="bb-arch"><img src="img/spb/gull.jpg" alt="' + esc(L({ ru: "Чайка на канале в Петербурге", en: "A seagull on a Saint Petersburg canal" })) + '"></div>' +
-      '<div class="bb-snap">' + snap + '</div>' + ticket +
-    '</div></div>' + bridge +
+    '</div><div class="bb-vis sc-vis">' + suitcase + '</div></div>' +
+    spbPalaceBridgeSvg() +
     '<div class="tv-mq"><div>' + cities + cities + '</div></div></section>';
 }
 function initHeroTicket() {
@@ -288,47 +349,50 @@ function homeTripsBlock() {
   }).sort(function (a, b) {
     if (stillOpen(a) !== stillOpen(b)) return stillOpen(a) ? -1 : 1;
     return a.dates.start < b.dates.start ? -1 : 1;
-  }).slice(0, 3);
+  });
   if (!trips.length) return "";
-  var cards = trips.map(function (ev) {
-    var city = S.cities[ev.city];
-    var sticker = findLgSticker(ev, city);
-    var price = fareLabel(ev);
-    var open = stillOpen(ev);
-    return '<article class="ht-card">' +
-      '<div class="ht-top">' +
-        '<span class="ht-route"><b>LED</b><i aria-hidden="true">✈</i><b>' + esc(city.iata || "EU") + '</b></span>' +
-        visaBadge(city) +
+  return '<section class="blk pf-sec"><div class="wrap">' +
+    '<div class="pf-board" id="pulkovo-board">' +
+      '<div class="pf-head">' +
+        '<div class="pf-brand"><span class="pf-led" aria-hidden="true"></span><div><small>SAINT PETERSBURG · TERMINAL 1</small><h2>✈ PULKOVO · LED — ' + esc(bi("ВЫЛЕТЫ ESTIEM", "ESTIEM DEPARTURES")) + '</h2></div></div>' +
+        '<div class="pf-ctrl">' +
+          '<span class="pf-clock" id="pf-clock">LED --:-- MSK</span>' +
+          '<button type="button" class="pf-btn" id="pf-flip">↻ ' + esc(bi("Следующие рейсы", "Flip flights")) + '</button>' +
+          '<button type="button" class="pf-btn pf-sfx" id="pf-sfx" aria-pressed="false" title="' + esc(bi("Звук перекидного табло", "Board sound")) + '">🔇</button>' +
+          '<a class="pf-all" href="#/travel">' + esc(bi("Все поездки", "All trips")) + ' →</a>' +
+        '</div>' +
       '</div>' +
-      '<div class="ht-mid">' +
-        (sticker ? '<img class="ht-st" src="' + esc(sticker.image) + '" alt="" loading="lazy">' : '') +
-        '<div><h3>' + esc(L(ev.title)) + '</h3><p>' + flag(city.flag) + ' ' + esc(L(city.name)) + ', ' + esc(L(city.country)) + ' · ' + esc(evDatesText(ev)) + '</p></div>' +
-      '</div>' +
-      '<div class="ht-foot">' +
-        '<div><small>' + esc(open ? bi("Набор открыт", "Open now") : bi("Бюджет поездки", "Trip total")) + '</small><strong>' + esc(price) + '</strong></div>' +
-        '<button type="button" class="btn pri" data-calc="' + esc(ev.id) + '">' + esc(bi("Маршрут", "Route")) + ' →</button>' +
-      '</div>' +
-    '</article>';
-  }).join("");
-  return '<section class="blk ht-sec"><div class="wrap">' +
-    '<div class="sec-hd"><div><small class="kicker-mono">LIVE · MY.ESTIEM.ORG</small><h2>' + esc(bi("Ближайшие поездки в Европу", "Upcoming trips across Europe")) + '</h2></div>' +
-    '<a class="btn line" href="#/travel">' + esc(bi("Все поездки", "All trips")) + ' →</a></div>' +
-    '<div class="ht-grid">' + cards + '</div></div></section>';
+      '<div class="pf-cols" aria-hidden="true"><span>' + esc(bi("РЕЙС", "FLIGHT")) + '</span><span>' + esc(bi("МАРШРУТ", "ROUTE")) + '</span><span>' + esc(bi("НАПРАВЛЕНИЕ И СОБЫТИЕ", "DESTINATION & EVENT")) + '</span><span>' + esc(bi("ДАТЫ", "DATES")) + '</span><span>' + esc(bi("БЮДЖЕТ", "BUDGET")) + '</span><span>' + esc(bi("СТАТУС", "STATUS")) + '</span></div>' +
+      '<div class="pf-rows" id="pf-rows"></div>' +
+      '<div class="pf-foot"><span>' + esc(bi("Клик по любому рейсу открывает расчёт билетов и визы", "Click any flight to calculate tickets & visa")) + '</span><span id="pf-pager">1 / 1</span></div>' +
+    '</div></div></section>';
 }
 function homeMediaBento() {
   var pics = pickPhotos(false);
+  var rots = [-2.8, 2.2, -1.6, 2.7, -2.1, 1.8];
+  var tapes = ["t-mint", "t-lime", "t-warm", "t-coral", "t-lime", "t-mint"];
   var gal = pics.map(function (g, i) {
     var cap = photoCap(g);
-    return '<figure class="mb-item mb-' + i + '"><div class="ph" data-src="' + esc(g.src) + '" data-cap="' + esc(cap) + '" style="--tint:#2b6150">' +
-      '<img src="' + esc(g.src) + '" alt="' + esc(cap) + '" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()"></div>' +
-      '<figcaption>' + (cap ? esc(cap) : "&nbsp;") + '</figcaption></figure>';
+    return '<figure class="pol-card" data-pol="' + i + '" style="--rot:' + rots[i % rots.length] + 'deg">' +
+      '<i class="pol-tape ' + tapes[i % tapes.length] + '" aria-hidden="true"></i>' +
+      '<div class="ph" data-src="' + esc(g.src) + '" data-cap="' + esc(cap) + '" style="--tint:#2b6150">' +
+        '<img src="' + esc(g.src) + '" alt="' + esc(cap) + '" decoding="async" draggable="false" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">' +
+      '</div>' +
+      '<figcaption>' + (cap ? esc(cap) : "&nbsp;") + '</figcaption>' +
+    '</figure>';
   }).join("");
-  var more = allPhotos().length > 6 ? '<p style="margin-top:16px"><button class="btn line" type="button" data-more>' + esc(tr("gal_more")) + '</button></p>' : "";
+  var more = allPhotos().length > 6 ? '<p style="margin-top:20px"><button class="btn line" type="button" data-more>' + esc(tr("gal_more")) + '</button></p>' : "";
   var vl = allVideos();
-  var vids = vl.length ? '<div class="videos mb-vids">' + vl.map(videoHtml).join("") + '</div>' : "";
-  return '<section class="blk alt mb-sec"><div class="wrap">' +
-    '<div class="sec-hd"><div><small class="kicker-mono">COMMUNITY · SPB</small><h2>' + esc(bi("Живые моменты и соцсети", "Live moments & socials")) + '</h2><p class="lead">' + esc(tr("gal_cap")) + '</p></div></div>' +
-    '<div class="gallery mb-grid" id="gallery">' + gal + '</div>' + more + vids +
+  var vids = vl.length ? '<div class="videos mb-vids pol-vids">' + vl.map(videoHtml).join("") + '</div>' : "";
+  return '<section class="blk alt pol-sec"><div class="wrap">' +
+    '<div class="sec-hd">' +
+      '<div><small class="kicker-mono">SCRAPBOOK · SPB</small><h2>' + esc(bi("Живые моменты на столе", "Live moments scrapbook")) + '</h2><p class="lead">' + esc(bi("Полароиды можно перетаскивать мышкой, а клик откроет фото крупно.", "Drag the Polaroids around the desk, or click any photo to zoom.")) + '</p></div>' +
+      '<div class="pol-tools">' +
+        '<button type="button" class="btn line pol-btn" id="pol-shuffle">🎲 ' + esc(bi("Перемешать", "Shuffle")) + '</button>' +
+        '<button type="button" class="btn line pol-btn" id="pol-tidy">⊞ ' + esc(bi("Разложить ровно", "Tidy up")) + '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="gallery pol-desk" id="gallery">' + gal + '</div>' + more + vids +
     '</div></section>';
 }
 
@@ -2669,6 +2733,7 @@ function render(scroll) {
   if (route().page === "home") { initNetMap(); initHeroTicket(); } else destroyNet();
   committeeFold();
   if (route().page === "peak") { setTimeout(peakStars, 60); setTimeout(peakStars, 900); peakHoop(); peakVideo(); peakReveal(); }
+  window.dispatchEvent(new CustomEvent("estiem:render", { detail: { page: r.page, lang: lang } }));
 }
 
 /* ---------- фото городов из Википедии (если нет своего файла) ---------- */
@@ -3565,7 +3630,7 @@ document.addEventListener("click", function (e) {
   var tg = e.target.closest("[data-tag]");
   if (tg) { tripMonth=tripDay="";evTag = tg.dataset.tag; render(false); return; }
   var tile = e.target.closest("#gallery .ph");
-  if (tile && tile.classList.contains("ok")) {
+  if (tile && tile.classList.contains("ok") && tile.dataset.dragged !== "1") {
     lb.innerHTML = '<img src="' + esc(tile.dataset.src) + '" alt=""><div class="cap">' + esc(tile.dataset.cap) + '</div>';
     lb.showModal();
   }
@@ -3586,7 +3651,12 @@ if (_tlG) _tlG.addEventListener("click", function () { try { if (document.fullsc
 var dark = false, themeAuto = true;
 function isNight() { var h = new Date().getHours(); return h >= 19 || h < 7; }
 try { var th = localStorage.getItem("lg-theme"); if (th === "dark" || th === "light") { dark = th === "dark"; themeAuto = false; } else dark = isNight(); } catch (e) { dark = isNight(); }
-function themeSync() { document.body.classList.toggle("dark", dark); var b = $("#b-dk"); if (b) { b.textContent = dark ? "☀" : "☾"; b.setAttribute("aria-pressed", String(dark)); b.title = b.ariaLabel = tr(dark ? "dk_off" : "dk_on"); } }
+function themeSync() {
+  document.body.classList.toggle("dark", dark);
+  var b = $("#b-dk");
+  if (b) { b.textContent = dark ? "☀" : "☾"; b.setAttribute("aria-pressed", String(dark)); b.title = b.ariaLabel = tr(dark ? "dk_off" : "dk_on"); }
+  window.dispatchEvent(new CustomEvent("estiem:theme", { detail: { dark: dark, manual: !themeAuto } }));
+}
 setInterval(function () { if (themeAuto && dark !== isNight()) { dark = isNight(); themeSync(); } }, 60000);
 themeSync();
 document.addEventListener("click", function (e) {
@@ -3610,6 +3680,23 @@ function navigateRender() {
   render(true);
 }
 window.addEventListener("hashchange", navigateRender);
+window.ESTIEM_UI = {
+  getSite: function () { return S; },
+  getLang: function () { return lang; },
+  getRoute: route,
+  isDark: function () { return dark; },
+  isReduced: function () { return REDUCED; },
+  openCalc: openCalc,
+  fareLabel: fareLabel,
+  evDatesText: evDatesText,
+  stillOpen: stillOpen,
+  flag: flag,
+  L: L,
+  bi: bi,
+  esc: esc,
+  todayISO: todayISO,
+  clubAvatars: clubAvatars
+};
 render(false);
 
 /* ---------- интро: видео в самом верху страницы, над сайтом (случайный ролик из intro/) ---------- */
