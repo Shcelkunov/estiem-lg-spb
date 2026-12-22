@@ -649,15 +649,16 @@
       setTimeout(function () { askNerpa(initialPrompt); }, 180);
     }
   }
-  function openAssistant(prompt) {
-    nerpaHatched = true;
-    try { sessionStorage.setItem("lg-nerpa-hatched", "1"); } catch (err) {}
-    nerpaOpen = true;
-    nerpaMin = false;
-    nerpaTab = "chat";
-    renderNerpa();
-    if (prompt) askNerpa(prompt);
-  }
+    // Also ensure openAssistant always resets stuck busy flag if called from 3D suitcase
+    function openAssistant(prompt) {
+      nerpaHatched = true;
+      try { sessionStorage.setItem("lg-nerpa-hatched", "1"); } catch (err) {}
+      nerpaOpen = true;
+      nerpaMin = false;
+      nerpaTab = "chat";
+      renderNerpa();
+      if (prompt) { nerpaBusy = false; askNerpa(prompt); }
+    }
   function shufflePolaroids() {
     var b = document.getElementById("pol-shuffle");
     if (b) b.click();

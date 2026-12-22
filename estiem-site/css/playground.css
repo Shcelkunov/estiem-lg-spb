@@ -16,9 +16,10 @@
 }
 .bb-spb .bb-in.bb-grid-hero {
   display: grid !important;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) !important;
+  max-width: min(1340px, 100%) !important;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr) !important;
   align-items: center !important;
-  gap: 28px 44px !important;
+  gap: 20px 24px !important;
   padding-top: 22px !important;
   padding-bottom: 6px !important;
 }
@@ -285,7 +286,7 @@ body.dark .spb-switch i {
 .sc3d-stage {
   position: relative;
   width: 100%;
-  max-width: 540px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -294,7 +295,7 @@ body.dark .spb-switch i {
 .sc3d-viewport {
   position: relative;
   width: 100%;
-  height: clamp(360px, 39vw, 480px);
+  height: clamp(380px, 41vw, 500px);
   touch-action: none;
 }
 
@@ -369,10 +370,10 @@ body.dark .sc3d-hint {
 .sc3d-ticket-pop {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  bottom: 14px;
   transform: translateX(-50%);
   width: min(360px, calc(100% - 16px));
-  z-index: 16;
+  z-index: 20;
   padding: 13px 14px;
   border-radius: 18px;
   background: rgba(255, 254, 248, 0.96);

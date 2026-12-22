@@ -330,158 +330,110 @@
     return tex;
   }
 
-  /* ---------- Vintage Aged-Paper Travel Stickers (Reference Image 1) ---------- */
+  /* ---------- Vintage Aged-Paper LG & Travel Stickers ---------- */
   function addPaperGrain(ctx, W, H, rnd) {
-    for (var i = 0; i < 240; i++) {
+    for (var i = 0; i < 220; i++) {
       ctx.fillStyle = rnd() > 0.5 ? "rgba(120, 86, 44, 0.08)" : "rgba(255, 250, 236, 0.09)";
       ctx.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 2, 2 + rnd() * 2);
     }
   }
 
-  function makeVintageStickerTex(kind) {
-    var isRect = kind === "fourseas" || kind === "led";
-    var W = isRect ? 360 : 256, H = isRect ? 186 : 256;
+  function makeVintageBadgeTex(kind) {
+    var W = 360, H = 186;
     var c = document.createElement("canvas"); c.width = W; c.height = H;
     var ctx = c.getContext("2d");
     var rnd = seededRand(kind.length * 913 + kind.charCodeAt(0) * 17);
-
     ctx.clearRect(0, 0, W, H);
-    if (isRect) {
-      roundRect(ctx, 10, 10, W - 20, H - 20, 24);
-      ctx.fillStyle = kind === "led" ? "#cbd49b" : "#ede4cf";
-      ctx.fill();
-      ctx.strokeStyle = kind === "led" ? "#3b4c39" : "#2e463a";
-      ctx.lineWidth = 6; ctx.stroke();
-      roundRect(ctx, 22, 22, W - 44, H - 44, 16);
-      ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.save();
-      roundRect(ctx, 12, 12, W - 24, H - 24, 22); ctx.clip();
-      addPaperGrain(ctx, W, H, rnd);
-      ctx.restore();
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      if (kind === "fourseas") {
-        ctx.fillStyle = "#1f372c"; ctx.font = "800 40px monospace";
-        ctx.fillText("FOUR SEAS", W / 2, 78);
-        ctx.font = "700 23px monospace"; ctx.fillStyle = "#48594c";
-        ctx.fillText("REGION · EST. 1990", W / 2, 128);
-      } else {
-        ctx.fillStyle = "#223426"; ctx.font = "800 44px monospace";
-        ctx.fillText("LED ✈ EU", W / 2, 78);
-        ctx.font = "700 24px monospace"; ctx.fillStyle = "#3c4c39";
-        ctx.fillText("PULKOVO · SPB", W / 2, 128);
-      }
+    roundRect(ctx, 10, 10, W - 20, H - 20, 24);
+    ctx.fillStyle = kind === "led" ? "#cbd49b" : "#ede4cf";
+    ctx.fill();
+    ctx.strokeStyle = kind === "led" ? "#3b4c39" : "#2e463a";
+    ctx.lineWidth = 6; ctx.stroke();
+    roundRect(ctx, 22, 22, W - 44, H - 44, 16);
+    ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save();
+    roundRect(ctx, 12, 12, W - 24, H - 24, 22); ctx.clip();
+    addPaperGrain(ctx, W, H, rnd);
+    ctx.restore();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (kind === "fourseas") {
+      ctx.fillStyle = "#1f372c"; ctx.font = "800 40px monospace";
+      ctx.fillText("FOUR SEAS", W / 2, 78);
+      ctx.font = "700 23px monospace"; ctx.fillStyle = "#48594c";
+      ctx.fillText("REGION · EST. 1990", W / 2, 128);
     } else {
-      var cx = 128, cy = 128, r = 114;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = {
-        planeRed: "#ede2c8",
-        forest: "#e3e2cf",
-        sunset: "#e8d6b6",
-        goldPlane: "#d8b46d",
-        compass: "#e6d8b8",
-        peaks: "#e8ead8",
-        lighthouse: "#e9dec3",
-        planeBlue: "#e4e3d4",
-        amberPeak: "#dbba6d",
-        lgSeal: "#e9ede4"
-      }[kind] || "#ede2c8";
-      ctx.fillRect(0, 0, W, H);
-      addPaperGrain(ctx, W, H, rnd);
-
-      if (kind === "planeRed" || kind === "planeBlue" || kind === "goldPlane") {
-        var col = kind === "planeRed" ? "#c2553a" : kind === "planeBlue" ? "#45687a" : "#6c481e";
-        ctx.strokeStyle = col; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(cx, cy, 98, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, 86, 0, Math.PI * 2); ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(kind === "planeBlue" ? -0.75 : 0.45);
-        ctx.fillStyle = col;
-        ctx.font = "800 108px sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("✈", 0, 4);
-        ctx.restore();
-        if (kind === "goldPlane") {
-          ctx.fillStyle = "#5b3b18"; ctx.font = "800 19px monospace"; ctx.textAlign = "center";
-          ctx.fillText("ESTIEM EUROPE", cx, 46);
-          ctx.fillText("FOUR SEAS", cx, 212);
-        }
-      } else if (kind === "forest") {
-        ctx.fillStyle = "#95b29e"; ctx.fillRect(0, 0, W, 148);
-        ctx.fillStyle = "#3a614c";
-        ctx.beginPath(); ctx.moveTo(0, 165); ctx.lineTo(50, 92); ctx.lineTo(95, 165); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(58, 168); ctx.lineTo(116, 78); ctx.lineTo(175, 168); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(150, 170); ctx.lineTo(205, 102); ctx.lineTo(256, 170); ctx.fill();
-        ctx.fillStyle = "#51705f"; ctx.fillRect(0, 162, W, 100);
-        ctx.fillStyle = "#263d30"; ctx.font = "700 44px sans-serif"; ctx.fillText("✈", 156, 72);
-      } else if (kind === "sunset" || kind === "amberPeak") {
-        ctx.fillStyle = kind === "amberPeak" ? "#e5cb78" : "#d98e54";
-        ctx.beginPath(); ctx.arc(cx, 118, 62, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = kind === "amberPeak" ? "#c29336" : "#b85f40";
-        ctx.beginPath(); ctx.moveTo(0, 186); ctx.lineTo(94, 88); ctx.lineTo(180, 186); ctx.fill();
-        ctx.fillStyle = kind === "amberPeak" ? "#9c7021" : "#8f452d";
-        ctx.beginPath(); ctx.moveTo(96, 186); ctx.lineTo(176, 102); ctx.lineTo(256, 186); ctx.fill();
-        ctx.fillStyle = "#d9c296"; ctx.fillRect(0, 184, W, 80);
-      } else if (kind === "peaks") {
-        ctx.fillStyle = "#bfd1c7"; ctx.fillRect(0, 0, W, 152);
-        ctx.fillStyle = "#e3a64b"; ctx.beginPath(); ctx.arc(178, 72, 20, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#487467";
-        ctx.beginPath(); ctx.moveTo(0, 156); ctx.lineTo(92, 68); ctx.lineTo(182, 156); ctx.fill();
-        ctx.fillStyle = "#31574c";
-        ctx.beginPath(); ctx.moveTo(100, 156); ctx.lineTo(168, 92); ctx.lineTo(256, 156); ctx.fill();
-        ctx.fillStyle = "#88aba2"; ctx.fillRect(0, 154, W, 102);
-        ctx.strokeStyle = "#f2eee2"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(30, 178); ctx.lineTo(120, 178); ctx.moveTo(118, 202); ctx.lineTo(222, 202); ctx.stroke();
-      } else if (kind === "compass") {
-        ctx.strokeStyle = "#7a5b32"; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.stroke();
-        for (var k = 0; k < 8; k++) {
-          ctx.save(); ctx.translate(cx, cy); ctx.rotate(k * Math.PI / 4);
-          ctx.fillStyle = k % 2 === 0 ? "#8a522a" : "#b89052";
-          ctx.beginPath(); ctx.moveTo(0, k % 2 === 0 ? -74 : -48); ctx.lineTo(12, 0); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
-          ctx.restore();
-        }
-        ctx.fillStyle = "#5c3d1e"; ctx.font = "800 24px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("N", cx, 26); ctx.fillText("S", cx, 230); ctx.fillText("E", 230, cy); ctx.fillText("W", 26, cy);
-      } else if (kind === "lighthouse") {
-        ctx.fillStyle = "#c9d4cb"; ctx.fillRect(0, 0, W, 168);
-        ctx.fillStyle = "#b85641";
-        ctx.beginPath(); ctx.moveTo(96, 176); ctx.lineTo(116, 62); ctx.lineTo(140, 62); ctx.lineTo(160, 176); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#f2e8cf";
-        ctx.fillRect(108, 92, 40, 22); ctx.fillRect(102, 134, 52, 22);
-        ctx.fillStyle = "#4d3528"; ctx.fillRect(112, 46, 32, 16);
-        ctx.fillStyle = "#a87058"; ctx.fillRect(0, 174, W, 86);
-      } else if (kind === "lgSeal") {
-        ctx.strokeStyle = "#145c42"; ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.arc(cx, cy, 94, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "#145c42"; ctx.font = "800 32px monospace"; ctx.textAlign = "center";
-        ctx.fillText("ESTIEM", cx, 118);
-        ctx.font = "700 22px monospace"; ctx.fillText("LG SPB", cx, 156);
-      }
-
-      ctx.restore();
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = "#f2ead6"; ctx.lineWidth = 9; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(80, 56, 32, 0.35)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#223426"; ctx.font = "800 44px monospace";
+      ctx.fillText("LED ✈ EU", W / 2, 78);
+      ctx.font = "700 24px monospace"; ctx.fillStyle = "#3c4c39";
+      ctx.fillText("PULKOVO · SPB", W / 2, 128);
     }
-
     var tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
     return tex;
   }
 
-  var VINTAGE_STICKERS = [
-    { kind: "planeRed",   x: 24, y: 31, rot: -10, s: 0.48 },
-    { kind: "forest",     x: 41, y: 29, rot: 4,   s: 0.46 },
-    { kind: "fourseas",   x: 68, y: 29, rot: -3,  w: 0.62, h: 0.32 },
-    { kind: "sunset",     x: 56, y: 37, rot: 8,   s: 0.44 },
-    { kind: "goldPlane",  x: 78, y: 41, rot: -7,  s: 0.46 },
-    { kind: "compass",    x: 25, y: 53, rot: -6,  s: 0.46 },
-    { kind: "peaks",      x: 53, y: 49, rot: 5,   s: 0.46 },
-    { kind: "led",        x: 49, y: 59, rot: -1,  w: 0.62, h: 0.31 },
-    { kind: "lighthouse", x: 73, y: 55, rot: 9,   s: 0.42 },
-    { kind: "amberPeak",  x: 53, y: 71, rot: -8,  s: 0.44 },
-    { kind: "planeBlue",  x: 31, y: 79, rot: 6,   s: 0.44 }
+  function makeVintageLgStickerTex(src, fallbackLabel) {
+    var sz = 256, cx = 128, cy = 128, r = 114;
+    var c = document.createElement("canvas"); c.width = sz; c.height = sz;
+    var ctx = c.getContext("2d");
+    var rnd = seededRand(src.length * 733 + src.charCodeAt(src.length - 6) * 19);
+
+    function drawFrame(img) {
+      ctx.clearRect(0, 0, sz, sz);
+      // Warm aged-paper circular die-cut base
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#efe6d2"; ctx.fill();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r - 12, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = "#f7f1e3";
+      ctx.fillRect(0, 0, sz, sz);
+      if (img) {
+        var box = (r - 12) * 2;
+        var scale = Math.max(box / img.width, box / img.height);
+        var dw = img.width * scale, dh = img.height * scale;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        // Subtle warm vintage paper wash so all LG stickers harmonize with suitcase patina
+        ctx.fillStyle = "rgba(232, 214, 178, 0.14)";
+        ctx.fillRect(0, 0, sz, sz);
+      } else {
+        ctx.fillStyle = "#184b36"; ctx.font = "800 30px monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(fallbackLabel || "ESTIEM", cx, cy);
+      }
+      addPaperGrain(ctx, sz, sz, rnd);
+      ctx.restore();
+
+      // Aged paper border ring
+      ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+      ctx.strokeStyle = "#f2ead6"; ctx.lineWidth = 9; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(74, 52, 28, 0.42)"; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    drawFrame(null);
+    var tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    var im = new Image();
+    im.onload = function () { drawFrame(im); tex.needsUpdate = true; };
+    im.src = src;
+    return tex;
+  }
+
+  // 12 curated vintage stickers: 10 real LG groups across Europe + 2 travel badges
+  var LG_STICKERS = [
+    { src: "img/logo.png",                   label: "SPb",  x: 19, y: 20, rot: -9,  s: 0.45 },
+    { src: "img/stickers/ig-porto.webp",     label: "OPO",  x: 43, y: 20, rot: 5,   s: 0.43 },
+    { kind: "fourseas",                                     x: 72, y: 22, rot: -3,  w: 0.62, h: 0.32 },
+    { src: "img/stickers/ig-barcelona.webp", label: "BCN",  x: 25, y: 40, rot: 7,   s: 0.44 },
+    { src: "img/stickers/ig-munich.webp",    label: "MUC",  x: 52, y: 39, rot: -6,  s: 0.44 },
+    { src: "img/stickers/ig-zurich.webp",    label: "ZRH",  x: 78, y: 41, rot: 9,   s: 0.43 },
+    { src: "img/stickers/ig-tallinn.webp",   label: "TLL",  x: 21, y: 60, rot: -8,  s: 0.43 },
+    { kind: "led",                                          x: 50, y: 58, rot: -1,  w: 0.60, h: 0.30 },
+    { src: "img/stickers/ig-warsaw.webp",    label: "WAW",  x: 79, y: 60, rot: 6,   s: 0.43 },
+    { src: "img/stickers/ig-zagreb.webp",    label: "ZAG",  x: 28, y: 80, rot: 8,   s: 0.44 },
+    { src: "img/stickers/2.webp",            label: "IST",  x: 53, y: 80, rot: -5,  s: 0.44 },
+    { src: "img/stickers/4.webp",            label: "BEG",  x: 76, y: 80, rot: 10,  s: 0.43 }
   ];
 
   /* ---------- Interior Graphic Textures ---------- */
@@ -648,23 +600,48 @@
     var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; return tex;
   }
 
-  function makeMarbleCoasterTex() {
-    var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  function makeNerpaTokenTex() {
+    var sz = 256, cx = 128, cy = 128, r = 118;
+    var c = document.createElement("canvas"); c.width = sz; c.height = sz;
     var ctx = c.getContext("2d");
-    var rnd = seededRand(88);
-    ctx.fillStyle = "#ebe6d9";
-    ctx.beginPath(); ctx.arc(128, 128, 126, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(130, 118, 96, 0.25)";
-    ctx.lineWidth = 2;
-    for (var v = 0; v < 5; v++) {
-      ctx.beginPath();
-      ctx.moveTo(rnd() * 256, rnd() * 256);
-      ctx.quadraticCurveTo(rnd() * 256, rnd() * 256, rnd() * 256, rnd() * 256);
-      ctx.stroke();
+
+    function paint(img) {
+      ctx.clearRect(0, 0, sz, sz);
+      // Deep emerald enamel ring + cream center
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#144834"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, r - 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#f2eee2"; ctx.fill();
+
+      if (img) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, r - 22, 0, Math.PI * 2); ctx.clip();
+        var box = (r - 28) * 2;
+        var s = Math.min(box / img.width, box / img.height);
+        var dw = img.width * s, dh = img.height * s;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2 - 12, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#144834"; ctx.font = "800 32px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("AI", cx, cy - 8);
+      }
+
+      // Bottom emerald AI CHAT pill banner
+      roundRect(ctx, 56, 174, 144, 42, 21);
+      ctx.fillStyle = "#144834"; ctx.fill();
+      ctx.strokeStyle = "#d9f09f"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#d9f09f"; ctx.font = "800 21px monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("AI CHAT", cx, 196);
     }
-    ctx.beginPath(); ctx.arc(128, 128, 116, 0, Math.PI * 2);
-    ctx.strokeStyle = "#36463d"; ctx.lineWidth = 6; ctx.stroke();
-    var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; return tex;
+
+    paint(null);
+    var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
+    var im = new Image();
+    im.onload = function () { paint(im); tex.needsUpdate = true; };
+    im.src = "img/brand/seal.png";
+    return tex;
   }
 
   function makeFlagTex() {
@@ -1087,41 +1064,43 @@
       lidBody.add(hBarrel);
     });
 
-    // Inner lid woven mesh pocket + tilted vintage postcard (clickable to CLOSE lid!)
+    // Inner lid woven mesh pocket + tilted vintage postcard (tag ALL lid parts to close suitcase on click!)
     var lidInnerMesh = new T.Mesh(
       new T.PlaneGeometry(W - 0.20, H - 0.20),
       new T.MeshStandardMaterial({ map: makeMeshPocketTex(), color: 0xdadada, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.12 })
     );
     lidInnerMesh.rotation.y = Math.PI;
     lidInnerMesh.position.set(0, 0, -0.114);
-    lidInnerMesh.userData = { itemId: "closeLid" };
     lidBody.add(lidInnerMesh);
 
-    // 11 Curated Vintage Aged-Paper Travel Stickers on Outer Lid
+    // 12 Curated Vintage Stickers: 10 real European LG groups + 2 travel badges
     var stickerGroup = new T.Group();
     lidBody.add(stickerGroup);
-    VINTAGE_STICKERS.forEach(function (st, idx) {
-      var isRect = st.kind === "fourseas" || st.kind === "led";
-      var sw = isRect ? st.w : st.s;
-      var sh = isRect ? st.h : st.s;
+    LG_STICKERS.forEach(function (st, idx) {
+      var isBadge = !!st.kind;
+      var sw = isBadge ? st.w : st.s;
+      var sh = isBadge ? st.h : st.s;
       var mat = new T.MeshStandardMaterial({
-        map: makeVintageStickerTex(st.kind),
-        color: 0xdcdcdc, transparent: true, alphaTest: 0.08,
+        map: isBadge ? makeVintageBadgeTex(st.kind) : makeVintageLgStickerTex(st.src, st.label),
+        color: 0xe2e2e2, transparent: true, alphaTest: 0.08,
         roughness: 0.95, metalness: 0.0, envMapIntensity: 0.08
       });
       var m = new T.Mesh(new T.PlaneGeometry(sw, sh), mat);
-      var lx = ((st.x / 100) - 0.5) * (W - 0.52);
-      var ly = (0.5 - (st.y / 100)) * (H - 0.62);
+      var lx = ((st.x / 100) - 0.5) * (W - 0.50);
+      var ly = (0.5 - (st.y / 100)) * (H - 0.56);
       m.position.set(lx, ly, 0.156 + idx * 0.0024);
       m.rotation.z = -(st.rot || 0) * Math.PI / 180;
       stickerGroup.add(m);
     });
 
+    // Tag EVERY mesh on the open lid so clicking anywhere on the right lid closes the suitcase
+    lidBody.traverse(function (ch) { if (ch.isMesh) ch.userData.itemId = "closeLid"; });
+
     // ---------- Interior Packed Items (8 Interactive 3D Objects!) ----------
     var interiorGroup = new T.Group();
     backGroup.add(interiorGroup);
     var items = {};
-    var pickablesOpen = [lidInnerMesh];
+    var pickablesOpen = [lidBody];
 
     function registerItem(id, group, basePos, meta) {
       group.position.set(basePos[0], basePos[1], basePos[2]);
@@ -1145,7 +1124,7 @@
     var ticketGroup = new T.Group();
     var tEdge = new T.MeshStandardMaterial({ color: 0x204b37, roughness: 0.72, envMapIntensity: 0.2 });
     var tFace = new T.MeshStandardMaterial({ map: ticketTex, color: 0xd0d0d0, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.08 });
-    var ticketMesh = new T.Mesh(new T.BoxGeometry(1.42, 0.64, 0.032), [tEdge, tEdge, tEdge, tEdge, tFace, tFace]);
+    var ticketMesh = new T.Mesh(new T.BoxGeometry(1.24, 0.58, 0.032), [tEdge, tEdge, tEdge, tEdge, tFace, tFace]);
     ticketGroup.add(ticketMesh);
     ticketGroup.rotation.x = -0.06;
     registerItem("ticket", ticketGroup, [0, 0.72, -0.08], {
@@ -1163,10 +1142,10 @@
       }
     });
 
-    // 2. Rolled LG SPb Banner Flag (top-left)
+    // 2. Rolled LG SPb Banner Flag (top-left — slightly chunkier for easy click/tap)
     var flagGroup = new T.Group();
-    var flagRoll = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.80, 20), new T.MeshStandardMaterial({ map: makeFlagTex(), roughness: 0.88 }));
-    var fb1 = new T.Mesh(new T.TorusGeometry(0.094, 0.012, 8, 20), brassMat);
+    var flagRoll = new T.Mesh(new T.CylinderGeometry(0.105, 0.105, 0.80, 20), new T.MeshStandardMaterial({ map: makeFlagTex(), roughness: 0.88 }));
+    var fb1 = new T.Mesh(new T.TorusGeometry(0.108, 0.012, 8, 20), brassMat);
     fb1.rotation.x = Math.PI / 2; fb1.position.y = 0.20;
     var fb2 = fb1.clone(); fb2.position.y = -0.20;
     flagGroup.add(flagRoll, fb1, fb2);
@@ -1177,10 +1156,10 @@
       sub: function () { return bi("Перейти в комитеты →", "Go to Committees →"); }
     });
 
-    // 3. Rolled Travel Scroll / Thermos (top-right)
+    // 3. Rolled Travel Scroll / Thermos (top-right — slightly chunkier for easy click/tap)
     var scrollGroup = new T.Group();
-    var sRoll = new T.Mesh(new T.CylinderGeometry(0.088, 0.082, 0.76, 20), new T.MeshStandardMaterial({ map: makeScrollTex(), roughness: 0.85 }));
-    var sCap = new T.Mesh(new T.CylinderGeometry(0.092, 0.092, 0.08, 20), metalMat);
+    var sRoll = new T.Mesh(new T.CylinderGeometry(0.102, 0.096, 0.76, 20), new T.MeshStandardMaterial({ map: makeScrollTex(), roughness: 0.85 }));
+    var sCap = new T.Mesh(new T.CylinderGeometry(0.106, 0.106, 0.08, 20), metalMat);
     sCap.position.y = 0.36;
     scrollGroup.add(sRoll, sCap);
     scrollGroup.rotation.z = -0.04;
@@ -1212,27 +1191,37 @@
       }
     });
 
-    // 5. Sculpted Folded Emerald ESTIEM Hoodie (mid-right — with 3D hood & drawstrings!)
+    // 5. Sculpted Folded Emerald ESTIEM Hoodie (mid-right — proper neckline + sleeves + hanging drawstrings!)
     var merchGroup = new T.Group();
     var hoodieMat = new T.MeshStandardMaterial({ color: 0x266c50, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.18 });
-    var foldBack = new T.Mesh(new T.RoundedBoxGeometry(0.84, 0.74, 0.12, 4, 0.05), new T.MeshStandardMaterial({ color: 0x1b523b, roughness: 0.95 }));
+    var hoodieDark = new T.MeshStandardMaterial({ color: 0x184734, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.14 });
+    var foldBack = new T.Mesh(new T.RoundedBoxGeometry(0.84, 0.72, 0.11, 4, 0.05), hoodieDark);
     foldBack.position.z = -0.04;
     var foldTop = new T.Mesh(
-      new T.RoundedBoxGeometry(0.80, 0.70, 0.11, 4, 0.048),
+      new T.RoundedBoxGeometry(0.80, 0.68, 0.10, 4, 0.048),
       new T.MeshStandardMaterial({ map: makeMerchTex(), color: 0xd8d8d8, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.16 })
     );
-    foldTop.position.z = 0.04;
-    // Sculpted collar hood bump
-    var hood = new T.Mesh(new T.TorusGeometry(0.18, 0.055, 10, 24, Math.PI * 1.15), hoodieMat);
-    hood.rotation.z = Math.PI * 0.92;
-    hood.position.set(0, 0.26, 0.088);
-    // Two white 3D drawstrings
+    foldTop.position.z = 0.038;
+    // Soft folded sleeve ridges along left & right edges
+    var slGeo = new T.RoundedBoxGeometry(0.14, 0.56, 0.09, 3, 0.04);
+    var slL = new T.Mesh(slGeo, hoodieMat); slL.position.set(-0.34, -0.02, 0.02);
+    var slR = new T.Mesh(slGeo, hoodieMat); slR.position.set(0.34, -0.02, 0.02);
+    // Low rounded hoodie collar flush at top edge (dark inner opening + ribbed emerald trim)
+    var collarOuter = new T.Mesh(new T.CylinderGeometry(0.19, 0.21, 0.055, 22), hoodieMat);
+    collarOuter.rotation.x = Math.PI / 2;
+    collarOuter.scale.set(1.0, 1.0, 0.52);
+    collarOuter.position.set(0, 0.30, 0.082);
+    var collarHole = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 0.06, 20), hoodieDark);
+    collarHole.rotation.x = Math.PI / 2;
+    collarHole.scale.set(1.0, 1.0, 0.44);
+    collarHole.position.set(0, 0.30, 0.086);
+    // Two crisp white hanging drawstrings dropping cleanly below neckline
     var cordMat = new T.MeshStandardMaterial({ color: 0xf2eee2, roughness: 0.85 });
-    var cordL = new T.Mesh(new T.CapsuleGeometry(0.011, 0.18, 4, 6), cordMat);
-    cordL.position.set(-0.075, 0.09, 0.105); cordL.rotation.z = 0.08;
-    var cordR = new T.Mesh(new T.CapsuleGeometry(0.011, 0.19, 4, 6), cordMat);
-    cordR.position.set(0.075, 0.085, 0.105); cordR.rotation.z = -0.08;
-    merchGroup.add(foldBack, foldTop, hood, cordL, cordR);
+    var cordL = new T.Mesh(new T.CapsuleGeometry(0.012, 0.16, 4, 6), cordMat);
+    cordL.position.set(-0.065, 0.14, 0.098); cordL.rotation.z = 0.06;
+    var cordR = new T.Mesh(new T.CapsuleGeometry(0.012, 0.17, 4, 6), cordMat);
+    cordR.position.set(0.065, 0.135, 0.098); cordR.rotation.z = -0.06;
+    merchGroup.add(foldBack, foldTop, slL, slR, collarOuter, collarHole, cordL, cordR);
     merchGroup.rotation.z = -0.04;
     registerItem("merch", merchGroup, [0.44, -0.06, -0.21], {
       liftZ: 0.26,
@@ -1303,19 +1292,19 @@
       return -0.5;
     }
 
-    // 8. Marble Round Coaster / Nerpa Seat (bottom-right — matches Reference Image 2!)
+    // 8. Enamel Nerpa AI Medallion (bottom-right — unmistakable interactive AI chat button!)
     var coasterGroup = new T.Group();
-    var coasterRim = new T.Mesh(new T.CylinderGeometry(0.265, 0.265, 0.055, 28), new T.MeshStandardMaterial({ color: 0x38463d, roughness: 0.72 }));
+    var coasterRim = new T.Mesh(new T.CylinderGeometry(0.275, 0.275, 0.07, 28), new T.MeshStandardMaterial({ color: 0x164734, roughness: 0.55, metalness: 0.2 }));
     coasterRim.rotation.x = Math.PI / 2;
     var coasterTop = new T.Mesh(
-      new T.CircleGeometry(0.258, 28),
-      new T.MeshStandardMaterial({ map: makeMarbleCoasterTex(), color: 0xd8d8d8, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.1 })
+      new T.CircleGeometry(0.268, 28),
+      new T.MeshStandardMaterial({ map: makeNerpaTokenTex(), color: 0xdcdcdc, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.08 })
     );
-    coasterTop.position.z = 0.03;
+    coasterTop.position.z = 0.038;
     coasterGroup.add(coasterRim, coasterTop);
-    registerItem("nerpaSpot", coasterGroup, [0.58, -0.80, -0.25], {
-      liftZ: 0.18,
-      title: function () { return bi("Место Нерпы-ассистента", "Nerpa AI assistant spot"); },
+    registerItem("nerpaSpot", coasterGroup, [0.58, -0.80, -0.22], {
+      liftZ: 0.24,
+      title: function () { return bi("Нерпа · ИИ-ассистент", "Nerpa · AI Assistant"); },
       sub: function () { return bi("Открыть чат с Нерпой ✨", "Open Nerpa AI chat ✨"); }
     });
 
@@ -1342,6 +1331,8 @@
     function setOpen(next) {
       state.isOpen = !!next;
       stage.classList.toggle("is-open", state.isOpen);
+      state.hoveredId = null;
+      hideTooltip();
       if (state.hint) {
         state.hint.textContent = state.isOpen
           ? bi("Кликай по билету и вещам · Крышка — закрыть", "Click ticket & items · Lid closes")
@@ -1424,7 +1415,7 @@
         if (p && p.shufflePolaroids) setTimeout(p.shufflePolaroids, 500);
       } else if (id === "compass") {
         sfx("flap"); state.compassSpin = Math.PI * 4;
-        setTimeout(function () { location.hash = "#/travel"; }, 360);
+        setTimeout(function () { if (UI && UI.getRoute().page === "home") location.hash = "#/travel"; }, 220);
       } else if (id === "thermos") {
         sfx("pop");
         if (p && p.openAssistant) p.openAssistant(bi("Дай лайфхак для вылета из Пулково LED", "Give me a Pulkovo LED flight tip"));
@@ -1451,7 +1442,7 @@
       if (state.dragging) {
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
-        if (Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) > 5) moved = true;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) moved = true;
         if (moved) {
           dragYaw += dx * 0.011;
           dragPitch = Math.max(-0.45, Math.min(0.45, dragPitch + dy * 0.008));
@@ -1498,7 +1489,12 @@
         raycaster.setFromCamera(pointer, camera);
         if (state.isOpen) {
           var hits = raycaster.intersectObjects(pickablesOpen, true);
-          if (hits.length) handleItemClick(hits[0].object.userData.itemId);
+          var hitId = hits.length ? hits[0].object.userData.itemId : null;
+          if (state.ticketPopOpen && hitId !== "ticket") {
+            state.ticketPopOpen = false;
+            if (state.ticketPop) state.ticketPop.hidden = true;
+          }
+          if (hitId) handleItemClick(hitId);
         } else {
           var cHits = raycaster.intersectObject(root, true);
           if (cHits.length) setOpen(true);
@@ -1509,32 +1505,51 @@
     bind(canvas, "pointercancel", onUp);
     bind(canvas, "pointerleave", function () { state.hoveredId = null; hideTooltip(); });
 
-    // Hatch overlay click handlers
+    // Hatch overlay click handlers (stop propagation so canvas never catches them)
     if (state.hatchEl) {
       bind(state.hatchEl, "click", function (e) {
+        e.stopPropagation();
         var q = e.target.closest("[data-hatch-q]");
         if (q) { dockNerpaToCorner(state, q.dataset.hatchQ); return; }
         if (e.target.closest("[data-hatch='dock']")) { dockNerpaToCorner(state, ""); return; }
       });
     }
 
-    // Ticket Popover events
+    // Ticket Popover events (close popover cleanly before opening modals)
     if (state.ticketPop) {
+      bind(state.ticketPop, "pointerdown", function (e) { e.stopPropagation(); });
       bind(state.ticketPop, "click", function (e) {
+        e.stopPropagation();
         var b = e.target.closest("[data-tp]");
         if (!b) return;
         var act = b.dataset.tp, ev = trips[state.ticketIdx];
         if (act === "close") { state.ticketPopOpen = false; state.ticketPop.hidden = true; }
         else if (act === "prev") switchTicket(-1);
         else if (act === "next") switchTicket(1);
-        else if (act === "calc" && ev && UI.openCalc) UI.openCalc(ev.id);
-        else if (act === "info" && ev && UI.openInfo) UI.openInfo(ev.id);
+        else if (act === "calc" && ev && UI.openCalc) { state.ticketPopOpen = false; state.ticketPop.hidden = true; UI.openCalc(ev.id); }
+        else if (act === "info" && ev && UI.openInfo) { state.ticketPopOpen = false; state.ticketPop.hidden = true; UI.openInfo(ev.id); }
         else if (act === "visa") {
+          state.ticketPopOpen = false; state.ticketPop.hidden = true;
           if (ev && UI.openVisa) UI.openVisa(ev.id);
           else location.hash = "#/guide";
         }
       });
     }
+
+    // Read-only screen projection helper for diagnostics/tests
+    state.getItemScreenCoords = function (itemId) {
+      var obj = itemId === "closeLid" ? lidInnerMesh : items[itemId];
+      if (!obj) return null;
+      root.updateMatrixWorld(true);
+      var wp = new T.Vector3();
+      obj.getWorldPosition(wp);
+      wp.project(camera);
+      var rect = canvas.getBoundingClientRect();
+      return {
+        x: rect.left + (wp.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-wp.y * 0.5 + 0.5) * rect.height
+      };
+    };
 
     // ResizeObserver & IntersectionObserver
     function resize() {
@@ -1591,11 +1606,16 @@
         handleBump = Math.abs(Math.sin(t * 30)) * 0.06 * env;
       }
 
-      var targetLid = state.isOpen ? (mobile ? 2.26 : 2.04) : lidRattle;
+      var aspect = Math.max(0.72, camera.aspect || 1);
+      var tanHalfFov = Math.tan((camera.fov || 34) * Math.PI / 360);
+      var targetLid = state.isOpen ? (mobile ? 2.14 : 2.02) : lidRattle;
       var baseYaw = state.isOpen ? -0.10 : -0.34;
       var basePitch = state.isOpen ? 0.05 : 0.06;
-      var baseX = state.isOpen ? (mobile ? -0.12 : -0.44) : 0;
-      var targetCamZ = state.isOpen ? (mobile ? 8.35 : 7.80) : (mobile ? 7.25 : 6.62);
+      var baseX = state.isOpen ? (mobile ? -0.42 : -0.56) : 0;
+      var openHalfW = mobile ? 2.38 : 2.45;
+      var targetCamZ = state.isOpen
+        ? Math.max(7.65, openHalfW / (tanHalfFov * aspect) + 1.85)
+        : Math.max(6.65, 1.65 / (tanHalfFov * aspect) + 0.55);
 
       var idleY = reduced() ? 0 : Math.sin(t * 1.4) * 0.025;
       var idleYaw = (!state.dragging && !reduced()) ? Math.sin(t * 0.65) * 0.032 : 0;
@@ -1649,5 +1669,9 @@
     if (active && active.syncTheme) active.syncTheme(isDark);
   }
 
-  window.ESTIEM_SUITCASE3D = { mount: mount, unmount: unmount, syncTheme: syncThemeGlobal };
+  function getItemScreenCoordsGlobal(itemId) {
+    return active && active.getItemScreenCoords ? active.getItemScreenCoords(itemId) : null;
+  }
+
+  window.ESTIEM_SUITCASE3D = { mount: mount, unmount: unmount, syncTheme: syncThemeGlobal, getItemScreenCoords: getItemScreenCoordsGlobal };
 })();
