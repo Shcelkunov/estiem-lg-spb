@@ -331,7 +331,7 @@
   }
 
   /* ---------- Crisp Full-Color European Local Group Logos ---------- */
-  function makeCrispLgLogoTex(src, fallbackLabel) {
+  function makeCrispLgLogoTex(key, src, fallbackLabel) {
     var sz = 256, cx = 128, cy = 128, r = 116;
     var c = document.createElement("canvas"); c.width = sz; c.height = sz;
     var ctx = c.getContext("2d");
@@ -367,28 +367,30 @@
     var tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
     var im = new Image();
+    var inlineSrc = (window.ESTIEM_SUITCASE_LOGOS && window.ESTIEM_SUITCASE_LOGOS[key]) || src;
     im.onload = function () { drawLogo(im); tex.needsUpdate = true; };
-    im.src = src;
+    im.src = inlineSrc;
+    if (im.complete && im.naturalWidth > 0) { drawLogo(im); tex.needsUpdate = true; }
     return tex;
   }
 
   // 15 crisp full-color European Local Group logos from clubAvatars (matching Screenshot 2)
   var LG_STICKERS = [
-    { src: "img/stickers/0.webp",                   label: "SPb", x: 18, y: 17, rot: -7,  s: 0.44 },
-    { src: "img/stickers/ig-aachen.webp",           label: "AAH", x: 49, y: 15, rot: 4,   s: 0.41 },
-    { src: "img/stickers/1.webp",                   label: "IST", x: 80, y: 18, rot: 8,   s: 0.43 },
-    { src: "img/stickers/ig-barcelona.webp",        label: "BCN", x: 24, y: 34, rot: 6,   s: 0.42 },
-    { src: "img/stickers/4.webp",                   label: "BEG", x: 54, y: 33, rot: -5,  s: 0.42 },
-    { src: "img/stickers/ig-brussels.webp",         label: "BRU", x: 81, y: 35, rot: -6,  s: 0.41 },
-    { src: "img/stickers/ig-ankarametu.webp",       label: "ANK", x: 19, y: 51, rot: -8,  s: 0.42 },
-    { src: "img/stickers/ig-zagreb.webp",           label: "ZAG", x: 48, y: 50, rot: 3,   s: 0.43 },
-    { src: "img/stickers/ig-darmstadt.webp",        label: "DAR", x: 78, y: 52, rot: 7,   s: 0.42 },
-    { src: "img/stickers/ig-kaiserslautern.webp",   label: "KAI", x: 22, y: 68, rot: 5,   s: 0.41 },
-    { src: "img/stickers/ig-lulea.webp",            label: "LLA", x: 51, y: 67, rot: -4,  s: 0.42 },
-    { src: "img/stickers/ig-munich.webp",           label: "MUC", x: 80, y: 68, rot: -7,  s: 0.42 },
-    { src: "img/stickers/ig-nis.webp",              label: "NIS", x: 21, y: 84, rot: -6,  s: 0.41 },
-    { src: "img/stickers/ig-seville.webp",          label: "SVQ", x: 51, y: 84, rot: 5,   s: 0.42 },
-    { src: "img/stickers/ig-skopje.webp",           label: "SKP", x: 80, y: 84, rot: 6,   s: 0.41 }
+    { key: "spb",    src: "img/stickers/0.webp",                   label: "SPb", x: 18, y: 17, rot: -7,  s: 0.44 },
+    { key: "aachen", src: "img/stickers/ig-aachen.webp",           label: "AAH", x: 49, y: 15, rot: 4,   s: 0.41 },
+    { key: "ist",    src: "img/stickers/1.webp",                   label: "IST", x: 80, y: 18, rot: 8,   s: 0.43 },
+    { key: "bcn",    src: "img/stickers/ig-barcelona.webp",        label: "BCN", x: 24, y: 34, rot: 6,   s: 0.42 },
+    { key: "beg",    src: "img/stickers/4.webp",                   label: "BEG", x: 54, y: 33, rot: -5,  s: 0.42 },
+    { key: "bru",    src: "img/stickers/ig-brussels.webp",         label: "BRU", x: 81, y: 35, rot: -6,  s: 0.41 },
+    { key: "ank",    src: "img/stickers/ig-ankarametu.webp",       label: "ANK", x: 19, y: 51, rot: -8,  s: 0.42 },
+    { key: "zag",    src: "img/stickers/ig-zagreb.webp",           label: "ZAG", x: 48, y: 50, rot: 3,   s: 0.43 },
+    { key: "dar",    src: "img/stickers/ig-darmstadt.webp",        label: "DAR", x: 78, y: 52, rot: 7,   s: 0.42 },
+    { key: "kai",    src: "img/stickers/ig-kaiserslautern.webp",   label: "KAI", x: 22, y: 68, rot: 5,   s: 0.41 },
+    { key: "lla",    src: "img/stickers/ig-lulea.webp",            label: "LLA", x: 51, y: 67, rot: -4,  s: 0.42 },
+    { key: "muc",    src: "img/stickers/ig-munich.webp",           label: "MUC", x: 80, y: 68, rot: -7,  s: 0.42 },
+    { key: "nis",    src: "img/stickers/ig-nis.webp",              label: "NIS", x: 21, y: 84, rot: -6,  s: 0.41 },
+    { key: "svq",    src: "img/stickers/ig-seville.webp",          label: "SVQ", x: 51, y: 84, rot: 5,   s: 0.42 },
+    { key: "skp",    src: "img/stickers/ig-skopje.webp",           label: "SKP", x: 80, y: 84, rot: 6,   s: 0.41 }
   ];
 
   /* ---------- Interior Graphic Textures ---------- */
@@ -594,8 +596,10 @@
     paint(null);
     var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
     var im = new Image();
+    var sealSrc = (window.ESTIEM_SUITCASE_LOGOS && window.ESTIEM_SUITCASE_LOGOS.seal) || "img/brand/seal.png";
     im.onload = function () { paint(im); tex.needsUpdate = true; };
-    im.src = "img/brand/seal.png";
+    im.src = sealSrc;
+    if (im.complete && im.naturalWidth > 0) { paint(im); tex.needsUpdate = true; }
     return tex;
   }
 
@@ -1038,7 +1042,7 @@
     lidBody.add(stickerGroup);
     LG_STICKERS.forEach(function (st, idx) {
       var mat = new T.MeshBasicMaterial({
-        map: makeCrispLgLogoTex(st.src, st.label),
+        map: makeCrispLgLogoTex(st.key, st.src, st.label),
         transparent: true, alphaTest: 0.08
       });
       var m = new T.Mesh(new T.PlaneGeometry(st.s, st.s), mat);
