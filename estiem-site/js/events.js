@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-20T23:06:24.718Z",
+  "updated": "2026-12-22T15:54:09.800Z",
   "events": [
     {
       "id": 7021,
@@ -11,9 +11,11 @@ window.EVENT_FEED = {
       "end": "2027-03-01",
       "opens": "2026-09-02",
       "deadline": "2026-09-27",
+      "max": null,
+      "cancel": "2026-09-29",
       "fee": 0,
-      "max": 30,
-      "cancel": "2026-09-29"
+      "groupId": 121,
+      "registered": 16
     },
     {
       "id": 7093,
@@ -25,9 +27,10 @@ window.EVENT_FEED = {
       "end": "2026-12-26",
       "opens": "2026-12-04",
       "deadline": "2026-12-17",
+      "max": null,
+      "cancel": "2026-12-18",
       "fee": null,
-      "max": 15,
-      "cancel": "2026-12-18"
+      "groupId": 121
     },
     {
       "id": 7092,
@@ -39,9 +42,15 @@ window.EVENT_FEED = {
       "end": "2026-12-27",
       "opens": "2026-12-04",
       "deadline": "2026-12-26",
+      "max": null,
+      "cancel": "2026-12-26",
       "fee": null,
-      "max": 20,
-      "cancel": "2026-12-26"
+      "groupId": 127,
+      "gps": [
+        37.6,
+        -0.9833
+      ],
+      "registered": 6
     },
     {
       "id": 7070,
@@ -53,9 +62,15 @@ window.EVENT_FEED = {
       "end": "2027-01-02",
       "opens": "2026-11-16",
       "deadline": "2026-11-26",
+      "max": null,
+      "cancel": "2026-11-29",
       "fee": 69,
-      "max": 8,
-      "cancel": "2026-11-29"
+      "groupId": 54,
+      "gps": [
+        51.7075,
+        8.7671
+      ],
+      "registered": 8
     },
     {
       "id": 7071,
@@ -67,9 +82,15 @@ window.EVENT_FEED = {
       "end": "2027-01-01",
       "opens": "2026-11-14",
       "deadline": "2026-11-26",
+      "max": null,
+      "cancel": "2026-11-29",
       "fee": 50,
-      "max": 28,
-      "cancel": "2026-11-29"
+      "groupId": 54,
+      "gps": [
+        51.7075,
+        8.7671
+      ],
+      "registered": 27
     },
     {
       "id": 7043,
@@ -81,9 +102,15 @@ window.EVENT_FEED = {
       "end": "2027-01-10",
       "opens": "2026-09-28",
       "deadline": "2026-10-30",
+      "max": null,
+      "cancel": "2026-11-16",
       "fee": 525,
-      "max": 37,
-      "cancel": "2026-11-16"
+      "groupId": 18,
+      "gps": [
+        49.8782,
+        8.6562
+      ],
+      "registered": 35
     },
     {
       "id": 7054,
@@ -95,9 +122,15 @@ window.EVENT_FEED = {
       "end": "2027-01-11",
       "opens": "2026-11-01",
       "deadline": "2026-11-27",
+      "max": null,
+      "cancel": "2026-11-30",
       "fee": 120,
-      "max": 20,
-      "cancel": "2026-11-30"
+      "groupId": 20,
+      "gps": [
+        51.0293,
+        13.729
+      ],
+      "registered": 14
     },
     {
       "id": 6986,
@@ -109,9 +142,11 @@ window.EVENT_FEED = {
       "end": "2027-01-16",
       "opens": "2026-06-13",
       "deadline": "2026-10-04",
+      "max": null,
+      "cancel": "2026-11-01",
       "fee": 400,
-      "max": 20,
-      "cancel": "2026-11-01"
+      "groupId": 121,
+      "registered": 18
     },
     {
       "id": 7057,
@@ -123,9 +158,11 @@ window.EVENT_FEED = {
       "end": "2027-01-13",
       "opens": "2026-10-27",
       "deadline": "2027-01-12",
+      "max": null,
+      "cancel": "2027-01-12",
       "fee": 0,
-      "max": 50,
-      "cancel": "2027-01-12"
+      "groupId": 121,
+      "registered": 32
     },
     {
       "id": 7076,
@@ -137,9 +174,10 @@ window.EVENT_FEED = {
       "end": "2027-01-14",
       "opens": "2026-11-25",
       "deadline": "2027-01-12",
+      "max": null,
+      "cancel": "2027-01-12",
       "fee": 0,
-      "max": 100,
-      "cancel": "2027-01-12"
+      "groupId": 121
     },
     {
       "id": 7080,
@@ -151,9 +189,14 @@ window.EVENT_FEED = {
       "end": "2027-01-26",
       "opens": "2026-11-20",
       "deadline": "2026-12-21",
+      "max": null,
+      "cancel": "2027-01-05",
       "fee": 130,
-      "max": 16,
-      "cancel": "2027-01-05"
+      "groupId": 64,
+      "gps": [
+        59.3959,
+        24.6714
+      ]
     },
     {
       "id": 7064,
@@ -165,9 +208,10 @@ window.EVENT_FEED = {
       "end": "2027-04-18",
       "opens": "2026-11-11",
       "deadline": "2027-01-10",
+      "max": null,
+      "cancel": "2027-01-17",
       "fee": 0,
-      "max": 24,
-      "cancel": "2027-01-17"
+      "groupId": 121
     },
     {
       "id": 7098,
@@ -179,9 +223,15 @@ window.EVENT_FEED = {
       "end": "2027-02-02",
       "opens": "2026-12-12",
       "deadline": "2026-12-28",
+      "max": null,
+      "cancel": "2027-01-08",
       "fee": 80,
-      "max": 10,
-      "cancel": "2027-01-08"
+      "groupId": 55,
+      "gps": [
+        41.1779,
+        -8.5979
+      ],
+      "registered": 2
     },
     {
       "id": 7099,
@@ -193,9 +243,14 @@ window.EVENT_FEED = {
       "end": "2027-02-03",
       "opens": "2026-12-15",
       "deadline": "2026-12-31",
+      "max": null,
+      "cancel": "2027-01-06",
       "fee": 90,
-      "max": 12,
-      "cancel": "2027-01-06"
+      "groupId": 115,
+      "gps": [
+        50.637,
+        5.5631
+      ]
     },
     {
       "id": 7059,
@@ -207,9 +262,15 @@ window.EVENT_FEED = {
       "end": "2027-02-08",
       "opens": "2026-11-03",
       "deadline": "2026-11-30",
+      "max": null,
+      "cancel": "2026-12-09",
       "fee": 130,
-      "max": 15,
-      "cancel": "2026-12-09"
+      "groupId": 21,
+      "gps": [
+        51.4486,
+        5.4907
+      ],
+      "registered": 15
     },
     {
       "id": 7048,
@@ -221,9 +282,10 @@ window.EVENT_FEED = {
       "end": "2027-02-07",
       "opens": "2026-10-26",
       "deadline": "2026-11-29",
+      "max": null,
+      "cancel": "2026-12-13",
       "fee": 180,
-      "max": 20,
-      "cancel": "2026-12-13"
+      "groupId": 121
     },
     {
       "id": 7088,
@@ -235,9 +297,14 @@ window.EVENT_FEED = {
       "end": "2027-02-08",
       "opens": "2026-11-23",
       "deadline": "2026-12-14",
+      "max": null,
+      "cancel": "2027-01-04",
       "fee": 110,
-      "max": 12,
-      "cancel": "2027-01-04"
+      "groupId": 90,
+      "gps": [
+        37.4108,
+        -6.0007
+      ]
     },
     {
       "id": 7089,
@@ -249,9 +316,15 @@ window.EVENT_FEED = {
       "end": "2027-02-15",
       "opens": "2026-12-01",
       "deadline": "2026-12-27",
+      "max": null,
+      "cancel": "2027-01-03",
       "fee": 100,
-      "max": 15,
-      "cancel": "2027-01-03"
+      "groupId": 32,
+      "gps": [
+        53.5666,
+        9.9846
+      ],
+      "registered": 2
     },
     {
       "id": 7083,
@@ -263,9 +336,14 @@ window.EVENT_FEED = {
       "end": "2027-02-16",
       "opens": "2026-11-27",
       "deadline": "2026-12-26",
+      "max": null,
+      "cancel": "2026-12-31",
       "fee": 90,
-      "max": 26,
-      "cancel": "2026-12-31"
+      "groupId": 23,
+      "gps": [
+        35.1455,
+        33.9073
+      ]
     },
     {
       "id": 7096,
@@ -277,9 +355,15 @@ window.EVENT_FEED = {
       "end": "2027-02-17",
       "opens": "2026-12-14",
       "deadline": "2026-12-21",
+      "max": null,
+      "cancel": "2026-12-25",
       "fee": 90,
-      "max": 15,
-      "cancel": "2026-12-25"
+      "groupId": 127,
+      "gps": [
+        37.6,
+        -0.9833
+      ],
+      "registered": 1
     },
     {
       "id": 7079,
@@ -291,9 +375,15 @@ window.EVENT_FEED = {
       "end": "2027-02-24",
       "opens": "2026-11-20",
       "deadline": "2026-12-20",
+      "max": null,
+      "cancel": "2027-01-10",
       "fee": null,
-      "max": 26,
-      "cancel": "2027-01-10"
+      "groupId": 64,
+      "gps": [
+        59.3959,
+        24.6714
+      ],
+      "registered": 6
     },
     {
       "id": 7094,
@@ -305,9 +395,14 @@ window.EVENT_FEED = {
       "end": "2027-02-28",
       "opens": "2026-12-01",
       "deadline": "2027-01-10",
+      "max": null,
+      "cancel": "2027-01-15",
       "fee": 90,
-      "max": 15,
-      "cancel": "2027-01-15"
+      "groupId": 70,
+      "gps": [
+        52.2212,
+        21.0081
+      ]
     },
     {
       "id": 7078,
@@ -319,9 +414,14 @@ window.EVENT_FEED = {
       "end": "2027-03-01",
       "opens": "2026-11-04",
       "deadline": "2027-01-13",
+      "max": null,
+      "cancel": "2027-01-31",
       "fee": 110,
-      "max": 10,
-      "cancel": "2027-01-31"
+      "groupId": 45,
+      "gps": [
+        65.618,
+        22.1402
+      ]
     },
     {
       "id": 7101,
@@ -333,9 +433,14 @@ window.EVENT_FEED = {
       "end": "2027-03-03",
       "opens": "2026-12-17",
       "deadline": "2027-01-10",
+      "max": null,
+      "cancel": "2027-01-17",
       "fee": 110,
-      "max": 15,
-      "cancel": "2027-01-17"
+      "groupId": 79,
+      "gps": [
+        45.7954,
+        15.9718
+      ]
     },
     {
       "id": 7103,
@@ -347,9 +452,10 @@ window.EVENT_FEED = {
       "end": "2027-03-13",
       "opens": "2027-01-01",
       "deadline": "2027-02-15",
+      "max": null,
+      "cancel": "2027-02-25",
       "fee": 0,
-      "max": 20,
-      "cancel": "2027-02-25"
+      "groupId": 121
     },
     {
       "id": 7090,
@@ -361,9 +467,14 @@ window.EVENT_FEED = {
       "end": "2027-03-05",
       "opens": "2026-12-01",
       "deadline": "2026-12-27",
+      "max": null,
+      "cancel": "2027-01-05",
       "fee": 130,
-      "max": 20,
-      "cancel": "2027-01-05"
+      "groupId": 67,
+      "gps": [
+        63.4175,
+        10.4043
+      ]
     },
     {
       "id": 7086,
@@ -375,9 +486,15 @@ window.EVENT_FEED = {
       "end": "2027-03-07",
       "opens": "2026-12-01",
       "deadline": "2027-01-01",
+      "max": null,
+      "cancel": "2027-01-05",
       "fee": 75,
-      "max": 20,
-      "cancel": "2027-01-05"
+      "groupId": 45,
+      "gps": [
+        65.618,
+        22.1402
+      ],
+      "registered": 10
     },
     {
       "id": 7065,
@@ -389,9 +506,15 @@ window.EVENT_FEED = {
       "end": "2027-03-14",
       "opens": "2026-11-06",
       "deadline": "2026-11-30",
+      "max": null,
+      "cancel": "2026-12-13",
       "fee": 60,
-      "max": 10,
-      "cancel": "2026-12-13"
+      "groupId": 21,
+      "gps": [
+        51.4486,
+        5.4907
+      ],
+      "registered": 8
     },
     {
       "id": 7100,
@@ -403,9 +526,15 @@ window.EVENT_FEED = {
       "end": "2027-03-20",
       "opens": "2026-12-16",
       "deadline": "2027-02-01",
+      "max": null,
+      "cancel": "2027-02-15",
       "fee": 95,
-      "max": 24,
-      "cancel": "2027-02-15"
+      "groupId": 124,
+      "gps": [
+        37.9416,
+        23.6529
+      ],
+      "registered": 1
     },
     {
       "id": 7081,
@@ -417,9 +546,14 @@ window.EVENT_FEED = {
       "end": "2027-03-17",
       "opens": "2027-01-13",
       "deadline": "2027-03-16",
+      "max": null,
+      "cancel": "2027-03-16",
       "fee": 0,
-      "max": 100,
-      "cancel": "2027-03-16"
+      "groupId": 42,
+      "gps": [
+        61.0649,
+        28.0944
+      ]
     },
     {
       "id": 7095,
@@ -431,9 +565,14 @@ window.EVENT_FEED = {
       "end": "2027-03-21",
       "opens": "2026-12-09",
       "deadline": "2027-01-17",
+      "max": null,
+      "cancel": "2027-01-24",
       "fee": 90,
-      "max": 15,
-      "cancel": "2027-01-24"
+      "groupId": 83,
+      "gps": [
+        40.2089,
+        -8.4241
+      ]
     },
     {
       "id": 7051,
@@ -445,9 +584,11 @@ window.EVENT_FEED = {
       "end": "2027-03-27",
       "opens": "2026-10-18",
       "deadline": "2027-01-29",
+      "max": null,
+      "cancel": "2027-03-19",
       "fee": null,
-      "max": 15,
-      "cancel": "2027-03-19"
+      "groupId": 121,
+      "registered": 3
     },
     {
       "id": 7104,
@@ -459,9 +600,14 @@ window.EVENT_FEED = {
       "end": "2027-04-04",
       "opens": "2026-12-18",
       "deadline": "2027-02-10",
+      "max": null,
+      "cancel": "2027-02-14",
       "fee": 90,
-      "max": 15,
-      "cancel": "2027-02-14"
+      "groupId": 20,
+      "gps": [
+        51.0293,
+        13.729
+      ]
     },
     {
       "id": 7061,
@@ -473,9 +619,14 @@ window.EVENT_FEED = {
       "end": "2027-05-09",
       "opens": "2026-11-04",
       "deadline": "2027-05-08",
+      "max": null,
+      "cancel": "2027-05-08",
       "fee": null,
-      "max": 100,
-      "cancel": "2027-05-08"
+      "groupId": 23,
+      "gps": [
+        35.1455,
+        33.9073
+      ]
     },
     {
       "id": 7082,
@@ -487,9 +638,14 @@ window.EVENT_FEED = {
       "end": "2027-05-17",
       "opens": "2026-12-01",
       "deadline": "2027-02-28",
+      "max": null,
+      "cancel": "2027-03-25",
       "fee": 300,
-      "max": 80,
-      "cancel": "2027-03-25"
+      "groupId": 127,
+      "gps": [
+        37.6,
+        -0.9833
+      ]
     },
     {
       "id": 7102,
@@ -501,9 +657,10 @@ window.EVENT_FEED = {
       "end": "2027-06-26",
       "opens": "2026-12-18",
       "deadline": "2027-03-31",
+      "max": null,
+      "cancel": "2027-05-01",
       "fee": 950,
-      "max": 16,
-      "cancel": "2027-05-01"
+      "groupId": 121
     }
   ]
 };
