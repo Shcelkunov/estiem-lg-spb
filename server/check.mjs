@@ -133,8 +133,10 @@ assert.equal(ics,await readFile(new URL('../estiem-site/events.ics',import.meta.
 assert(ics.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
 assert.equal(new Set(ics.match(/^UID:.+/gm)).size,schedule.length);
 
-// Regression checks: data integrity, 78-LG & 27-country coverage, smart city matcher, synthetic live events, media files, holiday CBR window, assistant security.
+// Regression checks: data integrity, 77-LG & 26-country coverage, smart city matcher, synthetic live events, media files, holiday CBR window, assistant security.
 assert(local.events.every(Boolean), 'SITE.events contains sparse holes');
+assert(!local.network.some(c => c.c === 'ua' || /ukrain/i.test(c.en)), 'Excluded country should not appear in SITE.network');
+assert(!site.cities.kyiv && !site.visa.countries.Ukraine, 'Excluded destination should not appear in catalog');
 for (const city of Object.values(site.cities)) {
   assert(site.visa.countries[city.country.en], 'Missing visa guide for ' + city.country.en);
 }
@@ -144,15 +146,15 @@ for (const country of local.network) {
   for (const [, en, lat, lng] of country.cities) {
     const key = catalog.matchCity(en, en, [lat, lng]);
     assert(key && site.cities[key], 'LG did not resolve to a catalog city: ' + en);
-    if (country.en !== 'Russia' && country.en !== 'Ukraine') {
+    if (country.en !== 'Russia') {
       assert(site.cityRoutes[key], 'Missing flight routes for international LG city: ' + key);
     } else {
-      assert(!site.cityRoutes[key], 'Domestic/closed-airspace city should not have IST/BEG routes: ' + key);
+      assert(!site.cityRoutes[key], 'Domestic city should not have IST/BEG routes: ' + key);
     }
     lgChecked++;
   }
 }
-assert.equal(lgChecked, 78, 'Expected 78 LGs in SITE.network');
+assert.equal(lgChecked, 77, 'Expected 77 LGs in SITE.network');
 
 // Smart matcher edge cases from real api.estiem.org payloads
 assert.equal(catalog.matchCity('Bad Gastein, Austria', '', null), 'badgastein');
@@ -210,7 +212,7 @@ for (const rel of mediaPaths) {
 for (const c of local.network) {
   await access(new URL('passports/' + c.c + (c.c === 'gr' ? '.svg' : '.webp'), siteRoot));
 }
-for (const svg of ['contours.svg', 'journey.svg', 'planner.svg', 'partnership.svg', 'committees.svg', 'guide-eu3d.svg', 'guide-lgx.svg', 'spb-bridges.svg', 'compass-stamp.svg']) {
+for (const svg of ['contours.svg', 'journey.svg', 'planner.svg', 'partnership.svg', 'partners-hero.svg', 'committees.svg', 'guide-eu3d.svg', 'guide-lgx.svg', 'spb-bridges.svg', 'compass-stamp.svg']) {
   await access(new URL('img/brand/' + svg, siteRoot));
 }
 for (const [id, det] of Object.entries(window.EVENT_DETAILS || {})) {

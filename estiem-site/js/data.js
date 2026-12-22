@@ -75,7 +75,7 @@ window.SITE = {
   gallery: [],
 
   /* --- Сеть ESTIEM: страны и города локальных групп (для карты внизу главной). [название RU, название EN, широта, долгота] --- */
-  lgCount: 78, /* всего локальных групп: пока на карте нет одной из них, добавьте её в network */
+  lgCount: 77, /* всего локальных групп в сети */
   network: [
     { c: "at", ru: "Австрия", en: "Austria", cities: [["Грац", "Graz", 47.07, 15.44], ["Вена", "Vienna", 48.21, 16.37]] },
     { c: "az", ru: "Азербайджан", en: "Azerbaijan", cities: [["Баку", "Baku", 40.41, 49.87]] },
@@ -102,8 +102,7 @@ window.SITE = {
     { c: "es", ru: "Испания", en: "Spain", cities: [["Барселона", "Barcelona", 41.39, 2.17], ["Картахена", "Cartagena", 37.6, -0.99], ["Мадрид", "Madrid", 40.42, -3.7], ["Севилья", "Seville", 37.39, -5.98]] },
     { c: "ch", ru: "Швейцария", en: "Switzerland", cities: [["Цюрих", "Zurich", 47.3769, 8.5417]] },
     { c: "se", ru: "Швеция", en: "Sweden", cities: [["Гётеборг", "Gothenburg", 57.71, 11.97], ["Линчёпинг", "Linköping", 58.41, 15.62], ["Лулео", "Luleå", 65.58, 22.15], ["Лунд", "Lund", 55.7, 13.19], ["Стокгольм", "Stockholm", 59.33, 18.07], ["Карлстад", "Karlstad", 59.38, 13.5]] },
-    { c: "tr", ru: "Турция", en: "Turkey", cities: [["Анкара (Bilkent)", "Ankara-Bilkent", 39.8713, 32.7500], ["Анкара (METU)", "Ankara-METU", 39.8882, 32.7842], ["Стамбул (Boğaziçi)", "Istanbul-Boğaziçi", 41.0840, 29.0507], ["Стамбул (ITU)", "Istanbul-ITU", 41.0438, 28.9966], ["Стамбул (Yıldız)", "Istanbul-Yıldız", 41.0520, 29.0107], ["Измир (DEU)", "İzmir-DEU", 38.4307, 27.1365], ["Измир (Economy)", "İzmir-Economy", 38.3883, 27.0451]] },
-    { c: "ua", ru: "Украина", en: "Ukraine", cities: [["Киев", "Kyiv", 50.45, 30.52]] }
+    { c: "tr", ru: "Турция", en: "Turkey", cities: [["Анкара (Bilkent)", "Ankara-Bilkent", 39.8713, 32.7500], ["Анкара (METU)", "Ankara-METU", 39.8882, 32.7842], ["Стамбул (Boğaziçi)", "Istanbul-Boğaziçi", 41.0840, 29.0507], ["Стамбул (ITU)", "Istanbul-ITU", 41.0438, 28.9966], ["Стамбул (Yıldız)", "Istanbul-Yıldız", 41.0520, 29.0107], ["Измир (DEU)", "İzmir-DEU", 38.4307, 27.1365], ["Измир (Economy)", "İzmir-Economy", 38.3883, 27.0451]] }
   ],
   merch: {
     contact: "https://t.me/estiemspb",

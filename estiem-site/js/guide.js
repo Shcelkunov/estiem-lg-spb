@@ -9,7 +9,7 @@ window.SITE.guide = {
     { y: "1990", t: { ru: "26 января в Дармштадте четверо студентов из Германии, Австрии и Финляндии придумывают ESTIEM: European Students of Industrial Engineering and Management.", en: "On 26 January in Darmstadt four students from Germany, Austria and Finland come up with ESTIEM: European Students of Industrial Engineering and Management." } },
     { y: "1993", t: { ru: "Основана Local Group Saint Petersburg, первая из двух локальных групп в России.", en: "Local Group Saint Petersburg is founded, the first of two local groups in Russia." } },
     { y: "1997", t: { ru: "Санкт-Петербургу доверяют самое большое событие сети, Council Meeting. Сломался единственный фотоаппарат, и в приглашениях использовали открытки родителей.", en: "Saint Petersburg is trusted with the network's biggest event, the Council Meeting. The only camera broke, so parents' postcards were used for the invitations." } },
-    { y: "2025", t: { ru: "ESTIEM исполняется 35 лет. Сеть объединяет десятки локальных групп в 27 странах.", en: "ESTIEM turns 35. The network unites dozens of local groups in 27 countries." } }
+    { y: "2025", t: { ru: "ESTIEM исполняется 35 лет. Сеть объединяет десятки локальных групп в 26 странах.", en: "ESTIEM turns 35. The network unites dozens of local groups in 26 countries." } }
   ],
   structure: [
     { h: { ru: "Council Meeting", en: "Council Meeting" }, t: { ru: "Главные решения сети принимаются дважды в год, осенью и весной. Каждая локальная группа отправляет двух делегатов.", en: "The network's main decisions are made twice a year, in autumn and spring. Each local group sends two delegates." } },

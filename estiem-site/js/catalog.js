@@ -135,11 +135,6 @@
       code: 'tr', ru: 'Турция', schengen: false, visaFree: true,
       visa: null,
       guide: { type: 'free', where: bi('Виза не нужна. Для россиян безвизовое пребывание обычно до 60 дней.', 'No visa needed. Russians can usually stay up to 60 days without a visa.'), note: bi('Нужны загранпаспорт, обратный билет и бронь жилья. Страховку лучше оформить заранее.', 'You need a passport, a return ticket and an accommodation booking. Better to arrange insurance beforehand.'), links: [['МИД Турции', 'https://www.mfa.gov.tr/']] }
-    },
-    'Ukraine': {
-      code: 'ua', ru: 'Украина', schengen: false, visaFree: false,
-      visa: { stars: 5, ru: 'Въезд для граждан РФ закрыт, прямое авиасообщение отсутствует.', en: 'Entry for Russian citizens is restricted and there are no commercial flights.' },
-      guide: { type: 'closed', where: bi('Въезд для граждан РФ ограничен, коммерческое авиасообщение отсутствует.', 'Entry for Russian citizens is restricted and commercial flights are suspended.'), note: bi('Очное участие невозможно; проверяйте онлайн-мероприятия сети.', 'In-person attendance is not possible; check online network events.'), links: [] }
     }
   };
 
@@ -157,7 +152,7 @@
     cph: { name: bi('Копенгаген', 'Copenhagen'), lat: 55.6180, lng: 12.6560 }
   };
 
-  // All 78 ESTIEM LGs (grouped into 74 unique cities) + 5 recurring event destinations
+  // All 77 ESTIEM LGs (grouped into 73 unique cities) + 5 recurring event destinations
   // [ru, en, countryEn, iata, lat, lng, hub?, ground?, wiki?, aliases?]
   const places = {
     // Austria
@@ -263,9 +258,7 @@
     // Turkey
     ankara:     ['Анкара', 'Ankara', 'Turkey', 'ESB', 39.9334, 32.8597, null, null, 'Ankara', ['ankara bilkent', 'ankara metu', 'bilkent', 'metu']],
     istanbul:   ['Стамбул', 'Istanbul', 'Turkey', 'IST', 41.0082, 28.9784, null, null, 'Istanbul', ['istanbul bogazici', 'istanbul itu', 'istanbul yildiz', 'bogazici', 'yildiz']],
-    izmir:      ['Измир', 'İzmir', 'Turkey', 'ADB', 38.4237, 27.1428, null, null, 'İzmir', ['izmir deu', 'izmir economy']],
-    // Ukraine (no commercial air routing)
-    kyiv:       ['Киев', 'Kyiv', 'Ukraine', 'IEV', 50.4501, 30.5234, null, null, 'Kyiv', ['kiev']]
+    izmir:      ['Измир', 'İzmir', 'Turkey', 'ADB', 38.4237, 27.1428, null, null, 'İzmir', ['izmir deu', 'izmir economy']]
   };
 
   function norm(s) {
@@ -282,7 +275,7 @@
   }
 
   function autoRoutes(key, countryEn, hub, ground) {
-    if (countryEn === 'Russia' || countryEn === 'Ukraine') return null;
+    if (countryEn === 'Russia') return null;
     if (key === 'istanbul') return { ist: [], beg: [['beg', '$', 'air']] };
     if (key === 'belgrade') return { ist: [['ist', '$', 'air']], beg: [] };
     const make = via => hub
@@ -404,7 +397,7 @@
   const destinationSet = new Set();
   for (const [, row] of Object.entries(places)) {
     const countryEn = row[2], iata = row[3], hub = row[6];
-    if (countryEn === 'Russia' || countryEn === 'Ukraine') continue;
+    if (countryEn === 'Russia') continue;
     if (iata) destinationSet.add(iata.toUpperCase());
     if (hub) destinationSet.add(hub.toUpperCase());
   }

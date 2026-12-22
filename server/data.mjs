@@ -43,6 +43,7 @@ export function normalize(rows) {
     if (!Number.isSafeInteger(id) || id<=0 || !start || end<start || !row.name?.trim()) continue;
     const label = v => typeof v==='string'? v.trim().slice(0,150) : '';
     const lg=label(row.localGroupName);
+    if (/ukrain|украин|kyiv|kiev|киев/i.test([label(row.name), label(row.place), lg].join(' '))) continue;
     const note = excerpt(row.description);
     const gps = parseGps(row.parentGroupGpslocation);
     const groupId = Number.isSafeInteger(row.parentGroupId) && row.parentGroupId>0 ? row.parentGroupId : null;

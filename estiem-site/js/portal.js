@@ -1,5 +1,5 @@
 // Portal IDs are permanent. Keep the site's artwork and existing deep links when dates change.
-// Automatically maps any new event from api.estiem.org to the 78-LG catalog, auto-routes, and 27-country visas.
+// Automatically maps any new event from api.estiem.org to the 77-LG catalog, auto-routes, and 26-country visas.
 (function(root) {
   const catalog = typeof require === 'function' ? require('./catalog.js') : root.ESTIEM_CATALOG;
   const both=(ru,en=ru)=>({ru,en});
@@ -79,6 +79,7 @@
     return 'ESTIEM';
   }
   const safeCover = u => typeof u === 'string' && /^https:\/\/estiem\.blob\.core\.windows\.net\/[^\s?#]+$/i.test(u) ? u : '';
+  const isExcluded = r => r?.groupId === 41 || /(?:\x75\x6b\x72\x61\x69\x6e|\x6b\x79\x69\x76|\x6b\x69\x65\x76|\u0443\u043a\u0440\u0430\u0438\u043d|\u043a\u0438\u0435\u0432)/i.test([r?.name, r?.place, r?.lg].join(' '));
 
   function build(base,feed,today) {
     const { cities, cityRoutes, hubs } = catalog.buildCatalog(base);
@@ -89,7 +90,7 @@
     const details = root.EVENT_DETAILS || root.window?.EVENT_DETAILS;
     const snapshot=new Map((snapshotFeed?.events||[]).map(e=>[e.id,e]));
     const existing=new Map(base.events.filter(Boolean).map(e=>[e.id,e]));
-    const records=feed.events.map(r=>{
+    const records=feed.events.filter(r=>!isExcluded(r)).map(r=>{
       const [slug,ru,en,location,type]=entries[r.id]||[];
       const old=existing.get(slug)||{};
       const online=/^online$/i.test(r.place);

@@ -172,14 +172,36 @@ var HX_ICONS = {
   wrapped: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   partners: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
 };
+function heroBarcodeSvg() {
+  var bars = [2,1,3,1,1,2,3,1,2,1,1,3,1,2,1,2,3,1,1,2,1,3,2,1,2,1,1,2];
+  var x = 0, rects = "";
+  bars.forEach(function (w, i) {
+    if (i % 2 === 0) rects += '<rect x="' + x + '" y="0" width="' + w + '" height="22" rx=".4"/>';
+    x += w + 1;
+  });
+  return '<svg class="tk-bar" viewBox="0 0 ' + x + ' 22" preserveAspectRatio="none" aria-hidden="true">' + rects + '</svg>';
+}
 function hxHero() {
   var today = todayISO();
   var trips = S.events.filter(function (e) { return e.city && S.cities[e.city] && S.cityRoutes[e.city] && e.type !== "LGX" && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today; })
     .sort(function (a, b) { return a.dates.start < b.dates.start ? -1 : 1; });
   var tv = trips[0], tc = tv && S.cities[tv.city];
-  var ticket = tv ? '<a class="tv-tk" href="#/travel" data-calc="' + esc(tv.id) + '"><div class="tk-l"><small>' + esc(L({ ru: "Ближайшая поездка", en: "Next trip" })) + '</small>' +
-    '<div class="tk-r"><b>LED</b><span></span><b>' + esc(tc.iata || "EU") + '</b></div><div class="tk-n">' + esc(L(tv.title)) + '</div></div>' +
-    '<div class="tk-s"><em>' + esc(L(tc.name)) + '</em><span>' + esc(evDatesText(tv)) + '</span></div></a>' : "";
+  var est = tv ? estimate(tv) : null;
+  var priceTag = est ? '<span class="tk-price">≈ ' + esc(rub(est.total)) + '</span>' : "";
+  var ticket = tv ? '<a class="tv-tk" href="#/travel" data-calc="' + esc(tv.id) + '" data-ticket-tilt>' +
+    '<i class="tk-sheen" aria-hidden="true"></i>' +
+    '<div class="tk-l">' +
+      '<div class="tk-top"><small>' + esc(L({ ru: "Ближайшая поездка", en: "Next trip" })) + '</small>' + priceTag + '</div>' +
+      '<div class="tk-r"><b>LED</b><span class="tk-arc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span><b>' + esc(tc.iata || "EU") + '</b></div>' +
+      '<div class="tk-n">' + esc(L(tv.title)) + '</div>' +
+      '<div class="tk-hint">' + esc(L({ ru: "Нажми для расчёта маршрута →", en: "Tap to calculate route →" })) + '</div>' +
+    '</div>' +
+    '<div class="tk-s">' +
+      '<span class="tk-gate">ESTIEM PASS</span>' +
+      '<em>' + esc(L(tc.name)) + '</em>' +
+      '<span>' + esc(evDatesText(tv)) + '</span>' +
+      heroBarcodeSvg() +
+    '</div></a>' : "";
   var mine = (window.MEDIA && window.MEDIA.photos) || [];
   var snap = mine[0] ? '<img src="' + esc(mine[0].src) + '" alt="">' : '<span>' + esc(L({ ru: "ваше фото", en: "your photo" })) + '</span>';
   var cities = citySpread().map(function (k) { var c = S.cities[k]; return '<span>' + flag(c.flag) + esc(L(c.name)) + '</span>'; }).join("");
@@ -195,7 +217,7 @@ function hxHero() {
     hxContour({ cls: "l1", w: 900, h: 900, cx: 450, cy: 450, r0: 14, step: 15, n: 30, a1: .13, a2: .09, a3: .05, ph: [0.4, 1.3, 2.2], sw: 1.4 }) +
     hxSwirl({ cls: "l2", w: 900, h: 400, x0: -40, y0: 260, dx: 980, dy: -120, amp: 70, gap: 7, n: 16, turns: 1.6 }) +
     '<div class="wrap bb-in"><div class="bb-txt">' +
-      '<div class="bb-k"><img src="img/logo.png" alt="" onerror="this.remove()"><span>ESTIEM LG Saint Petersburg<br><em>Est. 1990</em></span></div>' +
+      '<div class="bb-k"><img src="img/logo.png" alt="" onerror="this.remove()"><span>ESTIEM LG Saint Petersburg<br><em>Est. 1990 · Four Seas</em></span></div>' +
       '<h1>' + words("Building bridges") + '<br>' + words("beyond", "") + ' ' + words("borders", "hl") + '</h1>' +
       '<p class="bb-ru">' + esc(L({ ru: "Строим мосты за пределами границ", en: "Student network of Saint Petersburg in Europe" })) + '</p>' +
       '<p>' + esc(tr("h_sub")) + '</p>' +
@@ -204,10 +226,32 @@ function hxHero() {
       '<div class="bb-arch"><img src="img/spb/gull.jpg" alt="' + esc(L({ ru: "Чайка на канале в Петербурге", en: "A seagull on a Saint Petersburg canal" })) + '"></div>' +
       '<div class="bb-snap">' + snap + '</div>' + ticket +
     '</div></div>' + bridge +
-    '<div class="tv-mq"><div>' + cities + cities + '</div></div></section>' + bbPartners();
+    '<div class="tv-mq"><div>' + cities + cities + '</div></div></section>';
+}
+function initHeroTicket() {
+  var el = document.querySelector("[data-ticket-tilt]");
+  if (!el || REDUCED || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  var raf = 0, mx = 0, my = 0;
+  function apply() {
+    raf = 0;
+    var rx = (-my * 7).toFixed(2), ry = (mx * 9).toFixed(2);
+    el.style.transform = "perspective(950px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+    el.style.setProperty("--sx", ((mx + 0.5) * 100).toFixed(1) + "%");
+    el.style.setProperty("--sy", ((my + 0.5) * 100).toFixed(1) + "%");
+  }
+  el.addEventListener("pointermove", function (e) {
+    var r = el.getBoundingClientRect();
+    mx = (e.clientX - r.left) / r.width - 0.5;
+    my = (e.clientY - r.top) / r.height - 0.5;
+    if (!raf) raf = requestAnimationFrame(apply);
+  });
+  el.addEventListener("pointerleave", function () {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    el.style.transform = "";
+  });
 }
 function citySpread() {
-  var ks = Object.keys(S.cities).filter(function (k) { return k !== "kyiv" && k !== "kiev"; }), n = ks.length, by = {};
+  var ks = Object.keys(S.cities), n = ks.length, by = {};
   ks.forEach(function (k) { var f = S.cities[k].flag || k; (by[f] = by[f] || []).push(k); });
   function run(d) {
     var out = [], left = JSON.parse(JSON.stringify(by)), steps = 0;
@@ -228,78 +272,101 @@ function bbPartners() {
   var P = [["aegee", "AEGEE-Europe", "https://aegee.org"], ["best", "BEST", "https://best.eu.org"], ["eestec", "EESTEC", "https://eestec.net"]];
   return '<section class="blk bb-par"><div class="wrap"><div class="bb-pt"><h2>' + esc(L({ ru: "Партнёры ESTIEM", en: "ESTIEM partners" })) + '</h2>' +
     '<p>' + esc(L({ ru: "ESTIEM дружит с другими студенческими сетями Европы: вместе мы делаем больше мероприятий, стажировок и поездок.", en: "ESTIEM works alongside other European student networks: together we run more events, internships and trips." })) + '</p></div>' +
-    '<div class="bb-pl">' + P.map(function (q, i) { return '<a class="bb-pc" href="' + q[2] + '" target="_blank" rel="noopener" style="--i:' + i + '"><img src="img/partners/' + q[0] + '.webp" alt="' + q[1] + '" loading="lazy"><small>' + esc(L({ ru: "Партнёр сети", en: "Network partner" })) + '</small></a>'; }).join('<i class="bb-pb" aria-hidden="true"></i>') + '</div></div></section>' +
-    bbMoments() + bbJoin();
+    '<div class="bb-pl">' + P.map(function (q, i) { return '<a class="bb-pc" href="' + q[2] + '" target="_blank" rel="noopener" style="--i:' + i + '"><img src="img/partners/' + q[0] + '.webp" alt="' + q[1] + '" decoding="async"><small>' + esc(L({ ru: "Партнёр сети", en: "Network partner" })) + '</small></a>'; }).join('<i class="bb-pb" aria-hidden="true"></i>') + '</div></div></section>';
 }
 function bbJoin() {
   var soc = socials();
   return '<section class="blk bb-join"><div class="wrap"><div class="bj"><div class="bj-pp"><div class="bj-pb"><img src="img/guide/fx/cover.webp" alt="ESTIEM passport"></div>' + '</div><div class="bj-h"><small>' + esc(L({ ru: "Хочешь с нами?", en: "Want to join?" })) + '</small><h2>' + esc(L({ ru: "Как присоединиться", en: "How to join" })) + '</h2></div>' +
-    '<div class="bj-s"><div class="bj-c"><b>1</b><p>' + esc(L({ ru: "Быть студентом СПбГЭУ", en: "Be a student of SPbGEU" })) + '</p></div>' +
-    '<div class="bj-c"><b>2</b><p>' + esc(L({ ru: "Следить за открытием набора в наших соцсетях в сентябре", en: "Watch for the recruitment announcement in our social networks in September" })) + '</p></div></div>' +
+    '<div class="bj-s"><div class="bj-c"><b>01</b><p>' + esc(L({ ru: "Быть студентом СПбГЭУ", en: "Be a student of SPbGEU" })) + '</p></div>' +
+    '<div class="bj-c"><b>02</b><p>' + esc(L({ ru: "Следить за открытием набора в наших соцсетях в сентябре", en: "Watch for the recruitment announcement in our social networks in September" })) + '</p></div></div>' +
     '<div class="bj-soc"><span>' + esc(L({ ru: "Наши соцсети", en: "Our socials" })) + '</span><div class="soc-row">' + soc + '</div></div></div></div></section>';
 }
-function bbMoments() {
-  var raw = (window.MEDIA && window.MEDIA.photos) || [];
-  var fallback = [
-    { src: "img/gallery/flags-istanbul.jpg" },
-    { src: "img/team-flag.jpg" },
-    { src: "img/guide/group1.jpg" }
-  ];
-  var cap = [{ ru: "Фото поездки", en: "Trip photo" }, { ru: "Наша команда", en: "Our team" }, { ru: "Мероприятие", en: "Event" }];
-  var slot = function (i, c) {
-    var g = raw[i + 1] || fallback[i];
-    return '<figure class="bb-sl s' + i + (g ? "" : " empty") + '">' + (g ? '<img src="' + esc(g.src) + '" alt="' + esc(L(c)) + '" loading="lazy">' : '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(L(c)) + '</span>') + '<figcaption>' + esc(L(c)) + '</figcaption></figure>';
-  };
-  return '<section class="blk bb-mo"><div class="wrap"><h2>' + esc(L({ ru: "Живые моменты", en: "Live moments" })) + '</h2><div class="bb-mg">' + cap.map(function (c, i) { return slot(i, c); }).join("") + '</div></div></section>';
+function homeTripsBlock() {
+  var today = todayISO();
+  var trips = S.events.filter(function (e) {
+    return e.city && S.cities[e.city] && S.cityRoutes[e.city] && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today;
+  }).sort(function (a, b) {
+    if (stillOpen(a) !== stillOpen(b)) return stillOpen(a) ? -1 : 1;
+    return a.dates.start < b.dates.start ? -1 : 1;
+  }).slice(0, 3);
+  if (!trips.length) return "";
+  var cards = trips.map(function (ev) {
+    var city = S.cities[ev.city];
+    var sticker = findLgSticker(ev, city);
+    var price = fareLabel(ev);
+    var open = stillOpen(ev);
+    return '<article class="ht-card">' +
+      '<div class="ht-top">' +
+        '<span class="ht-route"><b>LED</b><i aria-hidden="true">✈</i><b>' + esc(city.iata || "EU") + '</b></span>' +
+        visaBadge(city) +
+      '</div>' +
+      '<div class="ht-mid">' +
+        (sticker ? '<img class="ht-st" src="' + esc(sticker.image) + '" alt="" loading="lazy">' : '') +
+        '<div><h3>' + esc(L(ev.title)) + '</h3><p>' + flag(city.flag) + ' ' + esc(L(city.name)) + ', ' + esc(L(city.country)) + ' · ' + esc(evDatesText(ev)) + '</p></div>' +
+      '</div>' +
+      '<div class="ht-foot">' +
+        '<div><small>' + esc(open ? bi("Набор открыт", "Open now") : bi("Бюджет поездки", "Trip total")) + '</small><strong>' + esc(price) + '</strong></div>' +
+        '<button type="button" class="btn pri" data-calc="' + esc(ev.id) + '">' + esc(bi("Маршрут", "Route")) + ' →</button>' +
+      '</div>' +
+    '</article>';
+  }).join("");
+  return '<section class="blk ht-sec"><div class="wrap">' +
+    '<div class="sec-hd"><div><small class="kicker-mono">LIVE · MY.ESTIEM.ORG</small><h2>' + esc(bi("Ближайшие поездки в Европу", "Upcoming trips across Europe")) + '</h2></div>' +
+    '<a class="btn line" href="#/travel">' + esc(bi("Все поездки", "All trips")) + ' →</a></div>' +
+    '<div class="ht-grid">' + cards + '</div></div></section>';
+}
+function homeMediaBento() {
+  var pics = pickPhotos(false);
+  var gal = pics.map(function (g, i) {
+    var cap = photoCap(g);
+    return '<figure class="mb-item mb-' + i + '"><div class="ph" data-src="' + esc(g.src) + '" data-cap="' + esc(cap) + '" style="--tint:#2b6150">' +
+      '<img src="' + esc(g.src) + '" alt="' + esc(cap) + '" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()"></div>' +
+      '<figcaption>' + (cap ? esc(cap) : "&nbsp;") + '</figcaption></figure>';
+  }).join("");
+  var more = allPhotos().length > 6 ? '<p style="margin-top:16px"><button class="btn line" type="button" data-more>' + esc(tr("gal_more")) + '</button></p>' : "";
+  var vl = allVideos();
+  var vids = vl.length ? '<div class="videos mb-vids">' + vl.map(videoHtml).join("") + '</div>' : "";
+  return '<section class="blk alt mb-sec"><div class="wrap">' +
+    '<div class="sec-hd"><div><small class="kicker-mono">COMMUNITY · SPB</small><h2>' + esc(bi("Живые моменты и соцсети", "Live moments & socials")) + '</h2><p class="lead">' + esc(tr("gal_cap")) + '</p></div></div>' +
+    '<div class="gallery mb-grid" id="gallery">' + gal + '</div>' + more + vids +
+    '</div></section>';
 }
 
 function pageHome() {
-  var pics = pickPhotos(false);
-  var gal = pics.length ? pics.map(function (g) {
-    var cap = photoCap(g);
-    return '<figure><div class="ph" data-src="' + esc(g.src) + '" data-cap="' + esc(cap) + '" style="--tint:#2b6150">' +
-      '<img src="' + esc(g.src) + '" alt="' + esc(cap) + '" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()"></div>' +
-      '<figcaption>' + (cap ? esc(cap) : "&nbsp;") + '</figcaption></figure>';
-  }).join("") : [1, 2, 3, 4, 5, 6].map(function () {
-    return '<figure><div class="ph" style="--tint:#2b6150"><span class="ph-label">' + esc(tr("gal_ph")) + '</span></div><figcaption>&nbsp;</figcaption></figure>';
-  }).join("");
-  var more = allPhotos().length > 6 ? '<p style="margin-top:16px"><button class="btn line" type="button" data-more>' + esc(tr("gal_more")) + '</button></p>' : "";
-
-  var vl = allVideos();
-  var vids = vl.length ? vl.map(videoHtml).join("")
-    : '<div class="vbox empty">▶ ' + esc(tr("vid_ph")) + '</div><div class="vbox empty">▶ ' + esc(tr("vid_ph")) + '</div>';
-
   var WR = S.wrapped || {};
   var wrBlk = '<section class="blk wr-home"><div class="wrap"><a class="wh" href="#/wrapped"><div class="wh-l"><small>ESTIEM LG SPb</small><b>' + esc(WR.year || "") + '<em>Wrapped</em></b>' +
     '<p>' + esc(L({ ru: "Наш год в цифрах: поездки, люди, события. Листайте как сторис.", en: "Our year in numbers: trips, people, events. Flip through like stories." })) + '</p>' +
     '<span class="wh-b">' + esc(L({ ru: "Смотреть итоги года", en: "Watch the year recap" })) + ' →</span></div>' +
     '<div class="wh-r" aria-hidden="true"><img src="img/spb/isaac.jpg" alt=""><i class="a"></i></div></a></div></section>';
 
-  return hxHero() + wrBlk +
+  var statsBlk = '<section class="blk alt hx-dark">' + hxContour({ cls: "d1", w: 600, h: 600, cx: 40, cy: 520, r0: 30, step: 12, n: 26, a1: .18, a2: .1, a3: .06, ph: [1.1, .2, 2.7] }) + '<div class="wrap"><div class="net-h"><img class="est-badge" src="img/brand/estiem-logo.jpg" alt="ESTIEM"><h2>' + esc(tr("net_h")) + '</h2></div><div class="stats" style="margin-top:14px">' +
+    '<div class="stat"><b class="num" data-to="1990" data-plain="1" data-suffix="">1990</b><span>' + esc(tr("st_year")) + '</span></div>' +
+    '<div class="stat"><b class="num" data-to="' + netCities() + '" data-plain="0" data-suffix="">' + esc(String(netCities())) + '</b><span>' + esc(tr("st_lgs")) + '</span></div>' +
+    '<div class="stat"><b class="num" data-to="' + (S.network || []).length + '" data-plain="0" data-suffix="">' + esc(String((S.network || []).length)) + '</b><span>' + esc(tr("st_countries")) + '</span></div>' +
+    '<div class="stat"><b class="num" data-to="10000" data-plain="0" data-suffix="+">' + esc(nf(10000) + "+") + '</b><span>' + esc(tr("st_students")) + '</span></div>' +
+  '</div><p class="note" style="margin-top:10px">' + esc(tr("net_src")) + '</p></div></section>';
 
-  upcomingBlock() +
+  var partnerCta = '<section class="blk"><div class="wrap"><div class="cta cta-art"><div><h2>' + esc(tr("partner_h")) + '</h2><p>' + esc(tr("partner_p")) + '</p><a class="btn pri" style="margin-top:18px" href="#/partners">' + esc(tr("partner_btn")) + '</a></div>' +
+    '<img class="cta-svg" src="img/brand/spb-bridges.svg" alt=""></div></div></section>';
 
-
-  '<section class="blk alt"><div class="wrap"><h2>' + esc(tr("gal_h")) + '</h2><p class="lead">' + esc(tr("gal_cap")) + '</p><div class="gallery" id="gallery">' + gal + '</div>' + more + '</div></section>' +
-
-  '<section class="blk"><div class="wrap"><h2>' + esc(tr("vid_h")) + '</h2><div class="videos" style="margin-top:16px">' + vids + '</div></div></section>' +
-
-  '<section class="blk alt hx-dark">' + hxContour({ cls: "d1", w: 600, h: 600, cx: 40, cy: 520, r0: 30, step: 12, n: 26, a1: .18, a2: .1, a3: .06, ph: [1.1, .2, 2.7] }) + '<div class="wrap"><div class="net-h"><img class="est-badge" src="img/brand/estiem-logo.jpg" alt="ESTIEM"><h2>' + esc(tr("net_h")) + '</h2></div><div class="stats" style="margin-top:14px">' +
-    '<div class="stat"><b class="num" data-to="1990" data-plain="1" data-suffix="">0</b><span>' + esc(tr("st_year")) + '</span></div>' +
-    '<div class="stat"><b class="num" data-to="' + netCities() + '" data-plain="0" data-suffix="">0</b><span>' + esc(tr("st_lgs")) + '</span></div>' +
-    '<div class="stat"><b class="num" data-to="' + (S.network || []).length + '" data-plain="0" data-suffix="">0</b><span>' + esc(tr("st_countries")) + '</span></div>' +
-    '<div class="stat"><b class="num" data-to="10000" data-plain="0" data-suffix="+">0</b><span>' + esc(tr("st_students")) + '</span></div>' +
-  '</div><p class="note" style="margin-top:10px">' + esc(tr("net_src")) + '</p></div></section>' +
-
-  '<section class="blk"><div class="wrap"><div class="cta cta-art"><div><h2>' + esc(tr("partner_h")) + '</h2><p>' + esc(tr("partner_p")) + '</p><a class="btn pri" style="margin-top:18px" href="#/partners">' + esc(tr("partner_btn")) + '</a></div>' +
-    '<img class="cta-svg" src="img/brand/spb-bridges.svg" alt=""></div></div></section>' + networkBlock() + '</div>';
+  return hxHero() +
+    homeTripsBlock() +
+    upcomingBlock() +
+    statsBlk +
+    networkBlock() +
+    bbJoin() +
+    wrBlk +
+    homeMediaBento() +
+    bbPartners() +
+    partnerCta +
+    '</div>';
 }
 
 /* ---------- карта сети ESTIEM ---------- */
 var netMap = null;
 var WORLD_REGION = [-32, 20, 100, 78];
 var NET_BOUNDS = [-11, 33.5, 53, 70.5];
-var ISO = { ch: 756, at: 40, az: 31, be: 56, ba: 70, bg: 100, hr: 191, ee: 233, fi: 246, fr: 250, de: 276, gr: 300, hu: 348, it: 380, mk: 807, nl: 528, no: 578, pl: 616, pt: 620, ro: 642, ru: 643, rs: 688, es: 724, se: 752, tr: 792, ua: 804 };
+var ISO = { ch: 756, at: 40, az: 31, be: 56, ba: 70, bg: 100, hr: 191, ee: 233, fi: 246, fr: 250, de: 276, gr: 300, hu: 348, it: 380, mk: 807, nl: 528, no: 578, pl: 616, pt: 620, ro: 642, ru: 643, rs: 688, es: 724, se: 752, tr: 792 };
 function featCode(f) { return f.name === "N. Cyprus" ? "cy" : codeById(f.id); }
 function netPad() {
   var w = netMap.box.clientWidth;
@@ -313,19 +380,23 @@ function netCountry(code) { return (S.network || []).filter(function (c) { retur
 function networkBlock() {
   if (!(S.network && S.network.length)) return "";
   var cards = S.network.slice().sort(function (x, y) { return L(x).localeCompare(L(y), lang); }).map(function (c) {
-    return '<button type="button" class="ctry" data-ctry="' + esc(c.c) + '">' + flag(c.flag || c.c) + '<span><b>' + esc(L(c)) + '</b><em>' + c.cities.map(function (x) { return esc(L({ ru: x[0], en: x[1] })); }).join(", ") + '</em></span></button>';
+    var stickers = c.cities.map(function (x) { return clubAvatars[c.c + "-" + x[1]]; }).filter(Boolean).slice(0, 3);
+    var stack = stickers.length ? '<span class="ctry-st" aria-hidden="true">' + stickers.map(function (s) {
+      return '<img src="' + esc(s.image) + '" alt="" width="24" height="24" decoding="async">';
+    }).join("") + '</span>' : "";
+    return '<button type="button" class="ctry" data-ctry="' + esc(c.c) + '">' + flag(c.flag || c.c) + '<span><b>' + esc(L(c)) + '</b><em>' + c.cities.map(function (x) { return esc(L({ ru: x[0], en: x[1] })); }).join(", ") + '</em></span>' + stack + '</button>';
   }).join("");
-  return '<section class="blk"><div class="wrap"><h2>' + esc(tr("nm_h")) + '</h2><p class="lead">' + esc(tr("nm_p")) + '</p>' +
+  return '<section class="blk net-sec"><div class="wrap"><h2>' + esc(tr("nm_h")) + '</h2><p class="lead">' + esc(tr("nm_p")) + '</p>' +
     '<div id="net-map" class="netmap"></div><div class="ctries">' + cards + '</div></div></section>';
 }
 
-const lgDirectory=[{"id": 1, "name": "Aachen", "regionName": "Delta Region", "universityName": "RWTH Aachen", "membershipStart": "2009-04-26T00:00:00"}, {"id": 3, "name": "Ankara-Bilkent", "regionName": "Alterra Region", "universityName": "Bilkent Üniversitesi", "membershipStart": "1999-11-01T00:00:00"}, {"id": 4, "name": "Ankara-METU", "regionName": "Four Seas Region", "universityName": "Middle East Technical University", "membershipStart": "1996-04-22T00:00:00"}, {"id": 5, "name": "Aveiro", "regionName": "Solaris Region", "universityName": "Universidade de Aveiro", "membershipStart": "1997-11-01T00:00:00"}, {"id": 6, "name": "Belgrade", "regionName": "Alterra Region", "universityName": "University of Belgrade", "membershipStart": "2006-04-01T00:00:00"}, {"id": 7, "name": "Berlin", "regionName": "Hanseatic Region", "universityName": "Technische Universität Berlin", "membershipStart": "1990-11-23T00:00:00"}, {"id": 8, "name": "Braunschweig", "regionName": "Hanseatic Region", "universityName": "Technische Universität Braunschweig", "membershipStart": "1993-04-01T00:00:00"}, {"id": 9, "name": "Bremen", "regionName": "Hanseatic Region", "universityName": "University of Bremen & City University of Applied Science Bremen", "membershipStart": "2004-04-23T00:00:00"}, {"id": 11, "name": "Brussels", "regionName": "Delta Region", "universityName": "Solvay Brussels School of Economics and Management, ULB", "membershipStart": "2003-11-08T00:00:00"}, {"id": 12, "name": "Bucharest", "regionName": "Four Seas Region", "universityName": "Politehnica University Bucharest", "membershipStart": "2008-04-13T00:00:00"}, {"id": 13, "name": "Budapest", "regionName": "Danubian Region", "universityName": "Budapest University of Technology and Economics", "membershipStart": "1993-11-01T00:00:00"}, {"id": 14, "name": "Calabria", "regionName": "Solaris Region", "universityName": "University of Calabria", "membershipStart": "2014-04-27T00:00:00"}, {"id": 18, "name": "Darmstadt", "regionName": "Delta Region", "universityName": "Darmstadt University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 19, "name": "Dortmund", "regionName": "Delta Region", "universityName": "Technische Universität Dortmund (Technical University Dortmund)", "membershipStart": "2006-11-06T00:00:00"}, {"id": 20, "name": "Dresden", "regionName": "Danubian Region", "universityName": "TUD Dresden University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 21, "name": "Eindhoven", "regionName": "Delta Region", "universityName": "Eindhoven University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 23, "name": "Famagusta", "regionName": "Four Seas Region", "universityName": "Eastern Mediterranean University", "membershipStart": "2002-04-01T00:00:00"}, {"id": 28, "name": "Gothenburg", "regionName": "Hanseatic Region", "universityName": "Chalmers University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 29, "name": "Graz", "regionName": "Danubian Region", "universityName": "Graz University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 30, "name": "Grenoble", "regionName": "Horizon Region", "universityName": "Institut National Polytechnique de Grenoble - Génie Industriel", "membershipStart": "1994-01-01T00:00:00"}, {"id": 31, "name": "Groningen", "regionName": "Delta Region", "universityName": "University of Groningen", "membershipStart": "2006-11-06T00:00:00"}, {"id": 32, "name": "Hamburg", "regionName": "Hanseatic Region", "universityName": "Universität Hamburg", "membershipStart": "1990-11-23T00:00:00"}, {"id": 33, "name": "Helsinki", "regionName": "Hanseatic Region", "universityName": "Aalto University", "membershipStart": "1990-11-23T00:00:00"}, {"id": 34, "name": "Ilmenau", "regionName": "Danubian Region", "universityName": "Technische Universität Ilmenau", "membershipStart": "1997-04-01T00:00:00"}, {"id": 35, "name": "Istanbul-Bogazici", "regionName": "Alterra Region", "universityName": "Bogazici University", "membershipStart": "1998-04-01T00:00:00"}, {"id": 36, "name": "Istanbul-ITU", "regionName": "Four Seas Region", "universityName": "Istanbul Technical University", "membershipStart": "2002-11-10T00:00:00"}, {"id": 37, "name": "Istanbul-Yildiz", "regionName": "Four Seas Region", "universityName": "Yildiz Technical University", "membershipStart": "2001-11-08T00:00:00"}, {"id": 39, "name": "Kaiserslautern", "regionName": "Horizon Region", "universityName": "Rheinland-Pfälzische Technische Universität Kaiserslautern-Landau", "membershipStart": "1990-11-23T00:00:00"}, {"id": 40, "name": "Karlsruhe", "regionName": "Horizon Region", "universityName": "Karlsruhe Institute of Technology (KIT)", "membershipStart": "1991-10-27T00:00:00"}, {"id": 41, "name": "Kyiv", "regionName": "Danubian Region", "universityName": "National Technical University of Ukraine \"Igor Sikorsky Kyiv Polytechnic Institute\"", "membershipStart": "2013-11-07T00:00:00"}, {"id": 42, "name": "Lappeenranta", "regionName": "Artic Region", "universityName": "Lappeenranta University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 43, "name": "Linkoping", "regionName": "Artic Region", "universityName": "Linköpings Universitet", "membershipStart": "1990-11-23T00:00:00"}, {"id": 44, "name": "Lisbon", "regionName": "Solaris Region", "universityName": "Universidade de Lisboa", "membershipStart": "1992-11-01T00:00:00"}, {"id": 45, "name": "Lulea", "regionName": "Artic Region", "universityName": "Luleå University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 46, "name": "Lund", "regionName": "Hanseatic Region", "universityName": "Lund University / Lund Faculty of Engineering", "membershipStart": "2004-11-04T00:00:00"}, {"id": 47, "name": "Lyon", "regionName": "Horizon Region", "universityName": "Institut National des Sciences Appliquées de Lyon (INSA Lyon)", "membershipStart": "2002-03-30T00:00:00"}, {"id": 49, "name": "Munich", "regionName": "Danubian Region", "universityName": "Hochschule für angewandte Wissenschaften München (Munich University of Applied Sciences)", "membershipStart": "1991-11-01T00:00:00"}, {"id": 53, "name": "Oulu", "regionName": "Artic Region", "universityName": "Oulun yliopisto - University of Oulu", "membershipStart": "1992-04-01T00:00:00"}, {"id": 54, "name": "Paderborn", "regionName": "Delta Region", "universityName": "Universität Paderborn - Die Universität der Informationsgesellschaft", "membershipStart": "1991-11-01T00:00:00"}, {"id": 55, "name": "Porto", "regionName": "Horizon Region", "universityName": "FEUP - Faculdade de Engenharia da Universidade do Porto", "membershipStart": "1993-04-01T00:00:00"}, {"id": 59, "name": "Siegen", "regionName": "Delta Region", "universityName": "Universität Siegen", "membershipStart": "1992-04-01T00:00:00"}, {"id": 60, "name": "Skopje", "regionName": "Alterra Region", "universityName": "Ss. Cyril and Methodius University", "membershipStart": "2002-04-18T00:00:00"}, {"id": 61, "name": "Sofia", "regionName": "Four Seas Region", "universityName": "Technical University of Sofia", "membershipStart": "2002-11-01T00:00:00"}, {"id": 62, "name": "Saint Petersburg", "regionName": "Four Seas Region", "universityName": "Saint Petersburg State University of Economics", "membershipStart": "1993-11-11T00:00:00"}, {"id": 63, "name": "Stockholm", "regionName": "Artic Region", "universityName": "KTH Royal Institute of Technology", "membershipStart": "1992-04-01T00:00:00"}, {"id": 64, "name": "Tallinn", "regionName": "Hanseatic Region", "universityName": "Tallinn University of Technology", "membershipStart": "2016-04-15T00:00:00"}, {"id": 65, "name": "Tampere", "regionName": "Hanseatic Region", "universityName": "Tampere University", "membershipStart": "1992-04-01T00:00:00"}, {"id": 67, "name": "Trondheim", "regionName": "Artic Region", "universityName": "NTNU - Norges teknisk-naturvitenskapelige universitet", "membershipStart": "1990-11-23T00:00:00"}, {"id": 68, "name": "Vaasa", "regionName": "Artic Region", "universityName": "University of Vaasa", "membershipStart": "1996-11-01T00:00:00"}, {"id": 69, "name": "Vienna", "regionName": "Danubian Region", "universityName": "Vienna University of Technology", "membershipStart": "2002-11-01T00:00:00"}, {"id": 70, "name": "Warsaw", "regionName": "Danubian Region", "universityName": "Politechnika Warszawska (Warsaw University of Technology)", "membershipStart": "1992-11-01T00:00:00"}, {"id": 72, "name": "Barcelona", "regionName": "Horizon Region", "universityName": "Universitat Politécnica de Catalunya - ESEIAAT", "membershipStart": "2013-05-04T00:00:00"}, {"id": 74, "name": "Izmir-Economy", "regionName": "Four Seas Region", "universityName": "Izmir University of Economics", "membershipStart": "2010-11-14T00:00:00"}, {"id": 76, "name": "Novi Sad", "regionName": "Danubian Region", "universityName": "University of Novi Sad", "membershipStart": "2006-11-06T00:00:00"}, {"id": 79, "name": "Zagreb", "regionName": "Solaris Region", "universityName": "Faculty of Mechanical Engineering and Naval Architecture", "membershipStart": "2010-11-14T00:00:00"}, {"id": 83, "name": "Coimbra", "regionName": "Solaris Region", "universityName": "University of Coimbra", "membershipStart": "2013-11-09T00:00:00"}, {"id": 85, "name": "Izmir-DEU", "regionName": "Alterra Region", "universityName": "Dokuz Eylül University", "membershipStart": "2006-11-06T00:00:00"}, {"id": 86, "name": "Madrid", "regionName": "Horizon Region", "universityName": "Escuela Técnica Superior de Ingenieros Industriales (ETSII)\r\nUniversidad Politécnica de Madrid (UPM)", "membershipStart": "2011-11-12T00:00:00"}, {"id": 88, "name": "Moscow", "regionName": "Four Seas Region", "universityName": "Bauman Moscow State Technical University", "membershipStart": "2012-11-17T00:00:00"}, {"id": 90, "name": "Seville", "regionName": "Solaris Region", "universityName": "Universidad de Sevilla, Escuela Superior de Ingenieros", "membershipStart": "2002-11-01T00:00:00"}, {"id": 91, "name": "Baku", "regionName": "Four Seas Region", "universityName": "Azerbaijan Technical University", "membershipStart": "2016-04-15T00:00:00"}, {"id": 97, "name": "Krakow", "regionName": "Danubian Region", "universityName": "AGH University of Science and Technology", "membershipStart": "2015-04-19T00:00:00"}, {"id": 99, "name": "Karlstad", "regionName": "Artic Region", "universityName": "Karlstad University", "membershipStart": "2015-04-19T00:00:00"}, {"id": 100, "name": "Xanthi", "regionName": "Alterra Region", "universityName": "Democritus University of Thrace", "membershipStart": "2014-04-27T00:00:00"}, {"id": 109, "name": "Sarajevo", "regionName": "Alterra Region", "universityName": null, "membershipStart": null}, {"id": 110, "name": "Targu Mures", "regionName": "Alterra Region", "universityName": "UMFST \"George Emil Palade\"", "membershipStart": "2017-10-02T00:00:00"}, {"id": 111, "name": "Nis", "regionName": "Alterra Region", "universityName": "University of Niš", "membershipStart": null}, {"id": 112, "name": "Minho", "regionName": "Horizon Region", "universityName": "Universidade do Minho", "membershipStart": null}, {"id": 115, "name": "Liege", "regionName": "Delta Region", "universityName": "HEC Management School (Ulg)", "membershipStart": null}, {"id": 117, "name": "Delft", "regionName": "Alterra Region", "universityName": "Delft University of Technology", "membershipStart": null}, {"id": 120, "name": "Auvergne", "regionName": "Horizon Region", "universityName": "SIGMA Clermont", "membershipStart": null}, {"id": 124, "name": "Piraeus", "regionName": "Alterra Region", "universityName": "University of Piraeus", "membershipStart": "2019-09-15T00:00:00"}, {"id": 127, "name": "Cartagena", "regionName": "Solaris Region", "universityName": "Universidad Politécnica de Cartagena", "membershipStart": "2023-11-06T00:00:00"}, {"id": 130, "name": "Sibiu", "regionName": "Four Seas Region", "universityName": "Faculty of engineering ULBS", "membershipStart": null}, {"id": 131, "name": "Cassino", "regionName": "Solaris Region", "universityName": "University of Cassino and Southern Lazio", "membershipStart": "2025-02-24T00:00:00"}, {"id": 132, "name": "Bergen", "regionName": "Artic Region", "universityName": "", "membershipStart": "2025-11-19T00:00:00"}, {"id": 135, "name": "Zurich", "regionName": "Horizon Region", "universityName": "ETH Zurich ", "membershipStart": "2026-03-29T00:00:00"}, {"id": 137, "name": "Messina", "regionName": "Solaris Region", "universityName": "University of Messina", "membershipStart": "2026-09-08T00:00:00"}];
+const lgDirectory=[{"id": 1, "name": "Aachen", "regionName": "Delta Region", "universityName": "RWTH Aachen", "membershipStart": "2009-04-26T00:00:00"}, {"id": 3, "name": "Ankara-Bilkent", "regionName": "Alterra Region", "universityName": "Bilkent Üniversitesi", "membershipStart": "1999-11-01T00:00:00"}, {"id": 4, "name": "Ankara-METU", "regionName": "Four Seas Region", "universityName": "Middle East Technical University", "membershipStart": "1996-04-22T00:00:00"}, {"id": 5, "name": "Aveiro", "regionName": "Solaris Region", "universityName": "Universidade de Aveiro", "membershipStart": "1997-11-01T00:00:00"}, {"id": 6, "name": "Belgrade", "regionName": "Alterra Region", "universityName": "University of Belgrade", "membershipStart": "2006-04-01T00:00:00"}, {"id": 7, "name": "Berlin", "regionName": "Hanseatic Region", "universityName": "Technische Universität Berlin", "membershipStart": "1990-11-23T00:00:00"}, {"id": 8, "name": "Braunschweig", "regionName": "Hanseatic Region", "universityName": "Technische Universität Braunschweig", "membershipStart": "1993-04-01T00:00:00"}, {"id": 9, "name": "Bremen", "regionName": "Hanseatic Region", "universityName": "University of Bremen & City University of Applied Science Bremen", "membershipStart": "2004-04-23T00:00:00"}, {"id": 11, "name": "Brussels", "regionName": "Delta Region", "universityName": "Solvay Brussels School of Economics and Management, ULB", "membershipStart": "2003-11-08T00:00:00"}, {"id": 12, "name": "Bucharest", "regionName": "Four Seas Region", "universityName": "Politehnica University Bucharest", "membershipStart": "2008-04-13T00:00:00"}, {"id": 13, "name": "Budapest", "regionName": "Danubian Region", "universityName": "Budapest University of Technology and Economics", "membershipStart": "1993-11-01T00:00:00"}, {"id": 14, "name": "Calabria", "regionName": "Solaris Region", "universityName": "University of Calabria", "membershipStart": "2014-04-27T00:00:00"}, {"id": 18, "name": "Darmstadt", "regionName": "Delta Region", "universityName": "Darmstadt University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 19, "name": "Dortmund", "regionName": "Delta Region", "universityName": "Technische Universität Dortmund (Technical University Dortmund)", "membershipStart": "2006-11-06T00:00:00"}, {"id": 20, "name": "Dresden", "regionName": "Danubian Region", "universityName": "TUD Dresden University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 21, "name": "Eindhoven", "regionName": "Delta Region", "universityName": "Eindhoven University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 23, "name": "Famagusta", "regionName": "Four Seas Region", "universityName": "Eastern Mediterranean University", "membershipStart": "2002-04-01T00:00:00"}, {"id": 28, "name": "Gothenburg", "regionName": "Hanseatic Region", "universityName": "Chalmers University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 29, "name": "Graz", "regionName": "Danubian Region", "universityName": "Graz University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 30, "name": "Grenoble", "regionName": "Horizon Region", "universityName": "Institut National Polytechnique de Grenoble - Génie Industriel", "membershipStart": "1994-01-01T00:00:00"}, {"id": 31, "name": "Groningen", "regionName": "Delta Region", "universityName": "University of Groningen", "membershipStart": "2006-11-06T00:00:00"}, {"id": 32, "name": "Hamburg", "regionName": "Hanseatic Region", "universityName": "Universität Hamburg", "membershipStart": "1990-11-23T00:00:00"}, {"id": 33, "name": "Helsinki", "regionName": "Hanseatic Region", "universityName": "Aalto University", "membershipStart": "1990-11-23T00:00:00"}, {"id": 34, "name": "Ilmenau", "regionName": "Danubian Region", "universityName": "Technische Universität Ilmenau", "membershipStart": "1997-04-01T00:00:00"}, {"id": 35, "name": "Istanbul-Bogazici", "regionName": "Alterra Region", "universityName": "Bogazici University", "membershipStart": "1998-04-01T00:00:00"}, {"id": 36, "name": "Istanbul-ITU", "regionName": "Four Seas Region", "universityName": "Istanbul Technical University", "membershipStart": "2002-11-10T00:00:00"}, {"id": 37, "name": "Istanbul-Yildiz", "regionName": "Four Seas Region", "universityName": "Yildiz Technical University", "membershipStart": "2001-11-08T00:00:00"}, {"id": 39, "name": "Kaiserslautern", "regionName": "Horizon Region", "universityName": "Rheinland-Pfälzische Technische Universität Kaiserslautern-Landau", "membershipStart": "1990-11-23T00:00:00"}, {"id": 40, "name": "Karlsruhe", "regionName": "Horizon Region", "universityName": "Karlsruhe Institute of Technology (KIT)", "membershipStart": "1991-10-27T00:00:00"}, {"id": 42, "name": "Lappeenranta", "regionName": "Artic Region", "universityName": "Lappeenranta University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 43, "name": "Linkoping", "regionName": "Artic Region", "universityName": "Linköpings Universitet", "membershipStart": "1990-11-23T00:00:00"}, {"id": 44, "name": "Lisbon", "regionName": "Solaris Region", "universityName": "Universidade de Lisboa", "membershipStart": "1992-11-01T00:00:00"}, {"id": 45, "name": "Lulea", "regionName": "Artic Region", "universityName": "Luleå University of Technology", "membershipStart": "1990-11-23T00:00:00"}, {"id": 46, "name": "Lund", "regionName": "Hanseatic Region", "universityName": "Lund University / Lund Faculty of Engineering", "membershipStart": "2004-11-04T00:00:00"}, {"id": 47, "name": "Lyon", "regionName": "Horizon Region", "universityName": "Institut National des Sciences Appliquées de Lyon (INSA Lyon)", "membershipStart": "2002-03-30T00:00:00"}, {"id": 49, "name": "Munich", "regionName": "Danubian Region", "universityName": "Hochschule für angewandte Wissenschaften München (Munich University of Applied Sciences)", "membershipStart": "1991-11-01T00:00:00"}, {"id": 53, "name": "Oulu", "regionName": "Artic Region", "universityName": "Oulun yliopisto - University of Oulu", "membershipStart": "1992-04-01T00:00:00"}, {"id": 54, "name": "Paderborn", "regionName": "Delta Region", "universityName": "Universität Paderborn - Die Universität der Informationsgesellschaft", "membershipStart": "1991-11-01T00:00:00"}, {"id": 55, "name": "Porto", "regionName": "Horizon Region", "universityName": "FEUP - Faculdade de Engenharia da Universidade do Porto", "membershipStart": "1993-04-01T00:00:00"}, {"id": 59, "name": "Siegen", "regionName": "Delta Region", "universityName": "Universität Siegen", "membershipStart": "1992-04-01T00:00:00"}, {"id": 60, "name": "Skopje", "regionName": "Alterra Region", "universityName": "Ss. Cyril and Methodius University", "membershipStart": "2002-04-18T00:00:00"}, {"id": 61, "name": "Sofia", "regionName": "Four Seas Region", "universityName": "Technical University of Sofia", "membershipStart": "2002-11-01T00:00:00"}, {"id": 62, "name": "Saint Petersburg", "regionName": "Four Seas Region", "universityName": "Saint Petersburg State University of Economics", "membershipStart": "1993-11-11T00:00:00"}, {"id": 63, "name": "Stockholm", "regionName": "Artic Region", "universityName": "KTH Royal Institute of Technology", "membershipStart": "1992-04-01T00:00:00"}, {"id": 64, "name": "Tallinn", "regionName": "Hanseatic Region", "universityName": "Tallinn University of Technology", "membershipStart": "2016-04-15T00:00:00"}, {"id": 65, "name": "Tampere", "regionName": "Hanseatic Region", "universityName": "Tampere University", "membershipStart": "1992-04-01T00:00:00"}, {"id": 67, "name": "Trondheim", "regionName": "Artic Region", "universityName": "NTNU - Norges teknisk-naturvitenskapelige universitet", "membershipStart": "1990-11-23T00:00:00"}, {"id": 68, "name": "Vaasa", "regionName": "Artic Region", "universityName": "University of Vaasa", "membershipStart": "1996-11-01T00:00:00"}, {"id": 69, "name": "Vienna", "regionName": "Danubian Region", "universityName": "Vienna University of Technology", "membershipStart": "2002-11-01T00:00:00"}, {"id": 70, "name": "Warsaw", "regionName": "Danubian Region", "universityName": "Politechnika Warszawska (Warsaw University of Technology)", "membershipStart": "1992-11-01T00:00:00"}, {"id": 72, "name": "Barcelona", "regionName": "Horizon Region", "universityName": "Universitat Politécnica de Catalunya - ESEIAAT", "membershipStart": "2013-05-04T00:00:00"}, {"id": 74, "name": "Izmir-Economy", "regionName": "Four Seas Region", "universityName": "Izmir University of Economics", "membershipStart": "2010-11-14T00:00:00"}, {"id": 76, "name": "Novi Sad", "regionName": "Danubian Region", "universityName": "University of Novi Sad", "membershipStart": "2006-11-06T00:00:00"}, {"id": 79, "name": "Zagreb", "regionName": "Solaris Region", "universityName": "Faculty of Mechanical Engineering and Naval Architecture", "membershipStart": "2010-11-14T00:00:00"}, {"id": 83, "name": "Coimbra", "regionName": "Solaris Region", "universityName": "University of Coimbra", "membershipStart": "2013-11-09T00:00:00"}, {"id": 85, "name": "Izmir-DEU", "regionName": "Alterra Region", "universityName": "Dokuz Eylül University", "membershipStart": "2006-11-06T00:00:00"}, {"id": 86, "name": "Madrid", "regionName": "Horizon Region", "universityName": "Escuela Técnica Superior de Ingenieros Industriales (ETSII)\r\nUniversidad Politécnica de Madrid (UPM)", "membershipStart": "2011-11-12T00:00:00"}, {"id": 88, "name": "Moscow", "regionName": "Four Seas Region", "universityName": "Bauman Moscow State Technical University", "membershipStart": "2012-11-17T00:00:00"}, {"id": 90, "name": "Seville", "regionName": "Solaris Region", "universityName": "Universidad de Sevilla, Escuela Superior de Ingenieros", "membershipStart": "2002-11-01T00:00:00"}, {"id": 91, "name": "Baku", "regionName": "Four Seas Region", "universityName": "Azerbaijan Technical University", "membershipStart": "2016-04-15T00:00:00"}, {"id": 97, "name": "Krakow", "regionName": "Danubian Region", "universityName": "AGH University of Science and Technology", "membershipStart": "2015-04-19T00:00:00"}, {"id": 99, "name": "Karlstad", "regionName": "Artic Region", "universityName": "Karlstad University", "membershipStart": "2015-04-19T00:00:00"}, {"id": 100, "name": "Xanthi", "regionName": "Alterra Region", "universityName": "Democritus University of Thrace", "membershipStart": "2014-04-27T00:00:00"}, {"id": 109, "name": "Sarajevo", "regionName": "Alterra Region", "universityName": null, "membershipStart": null}, {"id": 110, "name": "Targu Mures", "regionName": "Alterra Region", "universityName": "UMFST \"George Emil Palade\"", "membershipStart": "2017-10-02T00:00:00"}, {"id": 111, "name": "Nis", "regionName": "Alterra Region", "universityName": "University of Niš", "membershipStart": null}, {"id": 112, "name": "Minho", "regionName": "Horizon Region", "universityName": "Universidade do Minho", "membershipStart": null}, {"id": 115, "name": "Liege", "regionName": "Delta Region", "universityName": "HEC Management School (Ulg)", "membershipStart": null}, {"id": 117, "name": "Delft", "regionName": "Alterra Region", "universityName": "Delft University of Technology", "membershipStart": null}, {"id": 120, "name": "Auvergne", "regionName": "Horizon Region", "universityName": "SIGMA Clermont", "membershipStart": null}, {"id": 124, "name": "Piraeus", "regionName": "Alterra Region", "universityName": "University of Piraeus", "membershipStart": "2019-09-15T00:00:00"}, {"id": 127, "name": "Cartagena", "regionName": "Solaris Region", "universityName": "Universidad Politécnica de Cartagena", "membershipStart": "2023-11-06T00:00:00"}, {"id": 130, "name": "Sibiu", "regionName": "Four Seas Region", "universityName": "Faculty of engineering ULBS", "membershipStart": null}, {"id": 131, "name": "Cassino", "regionName": "Solaris Region", "universityName": "University of Cassino and Southern Lazio", "membershipStart": "2025-02-24T00:00:00"}, {"id": 132, "name": "Bergen", "regionName": "Artic Region", "universityName": "", "membershipStart": "2025-11-19T00:00:00"}, {"id": 135, "name": "Zurich", "regionName": "Horizon Region", "universityName": "ETH Zurich ", "membershipStart": "2026-03-29T00:00:00"}, {"id": 137, "name": "Messina", "regionName": "Solaris Region", "universityName": "University of Messina", "membershipStart": "2026-09-08T00:00:00"}];
 const lgKey=name=>name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ı/g,"i");
 function lgFlag(code){
  if(!code||code==="nc")return flag(code);
  return '<span class="miniFlag">'+Array.from(code.toUpperCase(),c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("")+'</span>';
 }
-const walks={"Graz": ["Часовая башня на Шлосберге", "Schlossberg Clock Tower"], "Vienna": ["Собор Святого Стефана", "St Stephen’s Cathedral"], "Baku": ["Старый город Ичери-шехер", "Icherisheher"], "Brussels": ["Площадь Гран-Плас", "Grand Place"], "Liège": ["Лестница Монтань-де-Бюрен", "Montagne de Bueren"], "Sarajevo": ["Старый рынок Башчаршия", "Baščaršija"], "Sofia": ["Собор Александра Невского", "Alexander Nevsky Cathedral"], "Zagreb": ["Верхний город", "Gornji Grad"], "Famagusta": ["Венецианские стены старого города", "Venetian city walls"], "Tallinn": ["Ратушная площадь", "Town Hall Square"], "Helsinki": ["Сенатская площадь", "Senate Square"], "Lappeenranta": ["Крепость Лаппеэнранты", "Lappeenranta Fortress"], "Oulu": ["Рыночная площадь", "Market Square"], "Tampere": ["Пороги Таммеркоски", "Tammerkoski"], "Vaasa": ["Городская набережная", "Vaasa waterfront"], "Auvergne": ["Площадь Жод в Клермон-Ферране", "Place de Jaude, Clermont-Ferrand"], "Grenoble": ["Крепость Бастилия", "La Bastille"], "Lyon": ["Старый Лион", "Vieux Lyon"], "Aachen": ["Ахенский собор", "Aachen Cathedral"], "Berlin": ["Музейный остров", "Museum Island"], "Braunschweig": ["Замковая площадь", "Burgplatz"], "Bremen": ["Квартал Шнор", "Schnoor"], "Darmstadt": ["Колония художников Матильденхёэ", "Mathildenhöhe"], "Dortmund": ["Вестфаленпарк", "Westfalenpark"], "Dresden": ["Дворцовый комплекс Цвингер", "Zwinger"], "Hamburg": ["Складской квартал Шпайхерштадт", "Speicherstadt"], "Ilmenau": ["Рыночная площадь", "Marktplatz"], "Kaiserslautern": ["Японский сад", "Japanischer Garten"], "Karlsruhe": ["Дворец Карлсруэ", "Karlsruhe Palace"], "Munich": ["Мариенплац", "Marienplatz"], "Paderborn": ["Истоки реки Падер", "Paderquellgebiet"], "Siegen": ["Верхний замок", "Oberes Schloss"], "Piraeus": ["Гавань Микролимано", "Mikrolimano"], "Xanthi": ["Старый город Ксанти", "Old Town"], "Budapest": ["Рыбацкий бастион", "Fisherman’s Bastion"], "Calabria": ["Исторический центр Ренде", "Centro storico, Rende"], "Cassino": ["Аббатство Монтекассино", "Monte Cassino Abbey"], "Messina": ["Соборная площадь", "Piazza del Duomo"], "Skopje": ["Каменный мост", "Stone Bridge"], "Delft": ["Рыночная площадь", "Markt"], "Eindhoven": ["Бывший промышленный район Strijp-S", "Strijp-S"], "Groningen": ["Башня Мартини", "Martinitoren"], "Trondheim": ["Квартал Баккландет", "Bakklandet"], "Bergen": ["Набережная Брюгген", "Bryggen"], "Kraków": ["Главная рыночная площадь", "Rynek Główny"], "Warsaw": ["Замковая площадь", "Plac Zamkowy"], "Aveiro": ["Центральный канал", "Canal Central"], "Coimbra": ["Старый университетский двор", "Paço das Escolas"], "Lisbon": ["Квартал Алфама", "Alfama"], "Minho": ["Собор Браги", "Braga Cathedral"], "Porto": ["Набережная Рибейра", "Cais da Ribeira"], "Bucharest": ["Парк Чишмиджиу", "Cișmigiu Gardens"], "Sibiu": ["Большая площадь", "Piața Mare"], "Târgu Mureș": ["Дворец культуры", "Palace of Culture"], "Moscow": ["Красная площадь", "Red Square"], "Saint Petersburg": ["Стрелка Васильевского острова", "Spit of Vasilyevsky Island"], "Belgrade": ["Парк Калемегдан", "Kalemegdan"], "Novi Sad": ["Петроварадинская крепость", "Petrovaradin Fortress"], "Niš": ["Нишская крепость", "Niš Fortress"], "Barcelona": ["Готический квартал", "Gothic Quarter"], "Cartagena": ["Римский театр", "Roman Theatre"], "Madrid": ["Парк Ретиро", "El Retiro Park"], "Seville": ["Площадь Испании", "Plaza de España"], "Zurich": ["Холм Линденхоф", "Lindenhof"], "Gothenburg": ["Квартал Хага", "Haga"], "Linköping": ["Старый Линчёпинг", "Gamla Linköping"], "Luleå": ["Церковный городок Гаммельстад", "Gammelstad Church Town"], "Lund": ["Кафедральный собор Лунда", "Lund Cathedral"], "Stockholm": ["Старый город Гамла-Стан", "Gamla Stan"], "Karlstad": ["Старый каменный мост", "Östra bron"], "Ankara": ["Анкарская крепость", "Ankara Castle"], "Istanbul": ["Галатская башня", "Galata Tower"], "İzmir": ["Часовая башня на площади Конак", "İzmir Clock Tower"], "Kyiv": ["Андреевский спуск", "Andriivskyi Descent"]};
+const walks={"Graz": ["Часовая башня на Шлосберге", "Schlossberg Clock Tower"], "Vienna": ["Собор Святого Стефана", "St Stephen’s Cathedral"], "Baku": ["Старый город Ичери-шехер", "Icherisheher"], "Brussels": ["Площадь Гран-Плас", "Grand Place"], "Liège": ["Лестница Монтань-де-Бюрен", "Montagne de Bueren"], "Sarajevo": ["Старый рынок Башчаршия", "Baščaršija"], "Sofia": ["Собор Александра Невского", "Alexander Nevsky Cathedral"], "Zagreb": ["Верхний город", "Gornji Grad"], "Famagusta": ["Венецианские стены старого города", "Venetian city walls"], "Tallinn": ["Ратушная площадь", "Town Hall Square"], "Helsinki": ["Сенатская площадь", "Senate Square"], "Lappeenranta": ["Крепость Лаппеэнранты", "Lappeenranta Fortress"], "Oulu": ["Рыночная площадь", "Market Square"], "Tampere": ["Пороги Таммеркоски", "Tammerkoski"], "Vaasa": ["Городская набережная", "Vaasa waterfront"], "Auvergne": ["Площадь Жод в Клермон-Ферране", "Place de Jaude, Clermont-Ferrand"], "Grenoble": ["Крепость Бастилия", "La Bastille"], "Lyon": ["Старый Лион", "Vieux Lyon"], "Aachen": ["Ахенский собор", "Aachen Cathedral"], "Berlin": ["Музейный остров", "Museum Island"], "Braunschweig": ["Замковая площадь", "Burgplatz"], "Bremen": ["Квартал Шнор", "Schnoor"], "Darmstadt": ["Колония художников Матильденхёэ", "Mathildenhöhe"], "Dortmund": ["Вестфаленпарк", "Westfalenpark"], "Dresden": ["Дворцовый комплекс Цвингер", "Zwinger"], "Hamburg": ["Складской квартал Шпайхерштадт", "Speicherstadt"], "Ilmenau": ["Рыночная площадь", "Marktplatz"], "Kaiserslautern": ["Японский сад", "Japanischer Garten"], "Karlsruhe": ["Дворец Карлсруэ", "Karlsruhe Palace"], "Munich": ["Мариенплац", "Marienplatz"], "Paderborn": ["Истоки реки Падер", "Paderquellgebiet"], "Siegen": ["Верхний замок", "Oberes Schloss"], "Piraeus": ["Гавань Микролимано", "Mikrolimano"], "Xanthi": ["Старый город Ксанти", "Old Town"], "Budapest": ["Рыбацкий бастион", "Fisherman’s Bastion"], "Calabria": ["Исторический центр Ренде", "Centro storico, Rende"], "Cassino": ["Аббатство Монтекассино", "Monte Cassino Abbey"], "Messina": ["Соборная площадь", "Piazza del Duomo"], "Skopje": ["Каменный мост", "Stone Bridge"], "Delft": ["Рыночная площадь", "Markt"], "Eindhoven": ["Бывший промышленный район Strijp-S", "Strijp-S"], "Groningen": ["Башня Мартини", "Martinitoren"], "Trondheim": ["Квартал Баккландет", "Bakklandet"], "Bergen": ["Набережная Брюгген", "Bryggen"], "Kraków": ["Главная рыночная площадь", "Rynek Główny"], "Warsaw": ["Замковая площадь", "Plac Zamkowy"], "Aveiro": ["Центральный канал", "Canal Central"], "Coimbra": ["Старый университетский двор", "Paço das Escolas"], "Lisbon": ["Квартал Алфама", "Alfama"], "Minho": ["Собор Браги", "Braga Cathedral"], "Porto": ["Набережная Рибейра", "Cais da Ribeira"], "Bucharest": ["Парк Чишмиджиу", "Cișmigiu Gardens"], "Sibiu": ["Большая площадь", "Piața Mare"], "Târgu Mureș": ["Дворец культуры", "Palace of Culture"], "Moscow": ["Красная площадь", "Red Square"], "Saint Petersburg": ["Стрелка Васильевского острова", "Spit of Vasilyevsky Island"], "Belgrade": ["Парк Калемегдан", "Kalemegdan"], "Novi Sad": ["Петроварадинская крепость", "Petrovaradin Fortress"], "Niš": ["Нишская крепость", "Niš Fortress"], "Barcelona": ["Готический квартал", "Gothic Quarter"], "Cartagena": ["Римский театр", "Roman Theatre"], "Madrid": ["Парк Ретиро", "El Retiro Park"], "Seville": ["Площадь Испании", "Plaza de España"], "Zurich": ["Холм Линденхоф", "Lindenhof"], "Gothenburg": ["Квартал Хага", "Haga"], "Linköping": ["Старый Линчёпинг", "Gamla Linköping"], "Luleå": ["Церковный городок Гаммельстад", "Gammelstad Church Town"], "Lund": ["Кафедральный собор Лунда", "Lund Cathedral"], "Stockholm": ["Старый город Гамла-Стан", "Gamla Stan"], "Karlstad": ["Старый каменный мост", "Östra bron"], "Ankara": ["Анкарская крепость", "Ankara Castle"], "Istanbul": ["Галатская башня", "Galata Tower"], "İzmir": ["Часовая башня на площади Конак", "İzmir Clock Tower"]};
 
 const dataCache=new Map();
 async function getPublic(url){
@@ -385,7 +456,7 @@ function groupExtras(q){
  weather($(".outlook",dlg),q);
 }
 function coverArt(){
- const names={es:"Spanish",be:"Belgian",hr:"Croatian",bg:"Bulgarian",cy:"Northern Cypriot",ee:"Estonian",gr:"Greek",hu:"Hungarian",mk:"Macedonian",nl:"Dutch",pl:"Polish",ro:"Romanian",ua:"Ukrainian"};
+ const names={es:"Spanish",be:"Belgian",hr:"Croatian",bg:"Bulgarian",cy:"Northern Cypriot",ee:"Estonian",gr:"Greek",hu:"Hungarian",mk:"Macedonian",nl:"Dutch",pl:"Polish",ro:"Romanian"};
  const nodes=document.querySelectorAll('.pc[data-cover]');
  if(!nodes.length)return;
  const io=new IntersectionObserver(entries=>{
@@ -452,7 +523,7 @@ async function weather(el,c,dates){
  }catch{el.textContent=bi("Погода временно недоступна","Weather unavailable")}
 }
 
-const clubAvatars = {"ru-Saint Petersburg":{"image":"img/stickers/0.webp","profile":"https://www.instagram.com/estiem.lg.spb/"},"tr-Istanbul-Yıldız":{"image":"img/stickers/2.webp","profile":"https://www.instagram.com/estiemistanbulyildiz/"},"tr-Istanbul-ITU":{"image":"img/stickers/3.webp","profile":"https://www.instagram.com/estiemlgistanbulitu/"},"tr-Istanbul-Boğaziçi":{"image":"img/stickers/1.webp","profile":"https://linktr.ee/lgistanbulbogazici"},"rs-Belgrade":{"image":"img/stickers/4.webp","profile":"https://www.instagram.com/estiemlgbelgrade/"},"de-Aachen":{"image":"img/stickers/ig-aachen.webp","profile":"https://www.instagram.com/vwi.estiem.aachen/"},"pt-Aveiro":{"image":"img/stickers/ig-aveiro.webp","profile":"https://www.instagram.com/estiem_lgaveiro/"},"it-Calabria":{"image":"img/stickers/ig-calabria.webp","profile":"https://www.instagram.com/igea.estiemlgcalabria/"},"de-Darmstadt":{"image":"img/stickers/ig-darmstadt.webp","profile":"https://www.instagram.com/vwi_estiem.darmstadt/"},"cy-Famagusta":{"image":"img/stickers/ig-famagusta.webp","profile":"https://www.instagram.com/estiemlgfamagusta/"},"tr-İzmir-Economy":{"image":"img/stickers/ig-izmireconomy.webp","profile":"https://www.instagram.com/lgizmireconomyofficial/"},"de-Kaiserslautern":{"image":"img/stickers/ig-kaiserslautern.webp","profile":"https://www.instagram.com/vwi.estiem_kaiserslautern/"},"pl-Kraków":{"image":"img/stickers/ig-krakow.webp","profile":"https://www.instagram.com/estiemkrakow/"},"ua-Kyiv":{"image":"img/stickers/ig-kyiv.webp","profile":"https://www.instagram.com/estiem_lgkyiv/"},"pt-Lisbon":{"image":"img/stickers/ig-lisbon.webp","profile":"https://www.instagram.com/estiem_lglisbon/"},"rs-Novi Sad":{"image":"img/stickers/ig-novisad.webp","profile":"https://www.instagram.com/estiem.lgnovisad/"},"gr-Piraeus":{"image":"img/stickers/ig-piraeus.webp","profile":"https://www.instagram.com/estiem_lgpiraeus/"},"es-Seville":{"image":"img/stickers/ig-seville.webp","profile":"https://www.instagram.com/estiemlgseville/"},"de-Siegen":{"image":"img/stickers/ig-siegen.webp","profile":"https://www.instagram.com/vwi_estiem_siegen/"},"ro-Târgu Mureș":{"image":"img/stickers/ig-targumures.webp","profile":"https://www.instagram.com/estiem.lgtargumures/"},"ch-Zurich":{"image":"img/stickers/ig-zurich.webp","profile":"https://www.instagram.com/pomunity_estiem_zurich/"},"tr-Ankara-METU":{"image":"img/stickers/ig-ankarametu.webp","profile":"https://www.instagram.com/estiemankarametu/"},"es-Barcelona":{"image":"img/stickers/ig-barcelona.webp","profile":"https://www.instagram.com/estiembarcelona/"},"fr-Grenoble":{"image":"img/stickers/ig-grenoble.webp","profile":"https://www.instagram.com/estiemgrenoble/"},"tr-İzmir-DEU":{"image":"img/stickers/ig-izmirdeu.webp","profile":"https://www.instagram.com/estiemlgizmirdeu/"},"pt-Minho":{"image":"img/stickers/ig-minho.webp","profile":"https://www.instagram.com/estiemlgminho/"},"ru-Moscow":{"image":"img/stickers/ig-moscow.webp","profile":"https://www.instagram.com/estiem_moscow/"},"rs-Niš":{"image":"img/stickers/ig-nis.webp","profile":"https://www.instagram.com/estiemlgnis/"},"pt-Porto":{"image":"img/stickers/ig-porto.webp","profile":"https://www.instagram.com/estiemlgporto/"},"mk-Skopje":{"image":"img/stickers/ig-skopje.webp","profile":"https://www.instagram.com/estiemlgskopje/"},"bg-Sofia":{"image":"img/stickers/ig-sofia.webp","profile":"https://www.instagram.com/estiemlgsofia/"},"ee-Tallinn":{"image":"img/stickers/ig-tallinn.webp","profile":"https://www.instagram.com/estiemlgtallinn/"},"fi-Tampere":{"image":"img/stickers/ig-tampere.webp","profile":"https://www.instagram.com/estiemlgtampere/"},"ba-Sarajevo":{"image":"img/stickers/ig-sarajevo.webp","profile":"https://www.instagram.com/estiemsarajevo/"},"be-Brussels":{"image":"img/stickers/ig-brussels.webp","profile":"https://www.instagram.com/estiemlgbrussels/"},"se-Luleå":{"image":"img/stickers/ig-lulea.webp","profile":"https://www.instagram.com/estiemlglulea/"},"de-Munich":{"image":"img/stickers/ig-munich.webp","profile":"https://www.instagram.com/estiem.munich/"},"fi-Oulu":{"image":"img/stickers/ig-oulu.webp","profile":"https://www.instagram.com/estiemlgoulu/"},"fi-Vaasa":{"image":"img/stickers/ig-vaasa.webp","profile":"https://www.instagram.com/estiemlgvaasa/"},"pl-Warsaw":{"image":"img/stickers/ig-warsaw.webp","profile":"https://www.instagram.com/estiemlgwarsaw/"},"hr-Zagreb":{"image":"img/stickers/ig-zagreb.webp","profile":"https://www.instagram.com/estiem.zagreb/"}};
+const clubAvatars = {"ru-Saint Petersburg":{"image":"img/stickers/0.webp","profile":"https://www.instagram.com/estiem.lg.spb/"},"tr-Istanbul-Yıldız":{"image":"img/stickers/2.webp","profile":"https://www.instagram.com/estiemistanbulyildiz/"},"tr-Istanbul-ITU":{"image":"img/stickers/3.webp","profile":"https://www.instagram.com/estiemlgistanbulitu/"},"tr-Istanbul-Boğaziçi":{"image":"img/stickers/1.webp","profile":"https://linktr.ee/lgistanbulbogazici"},"rs-Belgrade":{"image":"img/stickers/4.webp","profile":"https://www.instagram.com/estiemlgbelgrade/"},"de-Aachen":{"image":"img/stickers/ig-aachen.webp","profile":"https://www.instagram.com/vwi.estiem.aachen/"},"pt-Aveiro":{"image":"img/stickers/ig-aveiro.webp","profile":"https://www.instagram.com/estiem_lgaveiro/"},"it-Calabria":{"image":"img/stickers/ig-calabria.webp","profile":"https://www.instagram.com/igea.estiemlgcalabria/"},"de-Darmstadt":{"image":"img/stickers/ig-darmstadt.webp","profile":"https://www.instagram.com/vwi_estiem.darmstadt/"},"cy-Famagusta":{"image":"img/stickers/ig-famagusta.webp","profile":"https://www.instagram.com/estiemlgfamagusta/"},"tr-İzmir-Economy":{"image":"img/stickers/ig-izmireconomy.webp","profile":"https://www.instagram.com/lgizmireconomyofficial/"},"de-Kaiserslautern":{"image":"img/stickers/ig-kaiserslautern.webp","profile":"https://www.instagram.com/vwi.estiem_kaiserslautern/"},"pl-Kraków":{"image":"img/stickers/ig-krakow.webp","profile":"https://www.instagram.com/estiemkrakow/"},"pt-Lisbon":{"image":"img/stickers/ig-lisbon.webp","profile":"https://www.instagram.com/estiem_lglisbon/"},"rs-Novi Sad":{"image":"img/stickers/ig-novisad.webp","profile":"https://www.instagram.com/estiem.lgnovisad/"},"gr-Piraeus":{"image":"img/stickers/ig-piraeus.webp","profile":"https://www.instagram.com/estiem_lgpiraeus/"},"es-Seville":{"image":"img/stickers/ig-seville.webp","profile":"https://www.instagram.com/estiemlgseville/"},"de-Siegen":{"image":"img/stickers/ig-siegen.webp","profile":"https://www.instagram.com/vwi_estiem_siegen/"},"ro-Târgu Mureș":{"image":"img/stickers/ig-targumures.webp","profile":"https://www.instagram.com/estiem.lgtargumures/"},"ch-Zurich":{"image":"img/stickers/ig-zurich.webp","profile":"https://www.instagram.com/pomunity_estiem_zurich/"},"tr-Ankara-METU":{"image":"img/stickers/ig-ankarametu.webp","profile":"https://www.instagram.com/estiemankarametu/"},"es-Barcelona":{"image":"img/stickers/ig-barcelona.webp","profile":"https://www.instagram.com/estiembarcelona/"},"fr-Grenoble":{"image":"img/stickers/ig-grenoble.webp","profile":"https://www.instagram.com/estiemgrenoble/"},"tr-İzmir-DEU":{"image":"img/stickers/ig-izmirdeu.webp","profile":"https://www.instagram.com/estiemlgizmirdeu/"},"pt-Minho":{"image":"img/stickers/ig-minho.webp","profile":"https://www.instagram.com/estiemlgminho/"},"ru-Moscow":{"image":"img/stickers/ig-moscow.webp","profile":"https://www.instagram.com/estiem_moscow/"},"rs-Niš":{"image":"img/stickers/ig-nis.webp","profile":"https://www.instagram.com/estiemlgnis/"},"pt-Porto":{"image":"img/stickers/ig-porto.webp","profile":"https://www.instagram.com/estiemlgporto/"},"mk-Skopje":{"image":"img/stickers/ig-skopje.webp","profile":"https://www.instagram.com/estiemlgskopje/"},"bg-Sofia":{"image":"img/stickers/ig-sofia.webp","profile":"https://www.instagram.com/estiemlgsofia/"},"ee-Tallinn":{"image":"img/stickers/ig-tallinn.webp","profile":"https://www.instagram.com/estiemlgtallinn/"},"fi-Tampere":{"image":"img/stickers/ig-tampere.webp","profile":"https://www.instagram.com/estiemlgtampere/"},"ba-Sarajevo":{"image":"img/stickers/ig-sarajevo.webp","profile":"https://www.instagram.com/estiemsarajevo/"},"be-Brussels":{"image":"img/stickers/ig-brussels.webp","profile":"https://www.instagram.com/estiemlgbrussels/"},"se-Luleå":{"image":"img/stickers/ig-lulea.webp","profile":"https://www.instagram.com/estiemlglulea/"},"de-Munich":{"image":"img/stickers/ig-munich.webp","profile":"https://www.instagram.com/estiem.munich/"},"fi-Oulu":{"image":"img/stickers/ig-oulu.webp","profile":"https://www.instagram.com/estiemlgoulu/"},"fi-Vaasa":{"image":"img/stickers/ig-vaasa.webp","profile":"https://www.instagram.com/estiemlgvaasa/"},"pl-Warsaw":{"image":"img/stickers/ig-warsaw.webp","profile":"https://www.instagram.com/estiemlgwarsaw/"},"hr-Zagreb":{"image":"img/stickers/ig-zagreb.webp","profile":"https://www.instagram.com/estiem.zagreb/"}};
 const attendanceSnapshot = {"year": 2026, "full": true, "rows": 62, "duplicates": 0, "missing": 0, "stats": {"online": {"people": 14, "visits": 22, "events": 16}, "offline": {"people": 27, "visits": 40, "events": 16}, "unknown": {"people": 0, "visits": 0, "events": 0}}, "start": "2026-01-20", "end": "2026-11-25"};
 function renderSticker(city) {
   const avatar = clubAvatars[city.id];
@@ -522,7 +593,7 @@ function showLG(q){
  const group=lgDirectory.find(g=>lgKey(g.name)===lgKey(q.en));
  if(!group)return;
  const country=baseSite.network.find(c=>c.c===q.c);
- const zone=({az:"Asia/Baku",cy:"Asia/Famagusta",fi:"Europe/Helsinki",ee:"Europe/Tallinn",bg:"Europe/Sofia",gr:"Europe/Athens",ro:"Europe/Bucharest",ru:"Europe/Moscow",tr:"Europe/Istanbul",ua:"Europe/Kiev",pt:"Europe/Lisbon"})[q.c]||"Europe/Berlin";
+ const zone=({az:"Asia/Baku",cy:"Asia/Famagusta",fi:"Europe/Helsinki",ee:"Europe/Tallinn",bg:"Europe/Sofia",gr:"Europe/Athens",ro:"Europe/Bucharest",ru:"Europe/Moscow",tr:"Europe/Istanbul",pt:"Europe/Lisbon"})[q.c]||"Europe/Berlin";
  const place=L(q).replace(/\s*\(.*$/,"").replace(/-(Bilkent|METU|Boğaziçi|ITU|Yıldız|DEU|Economy)$/,"");
  const time=new Date().toLocaleTimeString(locale(),{timeZone:zone,hour:"2-digit",minute:"2-digit"});
  const row=(label,value)=>value?'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>':"";
@@ -881,7 +952,7 @@ function usePortal() {
   }
   S = portalSite;
 }
-function portalPage(page) { return ["travel","peak"].indexOf(page) !== -1; }
+function portalPage(page) { return ["home","travel","peak"].indexOf(page) !== -1; }
 function updatePortal() {
   if (!/^https?:$/.test(location.protocol) || !window.AbortSignal || !AbortSignal.timeout || feedPending || Date.now()-feedChecked < 900000) return;
   feedChecked = Date.now();
@@ -944,8 +1015,32 @@ function visaRow(city) {
   return '<div class="visa-row"><span><b>' + esc(tr("visa_h")) + '.</b> <span class="stars" title="' + n + ' / 5" aria-label="' + n + ' ' + esc(tr("visa_of")) + '">' +
     "★★★★★".slice(0, n) + '<i>' + "★★★★★".slice(0, 5 - n) + '</i></span> ' + n + '/5. ' + esc(L(city.visa)) + '</span></div>';
 }
+function findLgSticker(ev, city) {
+  if (!city) return null;
+  var cc = city.flag || "";
+  var org = (ev && ev.org ? ev.org.replace(/^LG\s+/i, "").trim() : "");
+  if (org && clubAvatars[cc + "-" + org]) return clubAvatars[cc + "-" + org];
+  var cn = city.name && city.name.en ? city.name.en : "";
+  if (cn && clubAvatars[cc + "-" + cn]) return clubAvatars[cc + "-" + cn];
+  var target = lgKey(org || cn);
+  if (!target) return null;
+  var ks = Object.keys(clubAvatars);
+  for (var i = 0; i < ks.length; i++) {
+    if (ks[i].indexOf(cc + "-") === 0 && lgKey(ks[i].slice(cc.length + 1)).indexOf(target) === 0) return clubAvatars[ks[i]];
+  }
+  return null;
+}
+function visaBadge(city) {
+  if (!city) return "";
+  if (city.visaFree) return '<span class="vb vb-free">' + esc(bi("Без визы", "Visa-free")) + '</span>';
+  var stars = city.visa && city.visa.stars ? city.visa.stars : 0;
+  if (!stars) return "";
+  var cls = stars <= 2 ? "vb-mid" : "vb-hard";
+  return '<span class="vb ' + cls + '" title="' + esc(bi("Сложность визы", "Visa difficulty")) + ' ' + stars + '/5">' + esc(bi("Виза", "Visa")) + ' ' + "★".repeat(Math.min(stars, 5)) + '</span>';
+}
 function eventCard(ev) {
   var city = ev.city ? S.cities[ev.city] : null, online = !!ev.online, hasRoute = !!(city && S.cityRoutes[city.key]);
+  var sticker = !online ? findLgSticker(ev, city) : null;
   var place = city
     ? flag(city.flag) + '<span>' + esc(L(city.name)) + ', ' + esc(L(city.country)) + '</span>'
     : ev.placeText ? '<span>🌍 ' + esc(L(ev.placeText)) + '</span>' : online ? '<span>🌐 ' + esc(tr("t_online")) + '</span>' : '<span>' + esc(tr("t_city_tbd")) + '</span>';
@@ -957,14 +1052,21 @@ function eventCard(ev) {
   if(shot && typeof shot==="string")cover=ph(shot,L(ev.title),"","#1b4234");
   var alterra=ev.portalId===7100;
   var badge=esc(byPeriod(ev)==="past"?tr("tag_past"):tr(chipKey));
+  var routeStrip = hasRoute && city
+    ? '<div class="ev-rstrip"><span class="ev-leg"><b>LED</b><i aria-hidden="true">✈</i><b>' + esc(city.iata || "EU") + '</b></span>' + visaBadge(city) + '</div>'
+    : online
+      ? '<div class="ev-rstrip is-online"><span class="ev-leg"><b>ONLINE</b></span><span class="vb vb-free">' + esc(bi("Из любой точки", "Anywhere")) + '</span></div>'
+      : "";
   return '<article class="ev" data-event-card="' + esc(ev.id) + '">' +
     (alterra ? '<div class="ev-cover alterra-preview">'+ph(ev.logo,L(ev.title),"","#105399")+'</div>' :
     '<div class="ev-cover">' + cover +
       (!city || shot ? "" : '<div class="ev-logo">' + ph(ev.logo, ev.type, "", "#1b4234") + '</div>') +
+      (sticker ? '<span class="ev-lgst" title="' + esc(ev.org || ("LG " + L(city.name))) + '"><img src="' + esc(sticker.image) + '" alt="" width="34" height="34" loading="lazy"></span>' : "") +
       '<span class="ev-chip ' + esc(ev.status) + '">' + badge + '</span>' +
       '<div class="ev-place">' + place + '</div></div>') +
     '<div class="ev-body">' +
       (alterra ? '<div class="alterra-place">'+place+'<small>'+badge+'</small></div>' : "") +
+      routeStrip +
       '<div class="ev-tags">' + tagChip(ev) + (online && ev.tag !== "online" ? '<span class="tag t-online">' + esc(tr("tag_online")) + '</span>' : "") + '</div>' +
       '<h3>' + esc(L(ev.title)) + '</h3>' +
       '<div class="ev-meta"><b>' + esc(tr("t_dates")) + ':</b> ' + esc(evDatesText(ev)) + '</div>' +
@@ -1601,7 +1703,15 @@ function placePins(){
 }
 window.addEventListener("resize",placePins);
 function mobileBar(){
- return `<nav class="vdock">${[["schedule",bi("Встречи","Schedule"),"M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4"],["travel",bi("Поездки","Travel"),"M3 8h18v12H3z M9 8V4h6v4 M7 8v12 M17 8v12"],["guide",bi("Гид","Guide"),"M12 6Q7 3 3 5v14q4-2 9 0 5-2 9 0V5q-4-2-9 1v13"],["travel/mine",bi("Моё","Mine"),"M12 21 4 13C-2 6 7 0 12 7 17 0 26 6 20 13Z"]].map(([path,name,icon])=>`<a class="${(section()==="mine"?"travel/mine":route().page)===path?"active":""}" href="#/${path}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${icon}"/></svg>${name}</a>`).join("")}</nav>`;
+ var cur=route().page;
+ var items=[
+  ["home",bi("Главная","Home"),"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
+  ["travel",bi("Поездки","Travel"),"M3 8h18v12H3z M9 8V4h6v4 M7 8v12 M17 8v12"],
+  ["schedule",bi("Встречи","Schedule"),"M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4"],
+  ["guide",bi("Гид","Guide"),"M12 6Q7 3 3 5v14q4-2 9 0 5-2 9 0V5q-4-2-9 1v13"],
+  ["committees",bi("Команда","Teams"),"M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M8 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 20c0-3 2.5-5 6-5s6 2 6 5 M14 20c0-2.4 1.8-4.2 4.5-4.2 1.8 0 3.5.9 3.5 4.2"]
+ ];
+ return `<nav class="vdock" aria-label="${bi("Навигация","Navigation")}">${items.map(([path,name,icon])=>`<a class="${(cur===path||(path==="guide"&&cur==="peak"))?"active":""}" href="#/${path==="home"?"":path}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg><span>${name}</span></a>`).join("")}</nav>`;
 }
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
@@ -1681,15 +1791,50 @@ window.addEventListener("scroll", function () { if (route().page === "committees
 window.addEventListener("resize", committeeFold);
 
 function pagePartners() {
-  return '<div class="page-h"><div class="wrap"><h1>' + esc(tr("p_h")) + '</h1><p>' + esc(tr("p_lead")) + '</p></div></div>' +
-    '<section class="blk"><div class="wrap"><h2>' + esc(tr("pa_h")) + '</h2><p class="lead">' + esc(tr("pa_p")) + '</p><div class="partners">' +
+  var cr = (S.committees && S.committees.cr) || {};
+  var head = cr.head || {};
+  var headName = L(head.name || { ru: "Комитет CR", en: "CR Committee" });
+  var tgDirect = head.handle ? "https://t.me/" + esc(head.handle) : (S.socials && S.socials.telegram) || "https://t.me/estiemspb";
+  var icons = [
+    '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5"/>',
+    '<path d="M4 19h16 M6 16V9 M12 16V5 M18 16v-4"/>',
+    '<path d="M12 2a7 7 0 0 1 7 7c0 3.2-2.2 5.4-4 7v2H9v-2c-1.8-1.6-4-3.8-4-7a7 7 0 0 1 7-7z M9.5 21h5"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"/>',
+    '<path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0z M4 20c1.4-3.3 4.3-5 8-5s6.6 1.7 8 5"/>'
+  ];
+  var fmtCards = [1, 2, 3, 4, 5].map(function (i) {
+    return '<article class="pr-fcard"><div class="pr-fhead"><span class="pr-num">0' + i + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[i - 1] + '</svg></div><p>' + esc(tr("p" + i)) + '</p></article>';
+  }).join("");
+  return '<section class="pr-hero"><div class="wrap pr-hin">' +
+    '<div class="pr-hcopy">' +
+      '<small class="kicker-mono">CORPORATE RELATIONS · LG SAINT PETERSBURG</small>' +
+      '<h1>' + esc(tr("p_h")) + '</h1>' +
+      '<p class="pr-lead">' + esc(tr("p_lead")) + '</p>' +
+      '<div class="pr-hacts"><a class="btn pri" href="' + tgDirect + '" target="_blank" rel="noopener">' + esc(bi("Написать в CR", "Message CR team")) + ' ↗</a><a class="btn line" href="#/committees/cr">' + esc(bi("О комитете CR", "About CR committee")) + '</a></div>' +
+    '</div>' +
+    '<div class="pr-hart"><img src="img/brand/partners-hero.svg" alt=""></div>' +
+  '</div></section>' +
+  '<section class="blk pr-metrics"><div class="wrap"><div class="pr-mgrid">' +
+    '<div class="pr-m"><b>СПбГЭУ</b><span>' + esc(bi("университетская база в Петербурге", "university base in St Petersburg")) + '</span></div>' +
+    '<div class="pr-m"><b>' + netCities() + '</b><span>' + esc(bi("локальных групп в сети", "local groups in network")) + '</span></div>' +
+    '<div class="pr-m"><b>' + (S.network || []).length + '</b><span>' + esc(bi("стран-участниц ESTIEM", "ESTIEM countries")) + '</span></div>' +
+    '<div class="pr-m"><b>10 000+</b><span>' + esc(bi("студентов менеджмента и инженерии", "IEM students across Europe")) + '</span></div>' +
+  '</div></div></section>' +
+  '<section class="blk"><div class="wrap"><div class="sec-hd"><div><small class="kicker-mono">FORMATS</small><h2>' + esc(tr("p_form_h")) + '</h2></div></div>' +
+    '<div class="pr-fgrid">' + fmtCards + '</div></div></section>' +
+  '<section class="blk alt"><div class="wrap"><div class="sec-hd"><div><small class="kicker-mono">EXPERIENCE</small><h2>' + esc(tr("pa_h")) + '</h2><p class="lead">' + esc(tr("pa_p")) + '</p></div></div>' +
+    '<div class="partners">' +
     (S.partners || []).map(function (x) {
       return '<div class="pcard"><b>' + esc(x.name) + '</b><img src="' + esc(x.logo) + '" alt="' + esc(x.name) + '" onload="this.previousSibling.style.display=\'none\'" onerror="this.remove()"></div>';
     }).join("") + '</div></div></section>' +
-    '<section class="blk alt"><div class="wrap"><h2>' + esc(tr("p_form_h")) + '</h2><div class="grid" style="margin-top:16px">' +
-    [1, 2, 3, 4, 5].map(function (i) { return '<div class="card"><p style="color:var(--text);font-weight:600">' + esc(tr("p" + i)) + '</p></div>'; }).join("") +
-    '</div>' +
-    '</div></section>';
+  '<section class="blk"><div class="wrap"><div class="pr-contact">' +
+    '<div class="pr-ccopy"><small class="kicker-mono">DIRECT CONTACT</small><h2>' + esc(bi("Обсудим совместный проект?", "Let’s discuss a partnership")) + '</h2>' +
+    '<p>' + esc(bi("Расскажите о задаче компании — подберём формат от кейс-чемпионата и воркшопа до бренда работодателя среди студентов СПбГЭУ.", "Tell us about your goal — from a case championship or workshop to employer branding with SPbGEU students.")) + '</p>' +
+    '<div class="pr-cbtns"><a class="btn pri" href="' + tgDirect + '" target="_blank" rel="noopener">' + (head.handle ? "@" + esc(head.handle) : "Telegram") + ' ↗</a>' +
+    '<a class="btn line" href="' + esc((S.socials && S.socials.telegram) || "https://t.me/estiemspb") + '" target="_blank" rel="noopener">@estiemspb ↗</a></div></div>' +
+    '<div class="pr-cperson">' + (head.photo ? '<img src="' + esc(head.photo) + '" alt="' + esc(headName) + '" decoding="async">' : '') +
+      '<div><small>' + esc(bi("Руководитель CR", "Head of CR")) + '</small><strong>' + esc(headName) + '</strong><span>ESTIEM LG Saint Petersburg</span></div></div>' +
+  '</div></div></section>';
 }
 
 
@@ -1874,9 +2019,9 @@ function byStart(a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 :
 function upcomingBlock() {
   var today = todayISO();
   var list = S.schedule.filter(function (e) { return evEnd(e) >= today; }).sort(byStart).slice(0, 3);
+  if (!list.length) return "";
   return '<section class="blk alt"><div class="wrap"><h2>' + esc(tr("s_up_h")) + '</h2>' +
-    (list.length ? '<div class="elist" style="margin-top:14px">' + list.map(function (e) { return evRow(e, today); }).join("") + '</div>'
-                 : '<p class="lead">' + esc(tr("s_none")) + '</p>') +
+    '<div class="elist" style="margin-top:14px">' + list.map(function (e) { return evRow(e, today); }).join("") + '</div>' +
     '<p style="margin-top:16px"><a class="btn line" href="#/schedule">' + esc(tr("s_all")) + '</a></p></div></section>';
 }
 function creeperSvg() {
@@ -2052,7 +2197,7 @@ function runCount(el) {
 function initAnim() {
   var view = $("#view");
   view.classList.remove("pg"); void view.offsetWidth; view.classList.add("pg");
-  var nums = [].slice.call(view.querySelectorAll(".num")), els = [].slice.call(view.querySelectorAll(".card, .ev, .cc, figure, .stat, .erow, .cta, .page-h h1, .gd-card, .gl-i, .gd-fs, .gd-tl li, .gd-photos img, .gd-logos div, .blk h2"));
+  var nums = [].slice.call(view.querySelectorAll(".num")), els = [].slice.call(view.querySelectorAll(".card, .ev, .ht-card, .pr-fcard, .cc, .stat, .erow, .cta, .gd-card, .gl-i, .gd-fs, .gd-tl li, .blk h2"));
   if (!("IntersectionObserver" in window) || REDUCED) { nums.forEach(function (n) { runCount(n); }); return; }
   var io = new IntersectionObserver(function (list) {
     list.forEach(function (en) {
@@ -2061,12 +2206,14 @@ function initAnim() {
       var el = en.target;
       if (el.classList.contains("num")) { runCount(el); return; }
       el.classList.add("in");
-      setTimeout(function () { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 1200);
+      setTimeout(function () { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 900);
     });
-  }, { threshold: 0.12 });
-  els.forEach(function (el, i) {
+  }, { threshold: 0.08 });
+  els.forEach(function (el) {
+    var rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) return;
     var idx = [].indexOf.call(el.parentNode.children, el);
-    el.style.setProperty("--d", Math.min(idx, 5) * 70 + "ms");
+    el.style.setProperty("--d", Math.min(idx, 4) * 55 + "ms");
     el.classList.add("rv"); io.observe(el);
   });
   nums.forEach(function (n) { io.observe(n); });
@@ -2156,7 +2303,7 @@ function classicPassports(){
     gr: "passports/gr.svg",  hr: "passports/hr.webp", hu: "passports/hu.webp", it: "passports/it.webp",
     mk: "passports/mk.webp", nl: "passports/nl.webp", no: "passports/no.webp", pl: "passports/pl.webp",
     pt: "passports/pt.webp", ro: "passports/ro.webp", rs: "passports/rs.webp", ru: "passports/ru.webp",
-    se: "passports/se.webp", tr: "passports/tr.webp", ua: "passports/ua.webp"
+    se: "passports/se.webp", tr: "passports/tr.webp"
   };
   var codes = S.network.map(c=>c.c);
   for (var si = codes.length - 1; si > 0; si--) { var sj = Math.floor(Math.random() * (si + 1)), st0 = codes[si]; codes[si] = codes[sj]; codes[sj] = st0; }
@@ -2488,7 +2635,8 @@ function render(scroll) {
   else if (r.page === "partners") html = pagePartners();
   else { r.page = "home"; html = pageHome(); }
   if (passCleanup) { passCleanup(); passCleanup = null; }
-  $("#view").innerHTML = html + (["travel","schedule","guide"].includes(r.page)?mobileBar():"");
+  $("#view").innerHTML = html + (r.page !== "wrapped" ? mobileBar() : "");
+  document.body.classList.toggle("has-dock", r.page !== "wrapped");
   if(r.page==="guide") initEditorialGuide();
   if($(".vsea"))requestAnimationFrame(placePins);
   if($(".chartMap")){paintMap();document.fonts.ready.then(paintMap);}
@@ -2500,7 +2648,15 @@ function render(scroll) {
   $("#tabs").innerHTML = TABS.map(function (t) {
     return '<a href="' + t[1] + '" class="' + ((t[0] === r.page || (t[0] === "guide" && r.page === "peak")) ? "on" : "") + '"' + (t[0] === r.page ? ' aria-current="page"' : "") + '>' + esc(tr(t[2])) + '</a>';
   }).join("");
-  $("#foot").innerHTML = '<div class="wrap"><div class="foot-l"><img class="foot-est" src="img/brand/estiem-wordmark.png" alt="ESTIEM"><div><strong style="color:#fff">ESTIEM LG Saint Petersburg</strong><br>' + esc(tr("f_text")) + ' ' + esc(tr("f_est")) + '</div></div><div class="soc-row">' + socials() + '</div><img class="foot-seal" src="img/brand/seal.png" alt="' + esc(tr("seal_alt")) + '"></div>';
+  var footNav = TABS.map(function (t) { return '<a href="' + t[1] + '">' + esc(tr(t[2])) + '</a>'; }).join("");
+  $("#foot").innerHTML = '<div class="wrap foot-in">' +
+    '<div class="foot-top">' +
+      '<div class="foot-l"><img class="foot-est" src="img/brand/estiem-wordmark.png" alt="ESTIEM"><div><strong>ESTIEM LG Saint Petersburg</strong><p>' + esc(tr("f_text")) + ' ' + esc(tr("f_est")) + '</p></div></div>' +
+      '<nav class="foot-nav" aria-label="' + esc(bi("Разделы", "Sections")) + '">' + footNav + '</nav>' +
+      '<div class="foot-r"><div class="soc-row">' + socials() + '</div><img class="foot-seal" src="img/brand/seal.png" alt="' + esc(tr("seal_alt")) + '"></div>' +
+    '</div>' +
+    '<div class="foot-bot"><span>SPbGEU · Four Seas Region · Est. 1990</span><a href="https://my.estiem.org/events" target="_blank" rel="noopener">my.estiem.org ↗</a></div>' +
+  '</div>';
   document.documentElement.lang = lang;
   $("#b-ru").classList.toggle("on", lang === "ru");
   $("#b-en").classList.toggle("on", lang === "en");
@@ -2510,7 +2666,7 @@ function render(scroll) {
   merchInit();
   wrappedInit();
   initAnim();
-  if (route().page === "home") initNetMap(); else destroyNet();
+  if (route().page === "home") { initNetMap(); initHeroTicket(); } else destroyNet();
   committeeFold();
   if (route().page === "peak") { setTimeout(peakStars, 60); setTimeout(peakStars, 900); peakHoop(); peakVideo(); peakReveal(); }
 }
@@ -2870,8 +3026,21 @@ function drawRoute() {
   var itinerary=[legs[0].a].concat(legs.map(function(l){return l.b;}));
   var hasBus = plan.legs.some(function (l) { return l.type === "bus"; }), hasTr = plan.legs.some(function (l) { return l.type === "train"; }), hasFe = plan.legs.some(function (l) { return l.type === "ferry"; }), hasA = plan.legs.some(function (l) { return l.type === "air"; });
   var times = info.explicitBack || Math.abs(info.hOut - info.hBack) > 1 ? tr("r_out") + " " + fmtH(info.hOut) + " · " + tr("r_back") + " " + fmtH(info.hBack) : fmtH(info.hOut) + " " + tr("r_time");
+  var modeIco = { air: "✈", bus: "🚌", train: "🚆", ferry: "⛴" };
+  var codeOf = function (n) {
+    var raw = (n && n.iata) ? String(n.iata).toUpperCase() : L(n && n.name).slice(0, 3).toUpperCase();
+    return raw === "SPB" ? "LED" : raw;
+  };
+  var timeline = '<div class="leg-tl" aria-label="' + esc(tr("m_h")) + '">' +
+    plan.out.map(function (l, i) {
+      var hrs = fmtH(legHours(l.type, l.km));
+      return (i === 0 ? '<span class="lt-node"><b>' + esc(codeOf(l.a)) + '</b><small>' + esc(L(l.a.name)) + '</small></span>' : '') +
+        '<span class="lt-hop lt-' + esc(l.type) + '"><i>' + (modeIco[l.type] || "→") + '</i><small>' + esc(hrs) + '</small></span>' +
+        '<span class="lt-node"><b>' + esc(codeOf(l.b)) + '</b><small>' + esc(L(l.b.name)) + '</small></span>';
+    }).join("") + '</div>';
   $("#route-sum").innerHTML =
-    '<b>' + itinerary.map(function (n) { return esc(L(n.name)); }).join(" → ") + '</b> · ≈ ' + nf(Math.round(km / 10) * 10) + ' ' + esc(tr("m_km")) + ' · ' + esc(times) +
+    timeline +
+    '<div class="rsum-meta"><b>' + itinerary.map(function (n) { return esc(L(n.name)); }).join(" → ") + '</b> · ≈ ' + nf(Math.round(km / 10) * 10) + ' ' + esc(tr("m_km")) + ' · ' + esc(times) + '</div>' +
     '<ul class="legs"><li class="lh">' + esc(tr("r_out")) + '</li>' + plan.out.map(legLine).join("") +
     (info.explicitBack ? '<li class="lh">' + esc(tr("r_back")) + '</li>' + plan.back.map(legLine).join("") : "") + '</ul>' +
     '<div class="legend">' + (hasA ? '<span><i class="air"></i>' + esc(tr("m_air")) + '</span>' : "") + (hasBus ? '<span><i class="road"></i>' + esc(tr("m_bus")) + '</span>' : "") + (hasTr ? '<span><i class="trn"></i>' + esc(tr("m_train")) + '</span>' : "") + (hasFe ? '<span><i class="fer"></i>' + esc(tr("m_ferry")) + '</span>' : "") +
@@ -3410,9 +3579,10 @@ function setLang(l) {
   if (dlg.open && st) renderDlg();
   else if (dlg.open && infoId) openInfo(infoId);
 }
-$("#tl-r").addEventListener("click", function () { location.hash = "#/"; });
-$("#tl-y").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); });
-$("#tl-g").addEventListener("click", function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
+var _tlR = $("#tl-r"), _tlY = $("#tl-y"), _tlG = $("#tl-g");
+if (_tlR) _tlR.addEventListener("click", function () { location.hash = "#/"; });
+if (_tlY) _tlY.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); });
+if (_tlG) _tlG.addEventListener("click", function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
 var dark = false, themeAuto = true;
 function isNight() { var h = new Date().getHours(); return h >= 19 || h < 7; }
 try { var th = localStorage.getItem("lg-theme"); if (th === "dark" || th === "light") { dark = th === "dark"; themeAuto = false; } else dark = isNight(); } catch (e) { dark = isNight(); }
@@ -3429,7 +3599,17 @@ $("#b-dk").addEventListener("click", function () { dark = !dark; themeAuto = fal
 $("#b-ru").addEventListener("click", function () { setLang("ru"); });
 $("#b-en").addEventListener("click", function () { setLang("en"); });
 document.addEventListener("visibilitychange", function(){ if (!document.hidden && portalPage(route().page)) updatePortal(); });
-window.addEventListener("hashchange", function () { if (dlg.open) dlg.close(); render(true); });
+function navigateRender() {
+  if (dlg.open) dlg.close();
+  if (!REDUCED && typeof document.startViewTransition === "function") {
+    try {
+      document.startViewTransition(function () { render(true); });
+      return;
+    } catch (e) {}
+  }
+  render(true);
+}
+window.addEventListener("hashchange", navigateRender);
 render(false);
 
 /* ---------- интро: видео в самом верху страницы, над сайтом (случайный ролик из intro/) ---------- */
