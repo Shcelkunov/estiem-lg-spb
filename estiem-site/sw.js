@@ -1,5 +1,5 @@
-const version='estiem-voyage-10';
-const shell=['./index.html','./css/style.css','./css/voyage.css','./manifest.webmanifest','./img/logo.png','./img/app192.png','./img/app512.png',...('app calendar data europe event-details events fares geomap group-archive guide i18n media portal prices wrapped'.split(' ').map(x=>'./js/'+x+'.js'))];
+const version='estiem-voyage-11';
+const shell=['./index.html','./css/style.css','./css/voyage.css','./manifest.webmanifest','./img/logo.png','./img/app192.png','./img/app512.png',...('app calendar catalog data europe event-details events fares geomap group-archive guide i18n media portal prices wrapped'.split(' ').map(x=>'./js/'+x+'.js'))];
 const staticAsset=/\.(woff2?|ttf|webp|png|svg|jpg|jpeg)$/i;
 self.addEventListener('install',e=>{
  self.skipWaiting();

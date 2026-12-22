@@ -1,5 +1,6 @@
 import {cached,get,iso} from './data.mjs';
-const destinations = new Set('IST MAD DUS CGN ZRH DRS SZG VIE TLL OPO BRU EIN AMS SVQ HAM ECN LCA WAW LLA ZAG TRD ATH SPU GOT MUC'.split(' '));
+import catalog from '../estiem-site/js/catalog.js';
+const destinations = new Set(catalog.destinations);
 const trunk = ['LED-IST','IST-LED','LED-BEG','BEG-LED'];
 export function timeline(html, pair) {
   // Public monthly price trend. This is a planning reference, never a quotation.

@@ -1,5 +1,7 @@
 // Portal IDs are permanent. Keep the site's artwork and existing deep links when dates change.
+// Automatically maps any new event from api.estiem.org to the 78-LG catalog, auto-routes, and 27-country visas.
 (function(root) {
+  const catalog = typeof require === 'function' ? require('./catalog.js') : root.ESTIEM_CATALOG;
   const both=(ru,en=ru)=>({ru,en});
   const free=both('Бесплатно','Free');
   const entries={
@@ -41,55 +43,93 @@
     7102:['alumni-split','Неделя на яхтах у островов Далмации. Опыт не требуется. Марину рядом со Сплитом уточнят позже. Итоговая сумма зависит от размера экипажа и местных расходов.','Spend a week sailing the Dalmatian islands. Beginners are welcome. The marina near Split and the final group costs are still to be confirmed.','split','ALM']
   };
   const history={
-    'eos':[7058,20,both("Онлайн-школа Event Quality Committee для организаторов мероприятий ESTIEM.","An online event planning school run by the Event Quality Committee.")],
-    'hanseatic':[7024,20,both("Региональная встреча Hanseatic прошла в Хэрюде рядом с Гётеборгом.","The Hanseatic region met in Härryda, near Gothenburg.")],
-    'alumni-munich':[7084,30,both("Выпускники ESTIEM встретились на рождественской ярмарке в Мюнхене.","ESTIEM alumni gathered at a Christmas market in Munich.")],
-    'lgx-zagreb':[7087,16,both("LG Zagreb принимала участников из Лаппеенранты и Гамбурга на шестидневном обмене в Хорватии.","LG Zagreb hosted members from Lappeenranta and Hamburg for a six-day exchange in Croatia.")],
-    'alumni-hamburg':[7085,40,both("Рождественская встреча в Гамбурге объединила студентов, выпускников и их близких.","The Hamburg Christmas gathering welcomed students, alumni, friends and families.")],
+    'eos':[7058,20,both('Онлайн-школа Event Quality Committee для организаторов мероприятий ESTIEM.','An online event planning school run by the Event Quality Committee.')],
+    'hanseatic':[7024,20,both('Региональная встреча Hanseatic прошла в Хэрюде рядом с Гётеборгом.','The Hanseatic region met in Härryda, near Gothenburg.')],
+    'alumni-munich':[7084,30,both('Выпускники ESTIEM встретились на рождественской ярмарке в Мюнхене.','ESTIEM alumni gathered at a Christmas market in Munich.')],
+    'lgx-zagreb':[7087,16,both('LG Zagreb принимала участников из Лаппеенранты и Гамбурга на шестидневном обмене в Хорватии.','LG Zagreb hosted members from Lappeenranta and Hamburg for a six-day exchange in Croatia.')],
+    'alumni-hamburg':[7085,40,both('Рождественская встреча в Гамбурге объединила студентов, выпускников и их близких.','The Hamburg Christmas gathering welcomed students, alumni, friends and families.')],
   };
-  const types={1:'cultural',7:'central',9:'exchange',10:'cultural',12:'alumni',13:'cultural',15:'academic',16:'alumni',18:'academic',22:'alumni',24:'personal',27:'regional'};
-  const extras={
-    liege:['Льеж','Liège','Бельгия','Belgium','be','BRU',50.63,5.57,'bru','train'],
-    piraeus:['Пирей','Piraeus','Греция','Greece','gr','ATH',37.94,23.65,'ath','bus'],
-    lamanga:['Ла-Манга','La Manga','Испания','Spain','es','MAD',37.66,-0.72,'mad','bus'],
-    split:['Сплит','Split','Хорватия','Croatia','hr','SPU',43.51,16.44]
+  const types={
+    1:'cultural', 2:'central', 3:'academic', 4:'academic', 5:'personal', 6:'other',
+    7:'central', 8:'personal', 9:'exchange', 10:'cultural', 11:'academic', 12:'alumni',
+    13:'cultural', 15:'academic', 16:'alumni', 18:'academic', 22:'alumni', 24:'personal', 27:'regional'
   };
+  function inferTag(typeId, name) {
+    if (types[typeId]) return types[typeId];
+    if (/\bpeak\b|brain\s*trainer|summer academy|winter academy/i.test(name)) return 'personal';
+    if (/\btimes\b|\blss\b|lean six sigma|vision|business\s*booster|academy/i.test(name)) return 'academic';
+    if (/alumni/i.test(name)) return 'alumni';
+    if (/council meeting|\bcm\b|college|coordination/i.test(name)) return 'central';
+    if (/recom|regional/i.test(name)) return 'regional';
+    if (/\blgx\b|visits|exchange/i.test(name)) return 'exchange';
+    if (/europe\s*3d|activity week|culture|language/i.test(name)) return 'cultural';
+    return 'other';
+  }
+  function inferBadge(typeId, name, online) {
+    if (typeId === 24 || /\bpeak\b/i.test(name)) return 'PEAK';
+    if (typeId === 15 || /\blss\b|lean six sigma/i.test(name)) return 'LSS';
+    if (typeId === 4 || /\btimes\b/i.test(name)) return 'TIMES';
+    if (typeId === 1 || /europe\s*3d/i.test(name)) return 'EU3D';
+    if (typeId === 9 || /\blgx\b/i.test(name)) return 'LGX';
+    if (typeId === 27 || /recom/i.test(name)) return 'RECOM';
+    if (typeId === 2 || /council meeting/i.test(name)) return 'CM';
+    if (typeId === 12 || typeId === 16 || typeId === 22 || /alumni/i.test(name)) return 'ALM';
+    if (typeId === 10 || /activity week/i.test(name)) return 'AW';
+    if (online) return 'ONLINE';
+    return 'ESTIEM';
+  }
+  const safeCover = u => typeof u === 'string' && /^https:\/\/estiem\.blob\.core\.windows\.net\/[^\s?#]+$/i.test(u) ? u : '';
+
   function build(base,feed,today) {
-    const cities={...base.cities}, cityRoutes={...base.cityRoutes};
-    const hubs={...base.hubs,bru:{name:both('Брюссель','Brussels'),lat:50.90,lng:4.48},ath:{name:both('Афины','Athens'),lat:37.94,lng:23.94}};
-    for(const [key,[ru,en,cr,ce,flag,iata,lat,lng,hub,kind]] of Object.entries(extras)){
-      cities[key]={key,name:both(ru,en),country:both(cr,ce),flag,iata,lat,lng,schengen:true,photo:'',wiki:en,tint:'#285e4a'};
-      const path=k=>hub?[[k,hub,'air'],[hub,'$',kind]]:[[k,'$','air']];
-      cityRoutes[key]={ist:path('ist'),beg:path('beg')};
-    }
-    const snapshot=new Map((root.EVENT_FEED?.events||[]).map(e=>[e.id,e]));
+    const { cities, cityRoutes, hubs } = catalog.buildCatalog(base);
+    const visa = base.visa
+      ? { ...base.visa, countries: { ...catalog.visaCountries(), ...(base.visa.countries || {}) } }
+      : { updated: '2026', steps: [], countries: catalog.visaCountries() };
+    const snapshotFeed = root.EVENT_FEED || root.window?.EVENT_FEED;
+    const details = root.EVENT_DETAILS || root.window?.EVENT_DETAILS;
+    const snapshot=new Map((snapshotFeed?.events||[]).map(e=>[e.id,e]));
     const existing=new Map(base.events.filter(Boolean).map(e=>[e.id,e]));
     const records=feed.events.map(r=>{
       const [slug,ru,en,location,type]=entries[r.id]||[];
       const old=existing.get(slug)||{};
       const online=/^online$/i.test(r.place);
-      const inferred=Object.keys(cities).find(k=>cities[k].name.en.toLowerCase()===r.place.toLowerCase());
-      const city=online ? null : (location||old.city||inferred||null);
+      const matched = online ? null : catalog.matchCity(r.place, r.lg, r.gps);
+      const city = online ? null : (location || old.city || matched || null);
       const fee=online?0:(r.fee??(r.id===7079?0:null));
       const feeText=online?free:r.id===7043 && fee===525 ? both('525 € до 25 лет включительно, с 26 лет 625 €','€525 up to age 25, €625 for ages 26 and over') : r.id===7102 && fee ? both('Около '+fee+' €','About €'+fee) : fee===null?both('Не указан','Not specified'):both(fee+' €','€'+fee);
       const placeText=online ? both('Онлайн','Online') : city?cities[city].name : both(r.id===7061?'Вся Европа':r.place,r.place);
-      const logo=root.EVENT_DETAILS?.[r.id]?.photos[0]||old.logo||(slug?'img/events/'+r.id+([7096,7102,7104].includes(r.id)?'.jpg':'.png'):'img/brand/estiem-green.png');
-      return {id:slug||'portal-'+r.id,portalId:r.id,max:r.max||snapshot.get(r.id)?.max,cancel:r.cancel||snapshot.get(r.id)?.cancel,city,online,placeText,logo,tag:types[r.type]||'other',type:type||old.type||(r.type===24?'PEAK':'ESTIEM'),
-        status:'ok',title:both(r.name),dates:{start:r.start,end:r.end},fee,feeText,
-        desc:ru?both(ru,en):both('Проверьте условия участия и дополнительные формы на портале ESTIEM.','Check the ESTIEM portal for the programme and eligibility.'),
-        org:r.lg?'LG '+r.lg:old.org||'',opens:r.opens,deadline:r.deadline,link:'https://my.estiem.org/event/'+r.id+'/'};
+      const cover = safeCover(r.cover || snapshot.get(r.id)?.cover);
+      const logo=details?.[r.id]?.photos?.[0] || cover || old.logo || 'img/brand/estiem-green.png';
+      const fallbackDesc = r.excerpt
+        ? both(r.excerpt, r.excerpt)
+        : both('Проверьте условия участия и дополнительные формы на портале ESTIEM.','Check the ESTIEM portal for the programme and eligibility.');
+      return {
+        id:slug||'portal-'+r.id, portalId:r.id,
+        max:r.max||snapshot.get(r.id)?.max,
+        registered:r.registered||snapshot.get(r.id)?.registered||null,
+        cancel:r.cancel||snapshot.get(r.id)?.cancel,
+        city, online, placeText, logo, cover: cover || undefined,
+        tag:inferTag(r.type, r.name),
+        type:type||old.type||inferBadge(r.type, r.name, online),
+        status:'ok', title:both(r.name), dates:{start:r.start,end:r.end}, fee, feeText,
+        desc:ru?both(ru,en):fallbackDesc,
+        descAuto: !ru && !!r.excerpt,
+        org:r.lg?'LG '+r.lg:old.org||'',
+        opens:r.opens, deadline:r.deadline,
+        link:'https://my.estiem.org/event/'+r.id+'/'
+      };
     });
     const ids=new Set(records.map(e=>e.id));
-    const past=base.events.filter(e=>!ids.has(e.id)&&e.dates?.end&&e.dates.end<today).map(e=>{
+    const past=base.events.filter(e=>e&&!ids.has(e.id)&&e.dates?.end&&e.dates.end<today).map(e=>{
       const item=history[e.id];
       if(!item)return e;
       const [portalId,max,desc]=item;
       return {...e,portalId,max,desc,logo:'img/portal/'+portalId+'.webp',link:'https://my.estiem.org/event/'+portalId+'/',
         placeText:e.city?cities[e.city]?.name:both('Онлайн','Online')};
     });
-    const proposed=base.events.filter(e=>!e.dates?.start && !records.some(r=>r.title.en.toLowerCase()===e.title.en.toLowerCase()))
+    const proposed=base.events.filter(e=>e&&!e.dates?.start && !records.some(r=>r.title.en.toLowerCase()===e.title.en.toLowerCase()))
       .map(e=>({...e,logo:e.logo==='img/events/cm.png'?'img/brand/estiem-green.png':e.logo,link:'https://my.estiem.org/events'}));
-    return {events:[...records,...past,...proposed].map(e=>e.online?{...e,fee:0,feeText:free}:e),cities,cityRoutes,hubs,updated:feed.updated};
+    return {events:[...records,...past,...proposed].map(e=>e.online?{...e,fee:0,feeText:free}:e),cities,cityRoutes,hubs,visa,updated:feed.updated};
   }
   if(typeof module!=='undefined')module.exports={build};else root.Portal={build};
 })(globalThis);

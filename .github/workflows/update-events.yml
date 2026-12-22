@@ -1,6 +1,8 @@
 name: Update Events & Price Snapshots
 
 on:
+  schedule:
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:

@@ -4,7 +4,7 @@ rd=lambda p:open(os.path.join(R,p),encoding="utf-8").read()
 h=rd("index.html")
 for css in ["style.css","voyage.css"]:
     h=re.sub(r'<link rel="stylesheet" href="css/%s"\s*/?>'%re.escape(css),lambda m,c=css:"<style>"+rd("css/"+c)+"</style>",h)
-for f in ["data","media","i18n","geomap","wrapped","guide","events","prices","group-archive","event-details","portal","calendar","fares","europe","app"]:
+for f in ["data","media","i18n","geomap","wrapped","guide","events","prices","group-archive","event-details","catalog","portal","calendar","fares","europe","app"]:
     h=re.sub(r'<script src="js/%s.js"></script>'%re.escape(f),lambda m,f=f:"<script>"+rd("js/%s.js"%f)+"</script>",h)
 def uri(p):
     if p=="img/logo.png":

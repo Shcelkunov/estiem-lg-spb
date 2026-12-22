@@ -16,9 +16,10 @@ function eur(n) { return nf(n) + " €"; }
 
 /* ---------- мелкие помощники ---------- */
 function ph(src, label, cls, tint, attrs) {
+  var ref = String(src || "").indexOf("https://") === 0 ? ' referrerpolicy="no-referrer"' : "";
   return '<div class="ph ' + (cls || "") + '"' + (tint ? ' style="--tint:' + tint + '"' : "") + (attrs || "") + '>' +
     '<span class="ph-label">' + esc(label || "") + '</span>' +
-    '<img src="' + esc(src) + '" alt="' + esc(label || "") + '" loading="lazy" ' +
+    '<img src="' + esc(src) + '" alt="' + esc(label || "") + '" loading="lazy"' + ref + ' ' +
     'onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()"></div>';
 }
 var NC_FLAG = '<svg class="flag" width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><rect y="2.1" width="24" height="1.6" fill="#d6001c"/><rect y="14.3" width="24" height="1.6" fill="#d6001c"/><circle cx="11.2" cy="9" r="3.9" fill="#d6001c"/><circle cx="12.4" cy="9" r="3.2" fill="#fff"/><path d="M15.70 7.10L16.16 8.37L17.51 8.41L16.44 9.24L16.82 10.54L15.70 9.78L14.58 10.54L14.96 9.24L13.89 8.41L15.24 8.37Z" fill="#d6001c"/></svg>';
@@ -152,7 +153,7 @@ var HX_ICONS = {
 };
 function hxHero() {
   var today = todayISO();
-  var trips = S.events.filter(function (e) { return e.city && S.cities[e.city] && e.type !== "LGX" && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today; })
+  var trips = S.events.filter(function (e) { return e.city && S.cities[e.city] && S.cityRoutes[e.city] && e.type !== "LGX" && e.dates && e.dates.start && (e.dates.end || e.dates.start) >= today; })
     .sort(function (a, b) { return a.dates.start < b.dates.start ? -1 : 1; });
   var tv = trips[0], tc = tv && S.cities[tv.city];
   var ticket = tv ? '<a class="tv-tk" href="#/travel" data-calc="' + esc(tv.id) + '"><div class="tk-l"><small>' + esc(L({ ru: "Ближайшая поездка", en: "Next trip" })) + '</small>' +
@@ -912,7 +913,7 @@ function visaRow(city) {
     "★★★★★".slice(0, n) + '<i>' + "★★★★★".slice(0, 5 - n) + '</i></span> ' + n + '/5. ' + esc(L(city.visa)) + '</span></div>';
 }
 function eventCard(ev) {
-  var city = ev.city ? S.cities[ev.city] : null, online = !!ev.online;
+  var city = ev.city ? S.cities[ev.city] : null, online = !!ev.online, hasRoute = !!(city && S.cityRoutes[city.key]);
   var place = city
     ? flag(city.flag) + '<span>' + esc(L(city.name)) + ', ' + esc(L(city.country)) + '</span>'
     : ev.placeText ? '<span>🌍 ' + esc(L(ev.placeText)) + '</span>' : online ? '<span>🌐 ' + esc(tr("t_online")) + '</span>' : '<span>' + esc(tr("t_city_tbd")) + '</span>';
@@ -920,7 +921,7 @@ function eventCard(ev) {
     : '<div class="ph" style="--tint:' + city.tint + '" data-idx="' + S.events.filter(function (e) { return e.city === ev.city; }).indexOf(ev) + '" data-wiki="' + esc(city.wiki || "") + '"><span class="ph-label">' + esc(L(city.name)) + '</span></div>')
     : ph(ev.logo, ev.type, "", "#1b4234");
   var chipKey = ev.status === "ok" ? "st_ok" : ev.status === "candidate" ? "st_candidate" : "st_tbd";
-  const shot=window.EVENT_DETAILS[ev.portalId]?.photos?.[0];
+  const shot=window.EVENT_DETAILS[ev.portalId]?.photos?.[0] || ev.cover;
   if(shot && typeof shot==="string")cover=ph(shot,L(ev.title),"","#1b4234");
   var alterra=ev.portalId===7100;
   var badge=esc(byPeriod(ev)==="past"?tr("tag_past"):tr(chipKey));
@@ -941,7 +942,7 @@ function eventCard(ev) {
       '<div class="ev-actions">' +
         '<button class="btn line" type="button" data-info="' + esc(ev.id) + '">' + esc(tr("t_info")) + '</button>' +
         (city && S.visa && S.visa.countries[city.country.en] ? '<button class="btn line" type="button" data-visa="' + esc(ev.id) + '">' + esc(tr("vz_btn")) + '</button>' : "") +
-        (city
+        (hasRoute
           ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + '</button>'
           : ev.portalId ? '<a class="btn pri" target="_blank" rel="noopener" href="'+esc(ev.link)+'">ESTIEM ↗</a>' : online ? '<span class="btn dis">' + esc(tr("t_online")) + '</span>' : '<span class="btn pri dis">' + esc(tr("t_calc_off")) + '</span>') +
       '</div>' +
@@ -1006,7 +1007,7 @@ async function findTrips(v){
  const items=[];
  for(const e of S.events){
    const city=S.cities[e.city];
-   if(e.online||!city||!stillOpen(e)||!e.dates?.end||!e.dates.start||e.fee==null)continue;
+   if(e.online||!city||!S.cityRoutes[city.key]||!stillOpen(e)||!e.dates?.end||!e.dates.start||e.fee==null)continue;
    const state=initialTrip(e,city);
    if(state.dep<v.from||state.ret>v.until)continue;
    const info=routeInfo(state.route,city,state);
@@ -1189,9 +1190,9 @@ function glyph(name){
  return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
 }
 function miniEvent(e){
- const city=S.cities[e.city],pic=window.EVENT_DETAILS[e.portalId]?.photos?.[0]||e.logo||city?.photo;
+ const city=S.cities[e.city],pic=window.EVENT_DETAILS[e.portalId]?.photos?.[0]||e.cover||e.logo||city?.photo;
  const name=e.online?bi("Онлайн","Online"):L(city?.name||e.placeText);
- return `<button type="button" class="tripMini" data-info="${esc(e.id)}">${pic?`<img src="${esc(pic)}" alt="" loading="lazy">`:""}<span><small>${city&&!e.online?lgFlag(city.flag)+" "+esc(L(city.country))+" · ":""}${esc(name)}</small><strong>${esc(L(e.title))}</strong><span>${esc(evDatesText(e))}</span>${e.deadline?`<span class="applyDate">${bi("Заявки","Apply")} · ${esc(deadlineMode&&section()==="dates"?fmtDay(e.deadline,true):application(e))}</span>`:""}<b>${fareLabel(e)}</b></span>${glyph("arrow")}</button>`;
+ return `<button type="button" class="tripMini" data-info="${esc(e.id)}">${pic?`<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<span><small>${city&&!e.online?lgFlag(city.flag)+" "+esc(L(city.country))+" · ":""}${esc(name)}</small><strong>${esc(L(e.title))}</strong><span>${esc(evDatesText(e))}</span>${e.deadline?`<span class="applyDate">${bi("Заявки","Apply")} · ${esc(deadlineMode&&section()==="dates"?fmtDay(e.deadline,true):application(e))}</span>`:""}<b>${fareLabel(e)}</b></span>${glyph("arrow")}</button>`;
 }
 function mapPanel(items){
  const groups=new Map();
@@ -2261,7 +2262,7 @@ document.addEventListener("input", function (e) {
 /* ---------- гайд по визе ---------- */
 function visaHtml(ev) {
   var city = S.cities[ev.city], V = S.visa, c = V.countries[city.country.en];
-  var tpl = { free: "vz_free", schengen: "vz_sch", closed: "vz_closed" }[c.type];
+  var tpl = { free: "vz_free", schengen: "vz_sch", national: "vz_nat", closed: "vz_closed" }[c.type];
   var steps = c.type === "schengen" ? '<ol class="vz-steps">' + V.steps.map(function (s) { return '<li>' + esc(gT(s)) + '</li>'; }).join("") + '</ol>' : "";
   var links = c.links && c.links.length ? '<div class="vz-links">' + c.links.map(function (l) { return '<a class="btn line" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join("") + '</div>' : "";
   return '<div class="vz"><div class="vz-h"><span class="vz-tag ' + c.type + '">' + esc(tr(tpl)) + '</span><h3>' + esc(L(ev.title)) + '</h3><small>' + flag(city.flag) + ' ' + esc(L(city.name)) + ', ' + esc(L(city.country)) + '</small></div>' +
@@ -2855,7 +2856,7 @@ function initialTrip(ev,city){
   var base = exact ? ev.dates : (ev.suggest || {});
 
   const st = {
-    ev: ev, city: city, route: "", via:"same", last:base.end ? addDays(base.end,2) : "", bag: "cabin", visa: !city.visaFree && city.schengen !== false,
+    ev: ev, city: city, route: "", via:"same", last:base.end ? addDays(base.end,2) : "", bag: "cabin", visa: !city.visaFree,
     fee: ev.fee == null ? 0 : ev.fee, food: 30, own: "",
     dep: base.start ? addDays(base.start, -1) : "", ret: base.end ? addDays(base.end, 1) : "",
     guess: !exact && !!ev.suggest
@@ -2867,6 +2868,7 @@ function openCalc(id,recall=false) {
   var ev = S.events.filter(function (e) { return e.id === id; })[0];
   if (!ev || !ev.city) return;
   var city = S.cities[ev.city];
+  if (!city || !S.cityRoutes[city.key]) return;
   infoId=null;
   st=initialTrip(ev,city);
   if(recall&&entry(ev).calc)Object.assign(st,entry(ev).calc.options);
@@ -3188,15 +3190,16 @@ dlg.addEventListener('keydown',function(e){
 function openInfo(id) {
   var ev = S.events.find(function (e) { return e.id === id; });
   if (!ev) return;
-  var city = ev.city ? S.cities[ev.city] : null;
+  var city = ev.city ? S.cities[ev.city] : null, hasRoute = !!(city && S.cityRoutes[city.key]);
   infoId = id; st = null;
   destroyMap();
   var place = city ? L(city.name) + ", " + L(city.country) : L(ev.placeText) || (ev.online ? tr("t_online") : tr("t_city_tbd"));
   var saved = window.EVENT_DETAILS[ev.portalId];
-  var photos = saved && saved.photos.length ? saved.photos : [ev.logo];
+  var photos = saved && saved.photos.length ? saved.photos : [ev.cover || ev.logo];
   var rows = [[tr("i_dates"), evDatesText(ev)], [tr("i_place"), place], [tr("i_fee"), L(ev.feeText)]];
   if (ev.deadline) rows.push([tr("apply_period"), (ev.opens?fmtRange(ev.opens,ev.deadline):fmtDay(ev.deadline,true))]);
   if (ev.max>0) rows.push([L({ru:"Всего мест",en:"Capacity"}),ev.max]);
+  if (ev.registered>0) rows.push([L({ru:"Подано заявок",en:"Applicants"}),ev.registered]);
   if (ev.cancel) rows.push([L({ru:"Срок отмены",en:"Cancellation deadline"}),fmtDay(ev.cancel,true)]);
   if (ev.org) rows.push([tr("i_org"), ev.org]);
   if (ev.tag) rows.push([tr("i_tag"), tr("tag_" + ev.tag)]);
@@ -3206,13 +3209,13 @@ function openInfo(id) {
     '<div class="dlg-body event-sheet"><div class="event-overview"><div class="event-media">'+eventAlbum(photos,L(ev.title))+'</div>' +
     '<div class="event-copy">'+(ev.deadline?'<span class="event-status'+(stillOpen(ev)?' accepting':'')+'">'+esc(L({ru:"Заявки",en:"Applications"}))+' · '+esc(application(ev))+'</span>':"")+
     '<h4>'+esc(L({ru:"О мероприятии",en:"About the event"}))+'</h4>'+
-    '<p>'+esc(L(ev.desc))+'</p>' +
+    '<p'+(ev.descAuto?' lang="en"':'')+'>'+esc(L(ev.desc))+'</p>' +
     '<p class="event-note">'+esc(saved?(saved.note?L(saved.note):missing):"")+'</p></div></div>' +
     tripOptions(ev)+'<table class="info-t">' + rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join("") + '</table>' +
     (ev.portalId && byPeriod(ev)!=="past" ? assistPanel("fit",ev)+assistPanel("motivation",ev) : "") +
     visaRow(city) + (ev.online ? '<p class="hint">' + esc(tr("t_online_note")) + '</p>' : "") +
-    '<div class="links">' + (city ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + '</button>' : "") +
-    (ev.link && (ev.portalId||byPeriod(ev)!=="past") ? '<a class="btn '+(city?"line":"pri")+'" href="' + esc(ev.link) + '" target="_blank" rel="noopener">' + esc(tr("i_link")) + '</a>' : "") + '</div></div>';
+    '<div class="links">' + (hasRoute ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + '</button>' : "") +
+    (ev.link && (ev.portalId||byPeriod(ev)!=="past") ? '<a class="btn '+(hasRoute?"line":"pri")+'" href="' + esc(ev.link) + '" target="_blank" rel="noopener">' + esc(tr("i_link")) + '</a>' : "") + '</div></div>';
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop=0;
   var sheet=$('.event-sheet',dlg);
@@ -3226,8 +3229,13 @@ function openInfo(id) {
         if(!sheet.isConnected || !dlg.open || infoId!==id || data.id!==ev.portalId)return;
         if(!saved || !saved.note){
           var note=$('.event-note',sheet);
-          note.textContent=data.text || missing;
-          if(data.text)note.lang='en';
+          if(data.text && data.text !== L(ev.desc)){
+            note.textContent=data.text;
+            note.lang='en';
+          }else if(!ev.descAuto){
+            note.textContent=data.text || missing;
+            if(data.text)note.lang='en';
+          }
         }
         if(!saved || !saved.photos.length){
           var pics=data.photos.filter(function(s){return new URL(s).origin==="https://estiem.blob.core.windows.net";});

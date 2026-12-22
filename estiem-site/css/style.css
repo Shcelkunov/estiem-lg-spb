@@ -833,7 +833,7 @@ body.ny .hero,body.ny .page-h{background:var(--card)}
 .vz-note{color:var(--muted)}
 .vz-warn{font-size:13px;color:var(--muted);margin:16px 0}
 .vz-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;background:var(--brand)}
-.vz-tag.schengen{background:#3a6ea5}.vz-tag.closed{background:#b3202e}
+.vz-tag.schengen{background:#3a6ea5}.vz-tag.national{background:#b4690e}.vz-tag.closed{background:#b3202e}
 .vz-steps{padding-left:20px;margin:0}.vz-steps li{margin:0 0 8px}
 .vz-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .vctl{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;flex-direction:row-reverse;background:rgba(0,0,0,.55);border-radius:99px;padding:0;overflow:hidden;transition:padding .25s}

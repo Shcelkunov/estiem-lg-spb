@@ -16,6 +16,7 @@ await import('../estiem-site/js/event-details.js');
 const local=window.SITE;
 const fallback=window.EVENT_FEED;
 import portal from '../estiem-site/js/portal.js';
+import catalog from '../estiem-site/js/catalog.js';
 import calendar from '../estiem-site/js/calendar.js';
 import fares from '../netlify/functions/fares.mjs';
 import {bestFare,validate,quote} from './prices.mjs';
@@ -59,8 +60,13 @@ const {Fares}=window;
 const site=portal.build(local,fallback,plus(0));
 let count=0;
 for(const [key,routes] of Object.entries(site.cityRoutes)) {
+  assert(site.cities[key], 'Route city missing from site.cities: ' + key);
   for(const [outbound,via] of Object.entries(local.transport)){
     const out=via.legs.concat(routes[outbound]);
+    for(let i=0;i<out.length;i++){
+      for(const node of out[i].slice(0,2))assert(node==='$'||site.hubs[node], 'Missing out hub ' + node + ' for ' + key);
+      if(i>0)assert.equal(out[i][0],out[i-1][1], 'Discontinuous out route for ' + key);
+    }
     const airport=out.filter(l=>l[2]==='air').at(-1)[1];
     const to=airport==='$'?site.cities[key].iata:airport.toUpperCase();
     for(const way of ['vno','gdn']){
@@ -68,7 +74,7 @@ for(const [key,routes] of Object.entries(site.cityRoutes)) {
       assert.equal(back[0][0],out.at(-1)[1],key);
       assert.deepEqual(back.slice(-2),local.returnRoutes[way].tail);
       for(let i=0;i<back.length;i++){
-        for(const node of back[i].slice(0,2))assert(node==='$'||site.hubs[node],node);
+        for(const node of back[i].slice(0,2))assert(node==='$'||site.hubs[node], 'Missing back hub ' + node + ' for ' + key);
         if(i>0)assert.equal(back[i][0],back[i-1][1]);
       }
       const query=Fares.search({via:way,out:[{type:'air',b:{iata:to}}],back:back.map(x=>({type:x[2]}))},{dep:trip.depart, ret:trip.back,last:plus(36)});
@@ -78,7 +84,7 @@ for(const [key,routes] of Object.entries(site.cityRoutes)) {
     }
   }
 }
-console.log('Checked',count,'return itineraries');
+console.log('Checked',count,'return itineraries across',Object.keys(site.cityRoutes).length,'cities');
 const gdansk={...trip,mode:'gdansk',last:plus(36)};
 for(const last of [plus(34),'2027-02-30',plus(451),''])assert.equal(validate(settings({...gdansk,last})),null);
 const calls=[];
@@ -127,10 +133,69 @@ assert.equal(ics,await readFile(new URL('../estiem-site/events.ics',import.meta.
 assert(ics.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
 assert.equal(new Set(ics.match(/^UID:.+/gm)).size,schedule.length);
 
-// Regression checks: data integrity, visa coverage, media files, holiday CBR window, assistant security.
+// Regression checks: data integrity, 78-LG & 27-country coverage, smart city matcher, synthetic live events, media files, holiday CBR window, assistant security.
 assert(local.events.every(Boolean), 'SITE.events contains sparse holes');
 for (const city of Object.values(site.cities)) {
-  assert(local.visa.countries[city.country.en], 'Missing visa guide for ' + city.country.en);
+  assert(site.visa.countries[city.country.en], 'Missing visa guide for ' + city.country.en);
+}
+let lgChecked = 0;
+for (const country of local.network) {
+  assert(site.visa.countries[country.en], 'Missing network visa guide for ' + country.en);
+  for (const [, en, lat, lng] of country.cities) {
+    const key = catalog.matchCity(en, en, [lat, lng]);
+    assert(key && site.cities[key], 'LG did not resolve to a catalog city: ' + en);
+    if (country.en !== 'Russia' && country.en !== 'Ukraine') {
+      assert(site.cityRoutes[key], 'Missing flight routes for international LG city: ' + key);
+    } else {
+      assert(!site.cityRoutes[key], 'Domestic/closed-airspace city should not have IST/BEG routes: ' + key);
+    }
+    lgChecked++;
+  }
+}
+assert.equal(lgChecked, 78, 'Expected 78 LGs in SITE.network');
+
+// Smart matcher edge cases from real api.estiem.org payloads
+assert.equal(catalog.matchCity('Bad Gastein, Austria', '', null), 'badgastein');
+assert.equal(catalog.matchCity('Cologne, Germany', '', null), 'cologne');
+assert.equal(catalog.matchCity('Split (region - exact marina TBD)', '', null), 'split');
+assert.equal(catalog.matchCity('La Manga, Cartagena', '', null), 'lamanga');
+assert.equal(catalog.matchCity('Northernmost LG AHA!', 'Lulea', [65.618, 22.14]), 'lulea');
+assert.equal(catalog.matchCity('Davos', 'Darmstadt', [49.87, 8.65]), 'davos');
+assert.equal(catalog.matchCity('All over Europe', 'Famagusta', [35.125, 33.94]), null);
+assert.equal(catalog.matchCity('Online', 'Hamburg', [53.55, 9.99]), null);
+assert.equal(catalog.matchCity('Secret Mountain Cabin', '', [41.2, -8.6]), 'porto');
+
+// Synthetic brand-new events in cities never listed in data.js get full routing, visa, and Aviasales validation automatically
+const syntheticRaw = [
+  { id: 99001, name: 'TIMES Final Berlin', place: 'Berlin, Germany', localGroupName: 'Berlin', eventType: 4, startDate: trip.depart, endDate: trip.back, participationFee: 85, maxparticipants: 30, numRegisteredParticipants: 42, description: '<p>Teams from across Europe gather in Berlin for a week of case studies and company visits.</p>' },
+  { id: 99002, name: 'Activity Week Budapest', place: 'Budapest', localGroupName: 'Budapest', eventType: 10, startDate: trip.depart, endDate: trip.back, participationFee: 70 },
+  { id: 99003, name: 'Europe3D Serbia', place: 'Belgrade', localGroupName: 'Belgrade', eventType: 1, startDate: trip.depart, endDate: trip.back, participationFee: 60 },
+  { id: 99004, name: 'Baku Vision', place: 'Baku, Azerbaijan', localGroupName: 'Baku', eventType: 3, startDate: trip.depart, endDate: trip.back, participationFee: 50 },
+  { id: 99005, name: 'Lisbon Summer Academy', place: 'Lisboa', localGroupName: 'Lisbon', eventType: 5, startDate: trip.depart, endDate: trip.back, participationFee: 110 },
+  { id: 99006, name: 'Skopje Exchange', place: 'Skopje', localGroupName: 'Skopje', eventType: 9, startDate: trip.depart, endDate: trip.back, participationFee: 45 },
+  { id: 99007, name: 'Moscow Case Days', place: 'Moscow', localGroupName: 'Moscow', eventType: 3, startDate: trip.depart, endDate: trip.back, participationFee: 20 }
+];
+const synSite = portal.build(local, normalize(syntheticRaw), plus(0));
+const synById = new Map(synSite.events.map(e => [e.portalId, e]));
+assert.equal(synById.get(99001).city, 'berlin');
+assert.equal(synById.get(99001).tag, 'academic');
+assert.equal(synById.get(99001).registered, 42);
+assert(synById.get(99001).descAuto && synById.get(99001).desc.en.includes('case studies'));
+assert.equal(synById.get(99002).city, 'budapest');
+assert.equal(synById.get(99003).city, 'belgrade');
+assert.equal(synSite.cities.belgrade.visaFree, true);
+assert.equal(synById.get(99004).city, 'baku');
+assert.equal(synSite.cities.baku.visaFree, true);
+assert.equal(synById.get(99005).city, 'lisbon');
+assert.equal(synById.get(99006).city, 'skopje');
+assert.equal(synSite.visa.countries['North Macedonia'].type, 'national');
+assert.equal(synById.get(99007).city, 'moscow');
+assert(!synSite.cityRoutes.moscow);
+for (const pid of [99001, 99002, 99003, 99004, 99005, 99006]) {
+  const key = synById.get(pid).city;
+  assert(synSite.cityRoutes[key], 'Expected auto-route for ' + key);
+  const to = synSite.cities[key].iata;
+  assert.deepEqual(validate(settings({ ...trip, to })), { ...trip, to }, 'Expected Travelpayouts IATA support for ' + to);
 }
 const siteRoot = new URL('../estiem-site/', import.meta.url);
 const mediaPaths = [

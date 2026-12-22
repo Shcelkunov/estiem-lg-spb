@@ -1,4 +1,5 @@
-import {events,get,cached,json,iso} from '../../server/data.mjs';
+import {events,get,cached,json,iso,excerpt} from '../../server/data.mjs';
+export {excerpt};
 const api='https://api.estiem.org/api/';
 const read=async path=>(await get(api+path,{},4500)).json();
 const photoList=async path=>{
@@ -7,16 +8,6 @@ const photoList=async path=>{
     return imageUrls.filter(s=>typeof s==='string' && /^https:\/\/estiem\.blob\.core\.windows\.net\/[^\s?#]+$/i.test(s));
   }catch{return []}
 };
-// Keep only public prose. Never forward HTML, form URLs or contact fields.
-export function excerpt(html) {
-  if(typeof html!=='string')return '';
-  return html.slice(0,16000).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
-    .replace(/<\/?(?:div|p|br|li|h\d)\b[^>]*>/ig,'\n').replace(/<[^>]*>/g,' ')
-    .replace(/&(?:nbsp|#160);/g,' ').replace(/&amp;/g,'&').replace(/&(?:#39|apos);/g,"'")
-    .replace(/&quot;/g,'"').split('\n').map(x=>x.replace(/\s+/g,' ').trim())
-    .filter(x=>x.length>=45 && !/https?:|www\.|@|&#|\.com\b|\.org\b|(?:\d[\s()+-]*){7}|contact|whatsapp|e-?mail|telegram|click here|this form/i.test(x))
-    .slice(0,3).join(' ').match(/^.{0,640}(?:[.!?](?=\s|$)|$)/u)?.[0] || '';
-}
 export default async function handler(req) {
   if(req.method!=='GET')return json({},405);
   const key=new URL(req.url).searchParams.get('id');
