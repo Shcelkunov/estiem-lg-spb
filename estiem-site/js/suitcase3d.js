@@ -330,110 +330,65 @@
     return tex;
   }
 
-  /* ---------- Vintage Aged-Paper LG & Travel Stickers ---------- */
-  function addPaperGrain(ctx, W, H, rnd) {
-    for (var i = 0; i < 220; i++) {
-      ctx.fillStyle = rnd() > 0.5 ? "rgba(120, 86, 44, 0.08)" : "rgba(255, 250, 236, 0.09)";
-      ctx.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 2, 2 + rnd() * 2);
-    }
-  }
-
-  function makeVintageBadgeTex(kind) {
-    var W = 360, H = 186;
-    var c = document.createElement("canvas"); c.width = W; c.height = H;
-    var ctx = c.getContext("2d");
-    var rnd = seededRand(kind.length * 913 + kind.charCodeAt(0) * 17);
-    ctx.clearRect(0, 0, W, H);
-    roundRect(ctx, 10, 10, W - 20, H - 20, 24);
-    ctx.fillStyle = kind === "led" ? "#cbd49b" : "#ede4cf";
-    ctx.fill();
-    ctx.strokeStyle = kind === "led" ? "#3b4c39" : "#2e463a";
-    ctx.lineWidth = 6; ctx.stroke();
-    roundRect(ctx, 22, 22, W - 44, H - 44, 16);
-    ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.save();
-    roundRect(ctx, 12, 12, W - 24, H - 24, 22); ctx.clip();
-    addPaperGrain(ctx, W, H, rnd);
-    ctx.restore();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    if (kind === "fourseas") {
-      ctx.fillStyle = "#1f372c"; ctx.font = "800 40px monospace";
-      ctx.fillText("FOUR SEAS", W / 2, 78);
-      ctx.font = "700 23px monospace"; ctx.fillStyle = "#48594c";
-      ctx.fillText("REGION · EST. 1990", W / 2, 128);
-    } else {
-      ctx.fillStyle = "#223426"; ctx.font = "800 44px monospace";
-      ctx.fillText("LED ✈ EU", W / 2, 78);
-      ctx.font = "700 24px monospace"; ctx.fillStyle = "#3c4c39";
-      ctx.fillText("PULKOVO · SPB", W / 2, 128);
-    }
-    var tex = new T.CanvasTexture(c);
-    tex.colorSpace = T.SRGBColorSpace;
-    return tex;
-  }
-
-  function makeVintageLgStickerTex(src, fallbackLabel) {
-    var sz = 256, cx = 128, cy = 128, r = 114;
+  /* ---------- Crisp Full-Color European Local Group Logos ---------- */
+  function makeCrispLgLogoTex(src, fallbackLabel) {
+    var sz = 256, cx = 128, cy = 128, r = 116;
     var c = document.createElement("canvas"); c.width = sz; c.height = sz;
     var ctx = c.getContext("2d");
-    var rnd = seededRand(src.length * 733 + src.charCodeAt(src.length - 6) * 19);
 
-    function drawFrame(img) {
+    function drawLogo(img) {
       ctx.clearRect(0, 0, sz, sz);
-      // Warm aged-paper circular die-cut base
+      // Clean white die-cut ring with crisp hairline outline
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#efe6d2"; ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.fill();
 
       ctx.save();
-      ctx.beginPath(); ctx.arc(cx, cy, r - 12, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = "#f7f1e3";
-      ctx.fillRect(0, 0, sz, sz);
+      ctx.beginPath(); ctx.arc(cx, cy, r - 9, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, sz, sz);
       if (img) {
-        var box = (r - 12) * 2;
+        var box = (r - 9) * 2;
         var scale = Math.max(box / img.width, box / img.height);
         var dw = img.width * scale, dh = img.height * scale;
         ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
-        // Subtle warm vintage paper wash so all LG stickers harmonize with suitcase patina
-        ctx.fillStyle = "rgba(232, 214, 178, 0.14)";
-        ctx.fillRect(0, 0, sz, sz);
       } else {
-        ctx.fillStyle = "#184b36"; ctx.font = "800 30px monospace";
+        ctx.fillStyle = "#184b36"; ctx.font = "800 32px sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(fallbackLabel || "ESTIEM", cx, cy);
+        ctx.fillText(fallbackLabel || "LG", cx, cy);
       }
-      addPaperGrain(ctx, sz, sz, rnd);
       ctx.restore();
 
-      // Aged paper border ring
       ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
-      ctx.strokeStyle = "#f2ead6"; ctx.lineWidth = 9; ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8; ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(74, 52, 28, 0.42)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "rgba(16, 41, 31, 0.24)"; ctx.lineWidth = 2.5; ctx.stroke();
     }
 
-    drawFrame(null);
+    drawLogo(null);
     var tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
     var im = new Image();
-    im.onload = function () { drawFrame(im); tex.needsUpdate = true; };
+    im.onload = function () { drawLogo(im); tex.needsUpdate = true; };
     im.src = src;
     return tex;
   }
 
-  // 12 curated vintage stickers: 10 real LG groups across Europe + 2 travel badges
+  // 15 crisp full-color European Local Group logos from clubAvatars (matching Screenshot 2)
   var LG_STICKERS = [
-    { src: "img/logo.png",                   label: "SPb",  x: 19, y: 20, rot: -9,  s: 0.45 },
-    { src: "img/stickers/ig-porto.webp",     label: "OPO",  x: 43, y: 20, rot: 5,   s: 0.43 },
-    { kind: "fourseas",                                     x: 72, y: 22, rot: -3,  w: 0.62, h: 0.32 },
-    { src: "img/stickers/ig-barcelona.webp", label: "BCN",  x: 25, y: 40, rot: 7,   s: 0.44 },
-    { src: "img/stickers/ig-munich.webp",    label: "MUC",  x: 52, y: 39, rot: -6,  s: 0.44 },
-    { src: "img/stickers/ig-zurich.webp",    label: "ZRH",  x: 78, y: 41, rot: 9,   s: 0.43 },
-    { src: "img/stickers/ig-tallinn.webp",   label: "TLL",  x: 21, y: 60, rot: -8,  s: 0.43 },
-    { kind: "led",                                          x: 50, y: 58, rot: -1,  w: 0.60, h: 0.30 },
-    { src: "img/stickers/ig-warsaw.webp",    label: "WAW",  x: 79, y: 60, rot: 6,   s: 0.43 },
-    { src: "img/stickers/ig-zagreb.webp",    label: "ZAG",  x: 28, y: 80, rot: 8,   s: 0.44 },
-    { src: "img/stickers/2.webp",            label: "IST",  x: 53, y: 80, rot: -5,  s: 0.44 },
-    { src: "img/stickers/4.webp",            label: "BEG",  x: 76, y: 80, rot: 10,  s: 0.43 }
+    { src: "img/stickers/0.webp",                   label: "SPb", x: 18, y: 17, rot: -7,  s: 0.44 },
+    { src: "img/stickers/ig-aachen.webp",           label: "AAH", x: 49, y: 15, rot: 4,   s: 0.41 },
+    { src: "img/stickers/1.webp",                   label: "IST", x: 80, y: 18, rot: 8,   s: 0.43 },
+    { src: "img/stickers/ig-barcelona.webp",        label: "BCN", x: 24, y: 34, rot: 6,   s: 0.42 },
+    { src: "img/stickers/4.webp",                   label: "BEG", x: 54, y: 33, rot: -5,  s: 0.42 },
+    { src: "img/stickers/ig-brussels.webp",         label: "BRU", x: 81, y: 35, rot: -6,  s: 0.41 },
+    { src: "img/stickers/ig-ankarametu.webp",       label: "ANK", x: 19, y: 51, rot: -8,  s: 0.42 },
+    { src: "img/stickers/ig-zagreb.webp",           label: "ZAG", x: 48, y: 50, rot: 3,   s: 0.43 },
+    { src: "img/stickers/ig-darmstadt.webp",        label: "DAR", x: 78, y: 52, rot: 7,   s: 0.42 },
+    { src: "img/stickers/ig-kaiserslautern.webp",   label: "KAI", x: 22, y: 68, rot: 5,   s: 0.41 },
+    { src: "img/stickers/ig-lulea.webp",            label: "LLA", x: 51, y: 67, rot: -4,  s: 0.42 },
+    { src: "img/stickers/ig-munich.webp",           label: "MUC", x: 80, y: 68, rot: -7,  s: 0.42 },
+    { src: "img/stickers/ig-nis.webp",              label: "NIS", x: 21, y: 84, rot: -6,  s: 0.41 },
+    { src: "img/stickers/ig-seville.webp",          label: "SVQ", x: 51, y: 84, rot: 5,   s: 0.42 },
+    { src: "img/stickers/ig-skopje.webp",           label: "SKP", x: 80, y: 84, rot: 6,   s: 0.41 }
   ];
 
   /* ---------- Interior Graphic Textures ---------- */
@@ -662,13 +617,18 @@
     var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; return tex;
   }
 
+  function getTrips() {
+    return (window.ESTIEM_UI && window.ESTIEM_UI.getUpcomingTrips ? window.ESTIEM_UI.getUpcomingTrips() : []).slice(0, 6);
+  }
+
   /* ---------- Boarding Pass Quick-View Popover ---------- */
   function renderTicketPopover(state) {
     var pop = state.ticketPop;
     if (!pop) return;
-    var trips = state.trips;
+    var trips = getTrips();
     if (!trips.length) { pop.hidden = true; return; }
-    var ev = trips[state.ticketIdx % trips.length];
+    state.ticketIdx = state.ticketIdx % trips.length;
+    var ev = trips[state.ticketIdx];
     var S = UI.getSite();
     var city = ev.city ? S.cities[ev.city] : null;
     var est = UI.estimate ? UI.estimate(ev) : null;
@@ -688,9 +648,9 @@
         '<small>' + esc(UI.evDatesText(ev)) + (est ? ' · <b>≈ ' + esc(UI.rub(est.total)) + '</b>' : '') + '</small>' +
       '</div>' +
       '<div class="tp-actions">' +
-        '<button type="button" class="tp-btn pri" data-tp="calc">✈ ' + esc(bi("Маршрут", "Route")) + '</button>' +
-        '<button type="button" class="tp-btn" data-tp="info">📋 ' + esc(bi("Детали", "Details")) + '</button>' +
-        '<button type="button" class="tp-btn" data-tp="visa">🛂 ' + esc(hasVisa ? bi("Виза", "Visa") : bi("Гид", "Guide")) + '</button>' +
+        '<button type="button" class="tp-btn pri" data-calc="' + esc(ev.id) + '" data-tp-action="calc">✈ ' + esc(bi("Маршрут", "Route")) + '</button>' +
+        '<button type="button" class="tp-btn" data-info="' + esc(ev.id) + '" data-tp-action="info">📋 ' + esc(bi("Детали", "Details")) + '</button>' +
+        '<button type="button" class="tp-btn" data-visa="' + esc(ev.id) + '" data-tp-action="visa">🛂 ' + esc(hasVisa ? bi("Виза", "Visa") : bi("Гид", "Guide")) + '</button>' +
       '</div>' +
       (trips.length > 1
         ? '<div class="tp-nav">' +
@@ -1073,21 +1033,17 @@
     lidInnerMesh.position.set(0, 0, -0.114);
     lidBody.add(lidInnerMesh);
 
-    // 12 Curated Vintage Stickers: 10 real European LG groups + 2 travel badges
+    // 15 Crisp Full-Color European Local Group Logos (true original colors via MeshBasicMaterial)
     var stickerGroup = new T.Group();
     lidBody.add(stickerGroup);
     LG_STICKERS.forEach(function (st, idx) {
-      var isBadge = !!st.kind;
-      var sw = isBadge ? st.w : st.s;
-      var sh = isBadge ? st.h : st.s;
-      var mat = new T.MeshStandardMaterial({
-        map: isBadge ? makeVintageBadgeTex(st.kind) : makeVintageLgStickerTex(st.src, st.label),
-        color: 0xe2e2e2, transparent: true, alphaTest: 0.08,
-        roughness: 0.95, metalness: 0.0, envMapIntensity: 0.08
+      var mat = new T.MeshBasicMaterial({
+        map: makeCrispLgLogoTex(st.src, st.label),
+        transparent: true, alphaTest: 0.08
       });
-      var m = new T.Mesh(new T.PlaneGeometry(sw, sh), mat);
-      var lx = ((st.x / 100) - 0.5) * (W - 0.50);
-      var ly = (0.5 - (st.y / 100)) * (H - 0.56);
+      var m = new T.Mesh(new T.PlaneGeometry(st.s, st.s), mat);
+      var lx = ((st.x / 100) - 0.5) * (W - 0.56);
+      var ly = (0.5 - (st.y / 100)) * (H - 0.58);
       m.position.set(lx, ly, 0.156 + idx * 0.0024);
       m.rotation.z = -(st.rot || 0) * Math.PI / 180;
       stickerGroup.add(m);
@@ -1355,11 +1311,13 @@
     }
 
     function switchTicket(delta) {
-      if (trips.length <= 1) return;
-      state.ticketIdx = (state.ticketIdx + delta + trips.length) % trips.length;
+      var live = getTrips();
+      if (live.length <= 1) return;
+      state.trips = live;
+      state.ticketIdx = (state.ticketIdx + delta + live.length) % live.length;
       state.ticketFlip = Math.PI * 2;
       state.compassSpin = Math.PI * 2;
-      drawBoardingPass(ticketCanvas, trips[state.ticketIdx]);
+      drawBoardingPass(ticketCanvas, live[state.ticketIdx]);
       ticketTex.needsUpdate = true;
       if (state.ticketPopOpen) renderTicketPopover(state);
       sfx("flap");
@@ -1515,23 +1473,40 @@
       });
     }
 
-    // Ticket Popover events (close popover cleanly before opening modals)
+    // Ticket Popover events — let data-calc/data-info/data-visa bubble natively to app.js, with direct fallback!
     if (state.ticketPop) {
       bind(state.ticketPop, "pointerdown", function (e) { e.stopPropagation(); });
       bind(state.ticketPop, "click", function (e) {
-        e.stopPropagation();
-        var b = e.target.closest("[data-tp]");
-        if (!b) return;
-        var act = b.dataset.tp, ev = trips[state.ticketIdx];
-        if (act === "close") { state.ticketPopOpen = false; state.ticketPop.hidden = true; }
-        else if (act === "prev") switchTicket(-1);
-        else if (act === "next") switchTicket(1);
-        else if (act === "calc" && ev && UI.openCalc) { state.ticketPopOpen = false; state.ticketPop.hidden = true; UI.openCalc(ev.id); }
-        else if (act === "info" && ev && UI.openInfo) { state.ticketPopOpen = false; state.ticketPop.hidden = true; UI.openInfo(ev.id); }
-        else if (act === "visa") {
-          state.ticketPopOpen = false; state.ticketPop.hidden = true;
-          if (ev && UI.openVisa) UI.openVisa(ev.id);
-          else location.hash = "#/guide";
+        var navBtn = e.target.closest("[data-tp]");
+        if (navBtn) {
+          e.stopPropagation();
+          var act = navBtn.dataset.tp;
+          if (act === "close") { state.ticketPopOpen = false; state.ticketPop.hidden = true; }
+          else if (act === "prev") switchTicket(-1);
+          else if (act === "next") switchTicket(1);
+          return;
+        }
+        var actBtn = e.target.closest("[data-tp-action]");
+        if (actBtn) {
+          var kind = actBtn.dataset.tpAction;
+          var evId = actBtn.dataset.calc || actBtn.dataset.info || actBtn.dataset.visa || "";
+          state.ticketPopOpen = false;
+          state.ticketPop.hidden = true;
+          // Do NOT stopPropagation so app.js global [data-calc]/[data-info]/[data-visa] handles it natively!
+          // Safety fallback in case a dialog did not open synchronously:
+          setTimeout(function () {
+            var dlgEl = document.getElementById("dlg");
+            var vsdEl = document.getElementById("vsd");
+            if (kind === "calc" && !(dlgEl && dlgEl.open)) {
+              if (window.ESTIEM_UI && window.ESTIEM_UI.openCalc) window.ESTIEM_UI.openCalc(evId);
+              if (!(dlgEl && dlgEl.open)) location.hash = "#/travel";
+            } else if (kind === "info" && !(dlgEl && dlgEl.open)) {
+              if (window.ESTIEM_UI && window.ESTIEM_UI.openInfo) window.ESTIEM_UI.openInfo(evId);
+              if (!(dlgEl && dlgEl.open)) location.hash = "#/travel";
+            } else if (kind === "visa" && !(vsdEl && vsdEl.open)) {
+              if (window.ESTIEM_UI && window.ESTIEM_UI.openVisa) window.ESTIEM_UI.openVisa(evId);
+            }
+          }, 0);
         }
       });
     }

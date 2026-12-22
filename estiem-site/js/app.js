@@ -2596,7 +2596,7 @@ function visaHtml(ev) {
 }
 function openVisa(evId) {
   var d = document.getElementById("vsd");
-  var ev = S.events.filter(function (x) { return x.id === evId; })[0];
+  var ev = S.events.filter(function (x) { return x.id === evId || (x.portalId != null && String(x.portalId) === String(evId)); })[0];
   var city = ev && ev.city ? S.cities[ev.city] : null;
   if (ev && city && S.visa && S.visa.countries[city.country.en] && d) {
     d.innerHTML = visaHtml(ev);
@@ -3221,7 +3221,7 @@ function initialTrip(ev,city){
   return st;
 }
 function openCalc(id,recall=false) {
-  var ev = S.events.filter(function (e) { return e.id === id; })[0];
+  var ev = S.events.filter(function (e) { return e.id === id || (e.portalId != null && String(e.portalId) === String(id)); })[0];
   if (!ev || !ev.city) return;
   var city = S.cities[ev.city];
   if (!city || !S.cityRoutes[city.key]) return;
@@ -3544,7 +3544,7 @@ dlg.addEventListener('keydown',function(e){
   next.focus();selectPhoto(next);
 });
 function openInfo(id) {
-  var ev = S.events.find(function (e) { return e.id === id; });
+  var ev = S.events.find(function (e) { return e.id === id || (e.portalId != null && String(e.portalId) === String(id)); });
   if (!ev) return;
   var city = ev.city ? S.cities[ev.city] : null, hasRoute = !!(city && S.cityRoutes[city.key]);
   infoId = id; st = null;
