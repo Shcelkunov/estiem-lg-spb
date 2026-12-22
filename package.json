@@ -1,0 +1,20 @@
+{
+  "name": "estiem-lg-spb-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ESTIEM Local Group Saint Petersburg web portal, travel calculator, schedule and guide.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node estiem-tools/preview.mjs",
+    "start": "node estiem-tools/preview.mjs --open",
+    "test": "node server/check.mjs",
+    "update:events": "node estiem-tools/update-events.mjs",
+    "update:ics": "node estiem-tools/make_ics.js",
+    "update:media": "python3 estiem-tools/add_local_media.py",
+    "update:telegram": "python3 estiem-tools/update_media.py",
+    "build:single": "python3 estiem-tools/build_single.py",
+    "connect:aviasales": "node estiem-tools/connect.mjs"
+  }
+}

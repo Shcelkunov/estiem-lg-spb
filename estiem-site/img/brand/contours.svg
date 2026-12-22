@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 500" fill="none" stroke="#60aa89" stroke-width="1.25">
+  <defs>
+    <path id="line" d="M-90 140 C125 445 263 -60 466 156 S719 230 870 4L1050 -272"/>
+    <g id="bundle">
+      <use xlink:href="#line"/>
+      <use xlink:href="#line" x="-4" y="10"/>
+      <use xlink:href="#line" x="-8" y="20"/>
+      <use xlink:href="#line" x="-12" y="30"/>
+      <use xlink:href="#line" x="-16" y="40"/>
+      <use xlink:href="#line" x="-20" y="50"/>
+    </g>
+  </defs>
+  <use xlink:href="#bundle" x="48" y="-120"/>
+  <use xlink:href="#bundle" x="24" y="-60"/>
+  <use xlink:href="#bundle"/>
+  <use xlink:href="#bundle" x="-24" y="60"/>
+  <use xlink:href="#bundle" x="-48" y="120"/>
+  <use xlink:href="#bundle" x="-72" y="180"/>
+  <use xlink:href="#bundle" x="-96" y="240"/>
+  <use xlink:href="#bundle" x="-120" y="300"/>
+  <use xlink:href="#bundle" x="-144" y="360"/>
+  <use xlink:href="#bundle" x="-168" y="420"/>
+  <use xlink:href="#bundle" x="-192" y="480"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 250" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="week" fill="#c3e6d6">
+      <rect x="0" width="21" height="18" rx="4"/><rect x="32" width="21" height="18" rx="4"/>
+      <rect x="64" width="21" height="18" rx="4"/><rect x="96" width="21" height="18" rx="4"/>
+      <rect x="128" width="21" height="18" rx="4"/>
+    </g>
+  </defs>
+  <g transform="translate(63 37) rotate(-10 100 92)" stroke="#153e33" stroke-width="3.5">
+    <rect x="-3" y="7" width="202" height="175" rx="17" fill="#91cdb6" stroke="#fff" stroke-width="15"/>
+    <rect x="-3" y="9" width="202" height="175" rx="17" fill="#91cdb6"/>
+    <rect width="200" height="174" rx="16" fill="#fffdf4"/>
+    <path d="M0 45V16A16 16 0 0 1 16 0H184A16 16 0 0 1 200 16V45Z" fill="#247354"/>
+    <g stroke="#143e30" stroke-width="13"><path d="M40 -9V19M100 -9V19M160 -9V19"/></g>
+    <path d="M40 -9V19M100 -9V19M160 -9V19" stroke="#ffcd5b" stroke-width="7"/>
+    <g stroke="none">
+      <use xlink:href="#week" x="25" y="66"/><use xlink:href="#week" x="25" y="99"/><use xlink:href="#week" x="25" y="132"/>
+      <rect x="121" y="66" width="21" height="18" rx="4" fill="#ffca59"/>
+      <rect x="57" y="99" width="21" height="18" rx="4" fill="#ff9e79"/>
+      <rect x="89" y="132" width="21" height="18" rx="4" fill="#267154"/>
+    </g>
+    <path d="M74 92C43 86 34 127 66 126C101 125 92 86 62 92" stroke="#e95e32" stroke-width="4"/>
+  </g>
+  <g transform="translate(261 172) rotate(9)">
+    <circle r="48" fill="#fff"/>
+    <circle r="41" fill="#cdf47c" stroke="#113c2c" stroke-width="3.5"/>
+    <path d="M-20 0L-5 15 22-14" stroke="#113c2c" stroke-width="9"/>
+  </g>
+  <path d="M293 34Q295 57 318 59Q295 61 293 84Q291 61 268 59Q291 57 293 34ZM39 99Q40 114 55 115Q40 116 39 131Q38 116 23 115Q38 114 39 99Z" fill="#ffb33f" stroke="#fff" stroke-width="4"/>
+</svg>

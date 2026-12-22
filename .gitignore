@@ -1,0 +1,9 @@
+.DS_Store
+**/.DS_Store
+*.tmp
+node_modules/
+.netlify/
+.env
+.env.*
+estiem-lg-spb.html
+sources/
