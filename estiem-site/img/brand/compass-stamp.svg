@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tilted ESTIEM passport stamp ring -->
+  <g transform="translate(90 90) rotate(-11)">
+    <circle r="70" fill="#fffef7" opacity=".95"/>
+    <circle r="63" fill="#c2efd9" stroke="#123f30" stroke-width="3.6"/>
+    <circle r="52" stroke="#247354" stroke-width="2" stroke-dasharray="5 6"/>
+    <!-- Globe meridians inside -->
+    <circle r="34" fill="#fffdf4" stroke="#123f30" stroke-width="3"/>
+    <ellipse rx="16" ry="34" stroke="#247354" stroke-width="2.2"/>
+    <path d="M-34 0 H34 M-29 -16 Q0 -8 29 -16 M-29 16 Q0 8 29 16" stroke="#247354" stroke-width="2"/>
+    <!-- Paper plane flying across -->
+    <g transform="translate(22 -24) rotate(-25)">
+      <path d="M22 0 L-16 -12 L-8 0 L-16 12 Z" fill="#cdf47c" stroke="#123f30" stroke-width="3"/>
+      <path d="M-8 0 H18" stroke="#123f30" stroke-width="2.4"/>
+    </g>
+    <!-- Origin pin dot -->
+    <circle cx="-26" cy="24" r="6" fill="#ff835c" stroke="#123f30" stroke-width="2.6"/>
+  </g>
+  <!-- Sparkles -->
+  <path fill="#ffc051" stroke="#fffef7" stroke-width="3.2" d="M28 34 Q29.5 47 42 48 Q29.5 49 28 62 Q26.5 49 14 48 Q26.5 47 28 34 Z M152 126 Q153 136 163 137 Q153 138 152 148 Q151 138 141 137 Q151 136 152 126 Z"/>
+</svg>

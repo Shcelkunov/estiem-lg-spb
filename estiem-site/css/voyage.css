@@ -455,17 +455,17 @@ body.dark #view .fieldKit details{border-color:#436155}
 }
 body.dark .clubGuide { --guide-bg: #132620; --guide-ink: #f4f4e9; --guide-rule: #4a6256; }
 .guideCover, .guideContents { width: min(1220px, calc(100% - 56px)); margin-inline: auto; }
-.guideCover { display: grid; grid-template-columns: 1.03fr .97fr; border-radius: 22px; overflow: hidden; isolation: isolate; background: #deef87; color: #142b24; }
-.guideCoverCopy { padding: clamp(24px, 5vw, 76px); align-self: center; }
-.guideCoverCopy > p:first-child { font-weight: 750; letter-spacing: .1em; font-size: 12px; margin: 0 0 20px; }
+.guideCover { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); border-radius: 22px; overflow: hidden; isolation: isolate; background: #deef87; color: #142b24; }
+.guideCoverCopy { padding: clamp(24px, 4.2vw, 60px); align-self: center; min-width: 0; }
+.guideCoverCopy > p:first-child { font-weight: 750; letter-spacing: .1em; font-size: 12px; margin: 0 0 18px; }
 body #view:not(.pg-home) .clubGuide .guideCover h1 {
-  font: 790 clamp(43px, 7.2vw, 102px)/.97 "Unbounded", system-ui, sans-serif !important;
-  letter-spacing: -.09em; margin: 0 0 22px; color: #142b24;
+  font: 790 clamp(40px, 5.8vw, 84px)/.98 "Unbounded", system-ui, sans-serif !important;
+  letter-spacing: -.07em; margin: 0 0 20px; color: #142b24;
 }
-.guideCoverCopy > p:not(:first-child) { max-width: 27ch; font-size: clamp(17px, 2vw, 23px); line-height: 1.37; }
+.guideCoverCopy > p:not(:first-child) { max-width: 28ch; font-size: clamp(17px, 1.9vw, 22px); line-height: 1.38; }
 .guideCoverCopy a { display: inline-block; border-radius: 30px; background: #143b2e; color: #fff; text-decoration: none; padding: 11px 18px; margin-top: 18px; font-weight: 750; }
-.guideCover figure { position: relative; display: grid; align-content: stretch; margin: 0; background: #21453b; min-width: 0; }
-.guideCover figure img { width: 100%; height: 100%; min-height: 400px; max-height: 505px; display: block; object-fit: cover; object-position: 50% 45%; }
+.guideCover figure { position: relative; display: block; margin: 0 !important; background: #143b2e; min-width: 0; width: 100%; height: 100%; overflow: hidden; }
+.guideCover figure img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 40%; }
 .guideCover figcaption { position: absolute; bottom: 18px; left: 18px; font-size: 11px; font-weight: 750; letter-spacing: .12em; padding: 8px 11px; background: #183b30; border-radius: 30px; color: white; }
 .guideWayfinding { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 clamp(45px, 6vw, 88px); }
 .guideWayfinding a,.guideLinks a { border: 1px solid var(--guide-rule); border-radius: 30px; color: var(--guide-ink); text-decoration: none; padding: 10px 16px; font-weight: 700; }
@@ -508,7 +508,8 @@ body #view:not(.pg-home) .clubGuide :is(.guideSectionHead,.guideQuestions) h2 {
 @media (max-width: 760px) {
  .guideCover,.guideContents { width: calc(100% - 28px); }
  .guideCover,.guideFormats,.guideLocal,.guideQuestions { grid-template-columns: minmax(0,1fr); }
- .guideCover figure img { min-height: 0; height: 285px; object-position: 50% 43%; }
+ .guideCover figure { min-height: 285px; }
+ .guideCover figure img { object-position: 50% 42%; }
  .guideCoverCopy { padding: 26px 22px; }
  body #view:not(.pg-home) .clubGuide .guideCover h1 { font-size: clamp(36px, 10.5vw, 56px) !important; }
  .guideWayfinding { gap: 6px; }
@@ -555,3 +556,28 @@ body #view:not(.pg-home) .clubGuide :is(.guideSectionHead,.guideQuestions) h2 {
 #view .stickerCatalogGrid a { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 10px 6px; color: inherit; text-align: center; text-decoration: none; font-size: 14px; overflow-wrap: anywhere; }
 #view .stickerCatalogGrid a:hover { text-decoration: underline; text-underline-offset: 3px; }
 #view .stickerCatalogGrid img { transform: none; }
+
+/* Dark mode polish for Travel filter chips, Schedule ribbons & Guide cards */
+body.dark #view .voy .filters .fchip{background:#182621!important;color:#dceae3!important;border-color:#2e433a!important}
+body.dark #view .voy .filters .fchip:hover{border-color:#68b891!important}
+body.dark #view .voy .filters .fchip[aria-pressed=true]{background:#c8f38b!important;color:#113121!important;border-color:transparent!important}
+body.dark .tone0{--tone:#a3f0c7;--wash:#16382b;--dot:#4ad18e}
+body.dark .tone1{--tone:#b5d3ff;--wash:#182a47;--dot:#669df2}
+body.dark .tone2{--tone:#dec7ff;--wash:#2c2042;--dot:#b38ef0}
+body.dark .tone3{--tone:#ffc4a3;--wash:#422316;--dot:#f07f48}
+body.dark .weekRow button.ribbon:hover,body.dark .weekRow button.ribbon:focus-visible{background:var(--dot);color:#0b1f16}
+body.dark .dateBox.selected span,body.dark .dateBox:enabled:hover span{background:#c8f38b;color:#113121}
+body.dark .vdock a.active{background:#1d4234;color:#c8f38b}
+
+/* Single-line balanced card buttons & portal vector card */
+#view .voy .ev .ev-actions .btn{white-space:nowrap}
+.portal-note{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.portal-stamp{width:118px;height:118px;flex:none;display:block;filter:drop-shadow(0 8px 12px rgba(10,36,24,.18))}
+@media(max-width:600px){.portal-note{flex-direction:column;align-items:flex-start}.portal-stamp{width:92px;height:92px}}
+
+/* Guide format cards: clean framing for vector illustrations & official logos */
+.guideFormats .guideStory{grid-template-columns:minmax(0,1fr) 128px;gap:18px}
+.guideFormats img{width:124px;height:124px;max-height:124px;object-fit:contain;justify-self:center}
+.guideFormats img[src$=".png"]{background:rgba(255,255,255,.78);padding:14px;border-radius:16px;height:auto;max-height:108px;box-shadow:0 6px 16px rgba(16,44,32,.08)}
+@media(max-width:760px){.guideFormats .guideStory{grid-template-columns:minmax(0,1fr) 92px;gap:14px}.guideFormats img{width:88px;height:88px}}
+

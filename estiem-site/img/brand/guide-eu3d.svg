@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Sticker halo -->
+  <g transform="translate(90 92) rotate(-7)">
+    <!-- Boarding pass -->
+    <rect x="-66" y="-44" width="132" height="86" rx="16" fill="#fffdf4" stroke="#fffef7" stroke-width="11"/>
+    <rect x="-66" y="-44" width="132" height="86" rx="16" fill="#fffdf4" stroke="#123f30" stroke-width="3.5"/>
+    <path d="M-66 -16 H66" stroke="#123f30" stroke-width="3.2"/>
+    <path d="M-66 -16 V-28 A16 16 0 0 1 -50 -44 H50 A16 16 0 0 1 66 -28 V-16 Z" fill="#247354" stroke="#123f30" stroke-width="3.5"/>
+    <!-- Perforation -->
+    <path d="M22 -14 V40" stroke="#123f30" stroke-width="2.5" stroke-dasharray="5 6"/>
+    <!-- Route dots & mini plane -->
+    <circle cx="-46" cy="12" r="5" fill="#ff835c" stroke="#123f30" stroke-width="2.5"/>
+    <path d="M-38 12 H6" stroke="#123f30" stroke-width="2.5" stroke-dasharray="4 5"/>
+    <circle cx="10" cy="12" r="5" fill="#cdf47c" stroke="#123f30" stroke-width="2.5"/>
+    <rect x="-50" y="24" width="52" height="6" rx="3" fill="#91cdb6"/>
+    <!-- Barcode stub -->
+    <g stroke="#123f30" stroke-width="2.6">
+      <line x1="34" y1="-2" x2="34" y2="28"/>
+      <line x1="42" y1="-2" x2="42" y2="28"/>
+      <line x1="48" y1="-2" x2="48" y2="28"/>
+      <line x1="56" y1="-2" x2="56" y2="28"/>
+    </g>
+    <!-- Header dots -->
+    <circle cx="-46" cy="-30" r="4" fill="#cdf47c"/>
+    <circle cx="-33" cy="-30" r="4" fill="#ffc051"/>
+  </g>
+  <!-- Compass badge bottom-right -->
+  <g transform="translate(132 132) rotate(10)">
+    <circle r="32" fill="#fffef7"/>
+    <circle r="27" fill="#cdf47c" stroke="#123f30" stroke-width="3.2"/>
+    <polygon points="0,-16 7,0 0,16 -7,0" fill="#123f30"/>
+    <polygon points="0,-16 7,0 0,0 -7,0" fill="#ff835c"/>
+    <circle r="3.5" fill="#fffdf4"/>
+  </g>
+  <!-- Gold sparkle -->
+  <path fill="#ffc051" stroke="#fffef7" stroke-width="3.5" d="M32 24 Q33.5 40 50 42 Q33.5 44 32 60 Q30.5 44 14 42 Q30.5 40 32 24 Z"/>
+</svg>

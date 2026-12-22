@@ -64,7 +64,28 @@ function fmtRange(a, b) {
 
 /* ---------- страницы ---------- */
 var galPick = null;
-function allPhotos() { return ((window.MEDIA && window.MEDIA.photos) || []).concat(S.gallery || []); }
+var FALLBACK_GALLERY = [
+  { src: "img/gallery/flags-istanbul.jpg", cap: { ru: "Встреча с флагами ESTIEM", en: "Gathering with ESTIEM flags" } },
+  { src: "img/team-flag.jpg", cap: { ru: "Команда LG Saint Petersburg", en: "LG Saint Petersburg team" } },
+  { src: "img/guide/group1.jpg", cap: { ru: "Встреча группы в СПбГЭУ", en: "Local group meeting at SPbSUE" } },
+  { src: "img/guide/group2.jpg", cap: { ru: "Флаг петербургской группы", en: "Flag of LG Saint Petersburg" } },
+  { src: "img/spb/gull.jpg", cap: { ru: "Санкт-Петербург", en: "Saint Petersburg" } },
+  { src: "img/spb/isaac.jpg", cap: { ru: "Исаакиевский собор", en: "Saint Isaac’s Cathedral" } }
+];
+function allPhotos() {
+  var capBySrc = {};
+  FALLBACK_GALLERY.forEach(function (g) { capBySrc[g.src] = g.cap; });
+  var list = ((window.MEDIA && window.MEDIA.photos) || []).concat(S.gallery || []).map(function (g) {
+    return g && !g.cap && capBySrc[g.src] ? Object.assign({}, g, { cap: capBySrc[g.src] }) : g;
+  });
+  if (list.length >= 3) return list;
+  var seen = {};
+  return list.concat(FALLBACK_GALLERY).filter(function (g) {
+    if (!g || !g.src || seen[g.src]) return false;
+    seen[g.src] = 1;
+    return true;
+  });
+}
 function pickPhotos(force) {
   if (galPick && !force) return galPick;
   var pool = allPhotos().slice(), i, j, t;
@@ -218,8 +239,17 @@ function bbJoin() {
     '<div class="bj-soc"><span>' + esc(L({ ru: "Наши соцсети", en: "Our socials" })) + '</span><div class="soc-row">' + soc + '</div></div></div></div></section>';
 }
 function bbMoments() {
-  var ph = (window.MEDIA && window.MEDIA.photos) || [], cap = [{ ru: "Фото поездки", en: "Trip photo" }, { ru: "Наша команда", en: "Our team" }, { ru: "Мероприятие", en: "Event" }];
-  var slot = function (i, c) { var g = ph[i + 1]; return '<figure class="bb-sl s' + i + (g ? "" : " empty") + '">' + (g ? '<img src="' + esc(g.src) + '" alt="" loading="lazy">' : '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(L(c)) + '</span>') + '<figcaption>' + esc(L(c)) + '</figcaption></figure>'; };
+  var raw = (window.MEDIA && window.MEDIA.photos) || [];
+  var fallback = [
+    { src: "img/gallery/flags-istanbul.jpg" },
+    { src: "img/team-flag.jpg" },
+    { src: "img/guide/group1.jpg" }
+  ];
+  var cap = [{ ru: "Фото поездки", en: "Trip photo" }, { ru: "Наша команда", en: "Our team" }, { ru: "Мероприятие", en: "Event" }];
+  var slot = function (i, c) {
+    var g = raw[i + 1] || fallback[i];
+    return '<figure class="bb-sl s' + i + (g ? "" : " empty") + '">' + (g ? '<img src="' + esc(g.src) + '" alt="' + esc(L(c)) + '" loading="lazy">' : '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(L(c)) + '</span>') + '<figcaption>' + esc(L(c)) + '</figcaption></figure>';
+  };
   return '<section class="blk bb-mo"><div class="wrap"><h2>' + esc(L({ ru: "Живые моменты", en: "Live moments" })) + '</h2><div class="bb-mg">' + cap.map(function (c, i) { return slot(i, c); }).join("") + '</div></div></section>';
 }
 
@@ -228,8 +258,7 @@ function pageHome() {
   var gal = pics.length ? pics.map(function (g) {
     var cap = photoCap(g);
     return '<figure><div class="ph" data-src="' + esc(g.src) + '" data-cap="' + esc(cap) + '" style="--tint:#2b6150">' +
-      '<span class="ph-label">' + esc(tr("gal_ph")) + '</span>' +
-      '<img src="' + esc(g.src) + '" alt="' + esc(cap) + '" loading="lazy" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()"></div>' +
+      '<img src="' + esc(g.src) + '" alt="' + esc(cap) + '" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()"></div>' +
       '<figcaption>' + (cap ? esc(cap) : "&nbsp;") + '</figcaption></figure>';
   }).join("") : [1, 2, 3, 4, 5, 6].map(function () {
     return '<figure><div class="ph" style="--tint:#2b6150"><span class="ph-label">' + esc(tr("gal_ph")) + '</span></div><figcaption>&nbsp;</figcaption></figure>';
@@ -262,8 +291,8 @@ function pageHome() {
     '<div class="stat"><b class="num" data-to="10000" data-plain="0" data-suffix="+">0</b><span>' + esc(tr("st_students")) + '</span></div>' +
   '</div><p class="note" style="margin-top:10px">' + esc(tr("net_src")) + '</p></div></section>' +
 
-  '<section class="blk"><div class="wrap"><div class="cta"><div><h2>' + esc(tr("partner_h")) + '</h2><p>' + esc(tr("partner_p")) + '</p></div>' +
-    '<a class="btn pri" href="#/partners">' + esc(tr("partner_btn")) + '</a></div></div></section>' + networkBlock() + '</div>';
+  '<section class="blk"><div class="wrap"><div class="cta cta-art"><div><h2>' + esc(tr("partner_h")) + '</h2><p>' + esc(tr("partner_p")) + '</p><a class="btn pri" style="margin-top:18px" href="#/partners">' + esc(tr("partner_btn")) + '</a></div>' +
+    '<img class="cta-svg" src="img/brand/spb-bridges.svg" alt=""></div></div></section>' + networkBlock() + '</div>';
 }
 
 /* ---------- карта сети ESTIEM ---------- */
@@ -316,9 +345,11 @@ async function wikiArt(container,slug,isCover=false){
    const urls=[data.thumbnail?.source,data.originalimage?.source].filter(safe);
    if(!urls.length)return;
    const source=new URL(urls[0]),name=source.pathname.split("/").at(source.pathname.includes("/thumb/")?-2:-1);
-   if(isCover&&!/passport|pasaport|paszport|passi|paspoort|pasoš|pasos|pass|паспорт/i.test(decodeURIComponent(name)))return;
+   const decoded=decodeURIComponent(name);
+   if(isCover&&!/passport|pasaport|paszport|passi|paspoort|pasoš|pasos|pass|паспорт/i.test(decoded))return;
+   if(!isCover&&/\.svg$|flag|lippu|dimos_|coat|crest|arms|wappen|seal|map|locator|logo|montage|collage/i.test(decoded))return;
    const img=new Image();img.alt=slug;img.className=isCover?"pc-ph":"lgScape";
-   const preview="https://upload.wikimedia.org"+source.pathname.replace(/\/\d+px-/,"/960px-");
+   const preview=source.origin+source.pathname.replace(/\/\d+px-/,"/960px-");
    let loaded=false;
    for(const u of [...new Set(isCover?[urls.at(-1),preview,urls[0]]:[preview,urls[0],urls.at(-1)])]){
      img.src=u;
@@ -338,23 +369,24 @@ async function wikiArt(container,slug,isCover=false){
 }
 function groupExtras(q){
  const key=q.en.split("-")[0];
- const slug=({Auvergne:"Clermont-Ferrand",Calabria:"Rende",Minho:"Braga",Aveiro:"Aveiro, Portugal",Groningen:"Groningen (city)",İzmir:"Izmir",Cartagena:"Cartagena, Spain",Zurich:"Zürich"})[key]||key;
+ const slug=({Auvergne:"Clermont-Ferrand",Calabria:"Rende",Minho:"Braga",Aveiro:"Aveiro, Portugal",Groningen:"Groningen (city)",İzmir:"Izmir",Cartagena:"Cartagena, Spain",Zurich:"Zürich",Tampere:"Tammerkoski",Vaasa:"Replot Bridge",Piraeus:"Port of Piraeus",Oulu:"Oulu Cathedral"})[key]||key;
  const scene=$(".lgScene",dlg);
  const cityPhotos={
-   Aveiro:["aveiro","Canal_Central_de_Aveiro_em_Setembro_2025_-_Foto_07.jpg",bi("Центральный канал","Canal Central"),"Threeohsix / CC BY-SA 4.0"],
-   Porto:["porto","Porto.Ribeira01.jpg",bi("Набережная Рибейра","Ribeira waterfront"),"Georges Jansoone / CC BY-SA 3.0"],
-   Tallinn:["tallinn","Tallinn,_Toompea_Castle_-_panoramio.jpg",bi("Замок Тоомпеа","Toompea Castle"),"Carlo Pelagalli / CC BY-SA 3.0"]
+   Aveiro:["img/groups/aveiro.webp","Canal_Central_de_Aveiro_em_Setembro_2025_-_Foto_07.jpg",bi("Центральный канал","Canal Central"),"Threeohsix / CC BY-SA 4.0"],
+   Porto:["img/groups/porto.webp","Porto.Ribeira01.jpg",bi("Набережная Рибейра","Ribeira waterfront"),"Georges Jansoone / CC BY-SA 3.0"],
+   Tallinn:["img/groups/tallinn.webp","Tallinn,_Toompea_Castle_-_panoramio.jpg",bi("Замок Тоомпеа","Toompea Castle"),"Carlo Pelagalli / CC BY-SA 3.0"],
+   Famagusta:["img/lg/famagusta.jpg","Lala_Mustafa_Pasha_Mosque_Famagusta.jpg",bi("Старый город Фамагусты","Famagusta Old Town"),"ESTIEM LG SPb"]
  };
  const photo=cityPhotos[key];
  if(photo){
    const name=esc(photo[2]), source="https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(photo[1]);
-   scene.innerHTML='<img class="lgScape" src="img/groups/'+photo[0]+'.webp" alt="'+name+'"><a href="'+source+'" target="_blank" rel="noopener">'+name+' · '+esc(photo[3])+' ↗</a>';
+   scene.innerHTML='<img class="lgScape" src="'+photo[0]+'" alt="'+name+'"><a href="'+source+'" target="_blank" rel="noopener">'+name+' · '+esc(photo[3])+' ↗</a>';
  }else wikiArt(scene,slug);
  weather($(".outlook",dlg),q);
 }
 function coverArt(){
  const names={es:"Spanish",be:"Belgian",hr:"Croatian",bg:"Bulgarian",cy:"Northern Cypriot",ee:"Estonian",gr:"Greek",hu:"Hungarian",mk:"Macedonian",nl:"Dutch",pl:"Polish",ro:"Romanian",ua:"Ukrainian"};
- const nodes=document.querySelectorAll('.pc[data-cover],.pc[data-c="es"],.pc[data-c="hr"]');
+ const nodes=document.querySelectorAll('.pc[data-cover]');
  if(!nodes.length)return;
  const io=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting} of entries)if(isIntersecting){
@@ -1592,8 +1624,9 @@ function pageTravel() {
     return '<button type="button" class="fchip" data-tag="' + t + '" aria-pressed="' + (evTag === t) + '">' + esc(tr("tag_" + t)) + ' <em>' + n + '</em></button>';
   }).join("") : "");
   return voyagePage(shown,chips) +
-    '<div class="card" style="margin-top:26px"><h3>' + esc(tr("t_note_h")) + '</h3><p>' + esc(tr("t_note")) + ' <span id="portal-date">'+esc(feedDate())+'</span>.</p>' +
-    '<p style="margin-top:12px"><a class="btn line" href="https://my.estiem.org/events" target="_blank" rel="noopener">' + esc(tr("t_portal")) + '</a></p></div></div></section></div>';
+    '<div class="card portal-note" style="margin-top:26px"><div><h3>' + esc(tr("t_note_h")) + '</h3><p>' + esc(tr("t_note")) + ' <span id="portal-date">'+esc(feedDate().replace(/\.$/, ""))+'</span>.</p>' +
+    '<p style="margin-top:12px"><a class="btn line" href="https://my.estiem.org/events" target="_blank" rel="noopener">' + esc(tr("t_portal")) + '</a></p></div>' +
+    '<img class="portal-stamp" src="img/brand/compass-stamp.svg" alt=""></div></div></section></div>';
 }
 
 function pageCommittees() {
@@ -2075,8 +2108,8 @@ function pageGuide() {
 }
 function formatGuide() {
   const formats = [
-    ["Europe3D", bi("Страна за несколько дней", "A country in a few days"), bi("Если хочется понять, как живёт страна, ищи Europe3D. Программа связывает политику, экономику и культуру. До поездки придумай один вопрос, который захочешь задать местным ребятам.", "Pick Europe3D to explore the politics, economics and culture of a country. Bring one question you would like to ask the hosts."), "turquoise", "img/guide/fx/tickets.webp"],
-    ["LG Exchange", bi("В гости к другой локалке", "Visit another group"), bi("Две локалки договариваются об обмене и по очереди принимают друг друга. Спроси своего Local Responsible о партнёрах на этот сезон. Можно начать с помощи в приёме гостей в Петербурге.", "Two local groups arrange a reciprocal exchange. Ask your Local Responsible about this season’s partners. You can start by helping host visitors in St Petersburg."), "lilac", "img/guide/fx/globe.webp"],
+    ["Europe3D", bi("Страна за несколько дней", "A country in a few days"), bi("Если хочется понять, как живёт страна, ищи Europe3D. Программа связывает политику, экономику и культуру. До поездки придумай один вопрос, который захочешь задать местным ребятам.", "Pick Europe3D to explore the politics, economics and culture of a country. Bring one question you would like to ask the hosts."), "turquoise", "img/brand/guide-eu3d.svg"],
+    ["LG Exchange", bi("В гости к другой локалке", "Visit another group"), bi("Две локалки договариваются об обмене и по очереди принимают друг друга. Спроси своего Local Responsible о партнёрах на этот сезон. Можно начать с помощи в приёме гостей в Петербурге.", "Two local groups arrange a reciprocal exchange. Ask your Local Responsible about this season’s partners. You can start by helping host visitors in St Petersburg."), "lilac", "img/brand/guide-lgx.svg"],
     ["TIMES", bi("Разобрать бизнес-кейс в команде", "Solve a case as a team"), bi("На локальном этапе команды предлагают решение и защищают его перед жюри. На тренировке разделите время между разбором проблемы, расчётами и репетицией выступления.", "At the local qualification, teams solve a case and present to a jury. Split practice time between analysing the problem, checking the numbers and rehearsing."), "peach", "img/guide/times.png"],
     ["Lean Six Sigma", bi("Поработать над реальным процессом", "Improve a real process"), bi("Курс посвящён тому, как уменьшать потери и разброс в процессах. Для сертификата Green Belt ESTIEM указывает очное мероприятие и применение навыков в реальном проекте.", "Learn to reduce waste and variation in a process. For the Green Belt certificate, ESTIEM lists an in-person event and a real project."), "lemon", "img/guide/lss.png"]
   ];
@@ -2116,14 +2149,22 @@ function initEditorialGuide() {
 
 function classicPassports(){
   var arrow = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var PPI = { at: "passports/at.webp", be: "passports/be.webp", fr: "passports/fr.webp", az: "passports/az.webp", de: "passports/de.webp", fi: "passports/fi.webp", ba: "passports/ba.webp", no: "passports/no.webp", hr: "passports/hr.webp", se: "passports/se.webp", ru: "passports/ru.webp", es: "passports/es.webp", it: "passports/it.webp", ch: "passports/ch.webp", rs: "passports/rs.webp", tr: "passports/tr.webp", pt: "passports/pt.webp", mk: "passports/mk.webp" };
+  var PPI = {
+    at: "passports/at.webp", az: "passports/az.webp", ba: "passports/ba.webp", be: "passports/be.webp",
+    bg: "passports/bg.webp", ch: "passports/ch.webp", cy: "passports/cy.webp", de: "passports/de.webp",
+    ee: "passports/ee.webp", es: "passports/es.webp", fi: "passports/fi.webp", fr: "passports/fr.webp",
+    gr: "passports/gr.svg",  hr: "passports/hr.webp", hu: "passports/hu.webp", it: "passports/it.webp",
+    mk: "passports/mk.webp", nl: "passports/nl.webp", no: "passports/no.webp", pl: "passports/pl.webp",
+    pt: "passports/pt.webp", ro: "passports/ro.webp", rs: "passports/rs.webp", ru: "passports/ru.webp",
+    se: "passports/se.webp", tr: "passports/tr.webp", ua: "passports/ua.webp"
+  };
   var codes = S.network.map(c=>c.c);
   for (var si = codes.length - 1; si > 0; si--) { var sj = Math.floor(Math.random() * (si + 1)), st0 = codes[si]; codes[si] = codes[sj]; codes[sj] = st0; }
   var cards = [0, 1, 2].map(function (rep) {
     return codes.map(function (c, i) {
       var nm = L(netCountry(c));
       if(!PPI[c])return `<button type="button" class="pc" data-c="${c}" data-cover aria-label="${esc(nm)}" ${rep?'tabindex="-1"':""}><span class="paperCover">${esc(nm)}<b>${lgFlag(netCountry(c).flag||c)}</b>ESTIEM<br>PASSPORT</span></button>`;
-      return '<button type="button" class="pc" data-c="' + c + '" aria-label="' + esc(nm) + '"' + (rep ? ' tabindex="-1"' : "") + '><img class="pc-ph" src="' + PPI[c] + '" alt="' + esc(nm) + '" draggable="false"' + (rep === 1 && i < 3 ? "" : ' loading="lazy"') + '></button>';
+      return '<button type="button" class="pc" data-c="' + c + '" aria-label="' + esc(nm) + '"' + (rep ? ' tabindex="-1"' : "") + '><img class="pc-ph" src="' + PPI[c] + '" alt="' + esc(nm) + '" draggable="false"' + (rep === 1 ? "" : ' loading="lazy"') + '></button>';
     }).join("");
   }).join("");
   var pass = '<section class="gx-pass"><div class="gx-pt"><small>' + esc(L({ ru: "Страны нашей сети", en: "Countries of our network" })) + '</small><h2>' + esc(L({ ru: "Листайте паспорта", en: "Swipe the passports" })) + '</h2></div>' +
@@ -2132,7 +2173,8 @@ function classicPassports(){
   pass += '<details class="passportCredits"><summary>'+bi("Источники обложек", "Cover sources")+'</summary><ul>'+
     '<li><a href="https://commons.wikimedia.org/wiki/File:Azərbaycan_Respublikası_vətəndaşının_biometrik_pasportu.png" target="_blank" rel="noopener">'+bi("Азербайджан","Azerbaijan")+'</a></li>'+
     '<li><a href="https://commons.wikimedia.org/wiki/File:North_Macedonian_passport.jpg" target="_blank" rel="noopener">'+bi("Северная Македония","North Macedonia")+'</a></li>'+
-    '<li><a href="https://commons.wikimedia.org/wiki/File:2022_Passeport_Belge.jpg" target="_blank" rel="noopener">'+bi("Бельгия · обложка выпуска 2022 года","Belgium · 2022 cover")+'</a> · Cazzy82 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li></ul></details>';
+    '<li><a href="https://commons.wikimedia.org/wiki/File:2022_Passeport_Belge.jpg" target="_blank" rel="noopener">'+bi("Бельгия · обложка выпуска 2022 года","Belgium · 2022 cover")+'</a> · Cazzy82 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>'+
+    '<li><a href="https://commons.wikimedia.org/wiki/Category:Passports_by_country" target="_blank" rel="noopener">'+bi("Остальные национальные обложки паспортов · Wikimedia Commons","Other national passport covers · Wikimedia Commons")+'</a></li></ul></details>';
   return pass;
 }
 
@@ -2140,7 +2182,7 @@ function classicRegion(){
   var G=S.guide,h="";
   h += '<section class="blk gd-sec"><div class="wrap"><h2>' + esc(tr("g_str")) + '</h2><div class="gd-grid c4">' +
     G.structure.map(function (x) { return '<div class="gd-card"><h3>' + esc(gT(x.h)) + '</h3><p>' + esc(gT(x.t)) + '</p></div>'; }).join("") + '</div>' +
-    '<div class="gd-fs"><img src="img/guide/fourseas.webp" alt="Four Seas Region" loading="lazy"><div><h3>Four Seas Region</h3><p>' + esc(tr("g_fs")) + ' ' + esc(tr("g_fs2")) + '</p><div class="gd-tags">' +
+    '<div class="gd-fs"><img src="img/guide/fourseas.webp" alt="Four Seas Region"><div><h3>Four Seas Region</h3><p>' + esc(tr("g_fs")) + ' ' + esc(tr("g_fs2")) + '</p><div class="gd-tags">' +
     G.fourLG.map(function (x, i) { return '<button type="button" class="fs-b' + (x.n === "Saint Petersburg" ? ' me' : '') + '" data-fs="' + i + '">' + esc(x.n) + '</button>'; }).join("") + '</div></div></div><div class="gd-flag"><img src="img/guide/flag-photo.jpg" alt="Four Seas Region flag" loading="lazy"></div></div></section>';
   return h.replace(/<section class="blk gd-sec"><div class="wrap"><h2>([^<]*)<\/h2>/, function (_, title) {
     return '<section class="gx-ch ac1 gx-on" id="gx1"><div class="gx-in"><header class="gx-hd"><b class="gx-no">02</b><div><small>' +
@@ -2508,7 +2550,7 @@ function wikiThumb(title) {
 function wikiMore(title) {
   var key = "wm:" + title;
   if (wikiCache[key]) return wikiCache[key];
-  var bad = /flag|coat|map|logo|locator|seal|icon|panorama|diagram|chart|montage|collage|plan|scheme|stamp|emblem|banner/i;
+  var bad = /flag|coat|map|logo|locator|seal|icon|panorama|diagram|chart|montage|collage|plan|scheme|stamp|emblem|banner|wappen|lippu|dimos|bakrorez|engraving|portrait|airport|hospital|highflyer|balloon|sertuerner/i;
   var p = fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=images&gimlimit=40&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=960&titles=" + encodeURIComponent(title))
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
@@ -2527,9 +2569,8 @@ function wikiMore(title) {
 function useWiki(el) {
   var title = el.dataset.wiki;
   if (!title) return;
-  var idx = +el.dataset.idx || 0;
   wikiThumb(title).then(function (lead) {
-    return idx > 0 ? wikiMore(title).then(function (m) { return m.length ? [m[(idx - 1) % m.length]].concat(lead) : lead; }) : lead;
+    return lead && lead.length ? lead : wikiMore(title);
   }).then(function (urls) {
     if (!urls || !urls.length) return;
     (function tryNext(n) {

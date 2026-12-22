@@ -13,11 +13,11 @@ def uri(p):
         im=Image.open(os.path.join(R,p)); im.thumbnail((320,320)); b=io.BytesIO(); im.save(b,"PNG",optimize=True); return "data:image/png;base64,"+base64.b64encode(b.getvalue()).decode()
     fp=os.path.join(R,p)
     if not os.path.isfile(fp) or os.path.getsize(fp)>400000: return None
-    t={"png":"png","jpg":"jpeg","jpeg":"jpeg","webp":"webp"}.get(p.rsplit(".",1)[-1].lower())
+    t={"png":"png","jpg":"jpeg","jpeg":"jpeg","webp":"webp","svg":"svg+xml"}.get(p.rsplit(".",1)[-1].lower())
     return t and "data:image/%s;base64,%s"%(t,base64.b64encode(open(fp,"rb").read()).decode())
 def sub(m):
     u=uri(m.group(2)); return m.group(1)+u+m.group(3) if u else m.group(0)
-h=re.sub(r'(["\'])((?:img|passports)/[\w./-]+\.(?:png|jpg|jpeg|webp))(["\'])',sub,h)
+h=re.sub(r'(["\'])((?:img|passports)/[\w./-]+\.(?:png|jpg|jpeg|webp|svg))(["\'])',sub,h)
 def auri(m):
     p=m.group(2); fp=os.path.join(R,p)
     if not os.path.isfile(fp) or os.path.getsize(fp)>6000000: return m.group(0)

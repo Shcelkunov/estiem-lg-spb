@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 600" fill="none">
+  <defs>
+    <linearGradient id="grBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6e172a"/>
+      <stop offset="55%" stop-color="#5a1121"/>
+      <stop offset="100%" stop-color="#470c19"/>
+    </linearGradient>
+    <linearGradient id="grGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f3db9d"/>
+      <stop offset="100%" stop-color="#d2ad5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="600" fill="url(#grBg)"/>
+  <rect x="0" y="0" width="22" height="600" fill="#000" opacity=".2"/>
+  <rect x="22" y="0" width="3" height="600" fill="#fff" opacity=".1"/>
+  <rect x="34" y="24" width="362" height="552" rx="10" stroke="url(#grGold)" stroke-width="1.5" opacity=".32"/>
+  <g fill="url(#grGold)" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+    <text x="218" y="92" font-size="16" letter-spacing="3.2" font-weight="600">ΕΥΡΩΠΑΪΚΗ ΕΝΩΣΗ</text>
+    <text x="218" y="130" font-size="22" letter-spacing="2.4" font-weight="700">ΕΛΛΗΝΙΚΗ</text>
+    <text x="218" y="160" font-size="22" letter-spacing="2.4" font-weight="700">ΔΗΜΟΚΡΑΤΙΑ</text>
+  </g>
+  <!-- Hellenic Republic coat of arms (shield with cross + laurel wreath) -->
+  <g transform="translate(218 292)" stroke="url(#grGold)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Laurel wreath -->
+    <path d="M-12 72 C-58 58 -82 14 -72 -38 C-66 -62 -52 -74 -34 -80" stroke-width="3.5" fill="none"/>
+    <path d="M12 72 C58 58 82 14 72 -38 C66 -62 52 -74 34 -80" stroke-width="3.5" fill="none"/>
+    <g fill="url(#grGold)" stroke="none">
+      <ellipse cx="-68" cy="34" rx="11" ry="5" transform="rotate(-38 -68 34)"/>
+      <ellipse cx="-78" cy="4" rx="11" ry="5" transform="rotate(-12 -78 4)"/>
+      <ellipse cx="-76" cy="-26" rx="11" ry="5" transform="rotate(14 -76 -26)"/>
+      <ellipse cx="-64" cy="-54" rx="10" ry="4.5" transform="rotate(36 -64 -54)"/>
+      <ellipse cx="-44" cy="-73" rx="9" ry="4" transform="rotate(56 -44 -73)"/>
+      <ellipse cx="-46" cy="58" rx="10" ry="4.5" transform="rotate(-55 -46 58)"/>
+      <ellipse cx="68" cy="34" rx="11" ry="5" transform="rotate(38 68 34)"/>
+      <ellipse cx="78" cy="4" rx="11" ry="5" transform="rotate(12 78 4)"/>
+      <ellipse cx="76" cy="-26" rx="11" ry="5" transform="rotate(-14 76 -26)"/>
+      <ellipse cx="64" cy="-54" rx="10" ry="4.5" transform="rotate(-36 64 -54)"/>
+      <ellipse cx="44" cy="-73" rx="9" ry="4" transform="rotate(-56 44 -73)"/>
+      <ellipse cx="46" cy="58" rx="10" ry="4.5" transform="rotate(55 46 58)"/>
+    </g>
+    <!-- Ribbon tie -->
+    <path d="M-20 76 Q0 64 20 76 M-12 72 L-22 86 M12 72 L22 86" stroke-width="3"/>
+    <!-- Central shield -->
+    <path d="M-40 -52 H40 V8 C40 42 18 58 0 66 C-18 58 -40 42 -40 8 Z" fill="#5a1121" stroke-width="3.8"/>
+    <path d="M-32 -44 H32 V7 C32 34 14 48 0 55 C-14 48 -32 34 -32 7 Z" stroke-width="1.4" opacity=".65"/>
+    <!-- Greek cross -->
+    <path d="M-8 -44 V-9 H-32 V9 H-8 V52 L0 56 L8 52 V9 H32 V-9 H8 V-44 Z" fill="url(#grGold)" stroke="none"/>
+  </g>
+  <g fill="url(#grGold)" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+    <text x="218" y="454" font-size="25" letter-spacing="4.2" font-weight="700">ΔΙΑΒΑΤΗΡΙΟ</text>
+    <text x="218" y="486" font-size="17" letter-spacing="4.8" opacity=".9">PASSPORT</text>
+  </g>
+  <!-- Biometric e-passport symbol -->
+  <g transform="translate(194 520)" stroke="url(#grGold)" stroke-width="2.4" fill="none">
+    <rect x="0" y="0" width="48" height="28" rx="3"/>
+    <line x1="0" y1="14" x2="15" y2="14"/>
+    <line x1="33" y1="14" x2="48" y2="14"/>
+    <circle cx="24" cy="14" r="6.5"/>
+  </g>
+</svg>

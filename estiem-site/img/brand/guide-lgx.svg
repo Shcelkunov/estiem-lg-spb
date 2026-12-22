@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Two linked European cities / LG pins with bidirectional exchange arrows -->
+  <!-- Top exchange arc -->
+  <path d="M52 58 C68 24 114 24 130 56" stroke="#fffef7" stroke-width="8"/>
+  <path d="M52 58 C68 24 114 24 130 56" stroke="#123f30" stroke-width="3.2" stroke-dasharray="6 6"/>
+  <path d="M122 44 L132 58 L116 58" stroke="#123f30" stroke-width="3.2"/>
+  <!-- Bottom exchange arc -->
+  <path d="M128 124 C112 158 66 158 50 126" stroke="#fffef7" stroke-width="8"/>
+  <path d="M128 124 C112 158 66 158 50 126" stroke="#247354" stroke-width="3.2" stroke-dasharray="6 6"/>
+  <path d="M58 138 L48 124 L64 124" stroke="#247354" stroke-width="3.2"/>
+
+  <!-- Left badge (SPb / Home LG) -->
+  <g transform="translate(50 92) rotate(-8)">
+    <circle r="37" fill="#fffef7"/>
+    <circle r="32" fill="#c2efd9" stroke="#123f30" stroke-width="3.6"/>
+    <path d="M-16 14 V-4 L0 -16 L16 -4 V14 Z" fill="#fffdf4" stroke="#123f30" stroke-width="3"/>
+    <rect x="-5" y="1" width="10" height="13" rx="2" fill="#247354"/>
+    <circle cx="0" cy="-22" r="4" fill="#ffc051" stroke="#123f30" stroke-width="2"/>
+  </g>
+
+  <!-- Right badge (Host LG abroad) -->
+  <g transform="translate(130 90) rotate(8)">
+    <circle r="37" fill="#fffef7"/>
+    <circle r="32" fill="#ffd9a8" stroke="#123f30" stroke-width="3.6"/>
+    <!-- Suitcase / globe icon -->
+    <rect x="-17" y="-10" width="34" height="24" rx="6" fill="#fffdf4" stroke="#123f30" stroke-width="3"/>
+    <path d="M-7 -10 V-16 A4 4 0 0 1 -3 -20 H3 A4 4 0 0 1 7 -16 V-10" stroke="#123f30" stroke-width="3"/>
+    <line x1="-6" y1="-10" x2="-6" y2="14" stroke="#ff835c" stroke-width="3"/>
+    <line x1="6" y1="-10" x2="6" y2="14" stroke="#ff835c" stroke-width="3"/>
+  </g>
+
+  <!-- Sparkle -->
+  <path fill="#ffc051" stroke="#fffef7" stroke-width="3.5" d="M90 66 Q91.5 79 104 80 Q91.5 81 90 94 Q88.5 81 76 80 Q88.5 79 90 66 Z"/>
+</svg>

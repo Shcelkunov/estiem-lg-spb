@@ -183,9 +183,9 @@
     // Finland
     helsinki:     ['Хельсинки', 'Helsinki', 'Finland', 'HEL', 60.1699, 24.9384, null, null, 'Helsinki', ['espoo', 'otaniemi', 'aalto']],
     lappeenranta: ['Лаппеэнранта', 'Lappeenranta', 'Finland', 'HEL', 61.0587, 28.1887, 'hel', 'train', 'Lappeenranta'],
-    oulu:         ['Оулу', 'Oulu', 'Finland', 'OUL', 65.0121, 25.4651, null, null, 'Oulu'],
-    tampere:      ['Тампере', 'Tampere', 'Finland', 'HEL', 61.4978, 23.7610, 'hel', 'train', 'Tampere'],
-    vaasa:        ['Вааса', 'Vaasa', 'Finland', 'VAA', 63.0951, 21.6165, null, null, 'Vaasa'],
+    oulu:         ['Оулу', 'Oulu', 'Finland', 'OUL', 65.0121, 25.4651, null, null, 'Oulu_Cathedral'],
+    tampere:      ['Тампере', 'Tampere', 'Finland', 'HEL', 61.4978, 23.7610, 'hel', 'train', 'Tammerkoski'],
+    vaasa:        ['Вааса', 'Vaasa', 'Finland', 'VAA', 63.0951, 21.6165, null, null, 'Replot_Bridge'],
     // France
     auvergne:   ['Овернь (Клермон-Ферран)', 'Auvergne', 'France', 'LYS', 45.7772, 3.0870, 'lys', 'train', 'Clermont-Ferrand', ['clermont ferrand', 'clermont-ferrand', 'clermont']],
     grenoble:   ['Гренобль', 'Grenoble', 'France', 'LYS', 45.1885, 5.7245, 'lys', 'train', 'Grenoble'],
@@ -207,7 +207,7 @@
     paderborn:      ['Падерборн', 'Paderborn', 'Germany', 'DUS', 51.7189, 8.7544, 'dus', 'train', 'Paderborn'],
     siegen:         ['Зиген', 'Siegen', 'Germany', 'CGN', 50.8748, 8.0243, 'cgn', 'train', 'Siegen'],
     // Greece
-    piraeus:    ['Пирей', 'Piraeus', 'Greece', 'ATH', 37.9420, 23.6465, 'ath', 'bus', 'Piraeus', ['athens', 'athina', 'piraieus']],
+    piraeus:    ['Пирей', 'Piraeus', 'Greece', 'ATH', 37.9420, 23.6465, 'ath', 'bus', 'Port_of_Piraeus', ['athens', 'athina', 'piraieus']],
     xanthi:     ['Ксанти', 'Xanthi', 'Greece', 'SKG', 41.1350, 24.8880, 'skg', 'bus', 'Xanthi'],
     // Hungary
     budapest:   ['Будапешт', 'Budapest', 'Hungary', 'BUD', 47.4979, 19.0402, null, null, 'Budapest'],
@@ -295,6 +295,12 @@
     const allHubs = { ...(base?.hubs || {}), ...hubs };
     const allCities = {};
     const allRoutes = { ...(base?.cityRoutes || {}) };
+    const localCityPhotos = {
+      aveiro: 'img/groups/aveiro.webp',
+      porto: 'img/groups/porto.webp',
+      tallinn: 'img/groups/tallinn.webp',
+      famagusta: 'img/lg/famagusta.jpg'
+    };
     const tints = ['#2f6f8f', '#285e4a', '#3a6ea5', '#6b5a3e', '#2f5d7c', '#9c3b2e', '#7a3b3b', '#c9822b'];
     let idx = 0;
 
@@ -313,8 +319,8 @@
         schengen: ctry.schengen,
         visaFree: ctry.visaFree,
         visa: existing?.visa || ctry.visa || undefined,
-        photo: existing?.photo && existing.photo !== 'img/cities/' + key + '.jpg' ? existing.photo : '',
-        wiki: existing?.wiki || wiki || en,
+        photo: localCityPhotos[key] || (existing?.photo && existing.photo !== 'img/cities/' + key + '.jpg' ? existing.photo : ''),
+        wiki: wiki || existing?.wiki || en,
         tint: existing?.tint || tints[idx++ % tints.length]
       };
       if (!allRoutes[key]) {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Stylized Saint Petersburg raised Neva drawbridge + ESTIEM star arc -->
+  <!-- Water ripples -->
+  <path d="M16 128 Q42 120 68 128 T120 128 T172 128 T224 128 T248 126" stroke="#91cdb6" stroke-width="3.2" opacity=".85"/>
+  <path d="M36 140 Q62 134 88 140 T140 140 T192 140 T232 138" stroke="#c2efd9" stroke-width="2.4" opacity=".6"/>
+  <!-- Bridge piers -->
+  <path d="M22 122 H84 L96 86 H76 L64 102 H22 Z" fill="#c2efd9" stroke="#123f30" stroke-width="3.4"/>
+  <path d="M238 122 H176 L164 86 H184 L196 102 H238 Z" fill="#c2efd9" stroke="#123f30" stroke-width="3.4"/>
+  <!-- Raised drawbridge wings -->
+  <path d="M84 86 L116 32 L124 38 L94 94 Z" fill="#cdf47c" stroke="#123f30" stroke-width="3.4"/>
+  <path d="M176 86 L144 32 L136 38 L166 94 Z" fill="#cdf47c" stroke="#123f30" stroke-width="3.4"/>
+  <!-- Connecting glowing dashed arc above the bridge -->
+  <path d="M54 58 C88 14 172 14 206 58" stroke="#ffc051" stroke-width="3" stroke-dasharray="6 7"/>
+  <!-- Central star between open wings -->
+  <path fill="#ffc051" stroke="#fffef7" stroke-width="3" d="M130 58 Q132 74 148 76 Q132 78 130 94 Q128 78 112 76 Q128 74 130 58 Z"/>
+  <!-- Endpoint nodes -->
+  <circle cx="54" cy="58" r="6" fill="#ff835c" stroke="#fffef7" stroke-width="2.6"/>
+  <circle cx="206" cy="58" r="6" fill="#cdf47c" stroke="#fffef7" stroke-width="2.6"/>
+</svg>

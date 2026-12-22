@@ -207,6 +207,12 @@ const mediaPaths = [
 for (const rel of mediaPaths) {
   await access(new URL(rel, siteRoot));
 }
+for (const c of local.network) {
+  await access(new URL('passports/' + c.c + (c.c === 'gr' ? '.svg' : '.webp'), siteRoot));
+}
+for (const svg of ['contours.svg', 'journey.svg', 'planner.svg', 'partnership.svg', 'committees.svg', 'guide-eu3d.svg', 'guide-lgx.svg', 'spb-bridges.svg', 'compass-stamp.svg']) {
+  await access(new URL('img/brand/' + svg, siteRoot));
+}
 for (const [id, det] of Object.entries(window.EVENT_DETAILS || {})) {
   assert.equal(new Set(det.photos).size, det.photos.length, 'Duplicate photos in EVENT_DETAILS[' + id + ']');
   for (const rel of det.photos) await access(new URL(rel, siteRoot));
