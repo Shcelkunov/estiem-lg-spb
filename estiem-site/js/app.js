@@ -1415,6 +1415,15 @@ function remember(e,values){
  persist();
 }
 const eventBy=id=>S.events.find(e=>e.id===id);
+function canCompare(e){
+ const city=e&&S.cities[e.city];
+ return !!(city&&!e.online&&S.cityRoutes[city.key]);
+}
+function compareEstimate(e){
+ if(!canCompare(e))return null;
+ const city=S.cities[e.city],s=initialTrip(e,city);
+ return tripTotals(s,routeInfo(s.route,city,s));
+}
 function estimate(e){
  const city=S.cities[e.city];
  if(!city||e.online||e.fee==null||!S.cityRoutes[city.key])return null;
@@ -1427,7 +1436,7 @@ function fareLabel(e){
 }
 function choice(e){
  const active=book.compare.includes(e.id);
- return `<div class="vchoice"><button type="button" data-fav="${esc(e.id)}" aria-pressed="${!!entry(e).fav}" aria-label="${bi("В избранное","Favourite")}">${entry(e).fav?"♥":"♡"}</button>${estimate(e)?`<button type="button" data-compare="${esc(e.id)}" aria-pressed="${active}">${active?"✓ ":"＋ "}${bi("Сравнить","Compare")}</button>`:""}</div>`;
+ return `<div class="vchoice"><button type="button" data-fav="${esc(e.id)}" aria-pressed="${!!entry(e).fav}" aria-label="${bi("В избранное","Favourite")}">${entry(e).fav?"♥":"♡"}</button>${canCompare(e)?`<button type="button" data-compare="${esc(e.id)}" aria-pressed="${active}">${active?"✓ ":"＋ "}${bi("Сравнить","Compare")}</button>`:""}</div>`;
 }
 function tripOptions(e){
  return `<div class="vopts">${choice(e)}<label>${bi("Мой статус","My status")} <select data-stage="${esc(e.id)}">${[bi("Не указан","None"),bi("Хочу поехать","Interested"),bi("Заявка отправлена","Applied"),bi("Принят(а)","Accepted"),bi("Участвовал(а)","Attended")].map((s,i)=>`<option value="${i}" ${entry(e).stage===i?"selected":""}>${s}</option>`).join("")}</select></label><small>${bi("Видно только тебе. Заявку подай отдельно на портале.","Private. Apply separately via the portal.")}</small></div>`;
@@ -1438,10 +1447,10 @@ function modeBar(){
  return '<nav class="vmodes">'+Object.entries(modes()).map(([k,v])=>`<a class="${section()===k?'active':''}" href="#/travel/${k}">${v}${k==="compare"?' · '+book.compare.length:""}</a>`).join("")+'</nav>';
 }
 function priceTable(){
- const events=book.compare.map(eventBy).filter(e=>e&&estimate(e));
- const values=events.map(estimate);
- const rows=[[bi("Дорога","Transport"),x=>x.ticket*x.R],[bi("Багаж","Baggage"),x=>x.bag*x.R],[bi("Взнос","Fee"),x=>x.fee*x.R],[bi("Питание","Meals"),x=>x.food*x.R],[bi("Виза","Visa"),x=>x.visa],[bi("Всего","Total"),x=>x.total]];
- return `<section class="vpanel"><h2>${bi("Сравнение поездок","Compare trips")}</h2><p>${bi("До четырёх поездок. Суммы по базовым настройкам калькулятора. Расстояние в одну сторону рассчитано по участкам маршрута без учёта дорожных объездов. Сложность визы — оценка для граждан РФ по шкале сайта.","Up to four trips. Costs use the default estimate. Outbound distance sums straight-line segments. Visa difficulty is the site’s estimate for Russian citizens.")}</p>${events.length?`<div class="vscroll"><table><thead><tr><th>₽</th>${events.map(e=>`<th><button data-info="${esc(e.id)}">${esc(L(e.title))}</button><br>${esc(evDatesText(e))}</th>`).join("")}</tr></thead><tbody>${travelSpecs(events)}${rows.map(([name,f])=>`<tr><th>${name}</th>${values.map(x=>`<td>${rub(f(x))}</td>`).join("")}</tr>`).join("")}</tbody><tfoot><tr><td></td>${events.map(e=>`<td><button data-calc="${esc(e.id)}">${bi("Расчёт","Calculate")}</button> <button data-compare="${esc(e.id)}">${bi("Убрать","Remove")}</button></td>`).join("")}</tr></tfoot></table></div>`:bi("Нажми «Сравнить» на карточках поездок.","Use Compare on trip cards.")}<p><a href="#/travel/list">← ${bi("К поездкам","Explore trips")}</a></p></section>`;
+ const events=book.compare.map(eventBy).filter(canCompare);
+ const values=events.map(compareEstimate);
+ const rows=[[bi("Дорога","Transport"),x=>rub(x.ticket*x.R)],[bi("Багаж","Baggage"),x=>rub(x.bag*x.R)],[bi("Взнос","Fee"),(x,e)=>e.fee==null?bi("Не указан","TBC"):rub(x.fee*x.R)],[bi("Питание","Meals"),x=>rub(x.food*x.R)],[bi("Виза","Visa"),x=>rub(x.visa)],[bi("Всего","Total"),(x,e)=>e.fee==null?"≈ "+rub(x.total)+"+":rub(x.total)]];
+ return `<section class="vpanel"><h2>${bi("Сравнение поездок","Compare trips")}</h2><p>${bi("До четырёх поездок. Суммы по базовым настройкам калькулятора. Расстояние в одну сторону рассчитано по участкам маршрута без учёта дорожных объездов. Сложность визы — оценка для граждан РФ по шкале сайта.","Up to four trips. Costs use the default estimate. Outbound distance sums straight-line segments. Visa difficulty is the site’s estimate for Russian citizens.")}</p>${events.length?`<div class="vscroll"><table><thead><tr><th>₽</th>${events.map(e=>`<th><button data-info="${esc(e.id)}">${esc(L(e.title))}</button><br>${esc(evDatesText(e))}</th>`).join("")}</tr></thead><tbody>${travelSpecs(events)}${rows.map(([name,f])=>`<tr><th>${name}</th>${values.map((x,i)=>`<td>${f(x,events[i])}</td>`).join("")}</tr>`).join("")}</tbody><tfoot><tr><td></td>${events.map(e=>`<td><button data-calc="${esc(e.id)}">${bi("Расчёт","Calculate")}</button> <button data-compare="${esc(e.id)}">${bi("Убрать","Remove")}</button></td>`).join("")}</tr></tfoot></table></div>`:bi("Нажми «Сравнить» на карточках поездок.","Use Compare on trip cards.")}<p><a href="#/travel/list">← ${bi("К поездкам","Explore trips")}</a></p></section>`;
 }
 function cityList(){
  return S.network.flatMap(c=>c.cities.map(x=>({id:c.c+"-"+x[1],country:c.c,name:x[lang==="ru"?0:1],lat:x[2],lng:x[3],label:L(c)})));
@@ -1858,7 +1867,7 @@ document.addEventListener("change",async ev=>{
 });
 function voyagePage(shown,chips){
  const mode=section(),browse=!["mine","compare"].includes(mode);
- book.compare=book.compare.filter(id=>eventBy(id)&&estimate(eventBy(id)));
+ book.compare=book.compare.filter(id=>canCompare(eventBy(id)));
  return `<div class="voy"><header class="vhero"><div class="wrap"><div><small>ESTIEM SPb &nbsp; / &nbsp; ${bi("Из Петербурга","From St Petersburg")}</small><h1>${esc(tr("t_h"))}</h1></div>${modeBar()}</div></header><section class="blk"><div class="wrap">${browse?`<details class="vfilters" ${mode==="list"&&matchMedia("(min-width:760px)").matches?"open":""}><summary>${bi("Фильтры","Filters")} · ${esc(tr("tag_"+evTag))} (‌${shown.length})</summary><div class="filters" role="group">${chips}</div></details>`:""}
  ${mode==="mine"?myTrips():mode==="compare"?priceTable():!shown.length?esc(tr("t_empty")):mode==="map"?mapPanel(shown):mode==="dates"?agenda(shown):'<div class="mag">'+shown.map(eventCard).join("")+'</div>'}`;
 }
@@ -3667,7 +3676,7 @@ function openInfo(id) {
   var userBox = '<div class="es-user-box">' +
     '<div class="es-user-actions">' +
       '<button type="button" class="es-fav" data-fav="' + esc(ev.id) + '" aria-pressed="' + isFav + '" aria-label="' + esc(bi("В избранное", "Favourite")) + '">' + esIcon("heart") + '</button>' +
-      (estimate(ev) ? '<button type="button" class="es-cmp" data-compare="' + esc(ev.id) + '" aria-pressed="' + isCmp + '">' + (isCmp ? "✓ " : "＋ ") + esc(bi("Сравнить", "Compare")) + '</button>' : '') +
+      (canCompare(ev) ? '<button type="button" class="es-cmp" data-compare="' + esc(ev.id) + '" aria-pressed="' + isCmp + '">' + (isCmp ? "✓ " : "＋ ") + esc(bi("Сравнить", "Compare")) + '</button>' : '') +
       '<label class="es-stage-lbl"><span>' + esc(bi("Мой статус:", "My status:")) + '</span>' +
         '<select class="es-stage-select" data-stage="' + esc(ev.id) + '" data-val="' + stageVal + '">' +
           [bi("Не указан","None"),bi("Хочу поехать","Interested"),bi("Заявка отправлена","Applied"),bi("Принят(а)","Accepted"),bi("Участвовал(а)","Attended")].map(function (s, i) { return '<option value="' + i + '"' + (stageVal === i ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join("") +

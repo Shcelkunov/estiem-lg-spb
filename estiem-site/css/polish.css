@@ -1780,6 +1780,9 @@ body.dark #dlg:has(.event-sheet)[open] {
 #dlg:has(.event-sheet) .dlg-x:hover {
   background: rgba(255, 255, 255, 0.26);
 }
+#dlg:has(.event-sheet) .dlg-x:focus:not(:focus-visible) {
+  outline: none;
+}
 #dlg .event-sheet {
   padding: 20px 22px 22px !important;
   display: flex;
@@ -1888,28 +1891,34 @@ body.dark #dlg .es-chip .es-ic {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
 }
 #dlg .es-act-btns {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex: none;
 }
 #dlg .es-act-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
+  gap: 5px;
+  padding: 6px 9px;
   border-radius: 10px;
   background: #ffffff;
   border: 1px solid #d5e0da;
   color: #163024;
   font-family: var(--ft-body);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+#dlg .es-act-btn .es-ic {
+  width: 14px;
+  height: 14px;
 }
 #dlg .es-act-btn:hover {
   background: #f1f6f3;
@@ -1925,9 +1934,15 @@ body.dark #dlg .es-act-btn:hover {
 }
 #dlg .es-thumbs {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
   margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+#dlg .es-thumbs::-webkit-scrollbar {
+  display: none;
 }
 #dlg .es-thumbs button {
   padding: 2px;
@@ -1936,6 +1951,7 @@ body.dark #dlg .es-act-btn:hover {
   background: none;
   cursor: pointer;
   line-height: 0;
+  flex: none;
 }
 #dlg .es-thumbs button[aria-pressed="true"] {
   border-color: #1b6a4a;
@@ -1944,8 +1960,8 @@ body.dark #dlg .es-thumbs button[aria-pressed="true"] {
   border-color: #c6ee52;
 }
 #dlg .es-thumbs img {
-  width: 38px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 5px;
   object-fit: cover;
   display: block;
@@ -2309,4 +2325,8 @@ body.dark #dlg .es-footer .btn.line:hover {
   #dlg .es-info-pair { grid-template-columns: 1fr; }
   #dlg .es-footer { grid-template-columns: 1fr; }
   #dlg .es-stage-lbl { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  #dlg .es-actions-bar { flex-wrap: wrap; }
+  #dlg .es-thumbs { margin-left: 0; }
 }
