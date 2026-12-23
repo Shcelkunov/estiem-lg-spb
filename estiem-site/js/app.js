@@ -202,9 +202,40 @@ function getUpcomingTrips() {
 function hxHero() {
   var trips = getUpcomingTrips();
   var tv = trips[0], tc = tv && S.cities[tv.city];
-  var est = tv ? estimate(tv) : null;
+  var ph = window.MEDIA && window.MEDIA.photos && window.MEDIA.photos[0];
   var cities = citySpread().map(function (k) { var c = S.cities[k]; return '<span>' + flag(c.flag) + esc(L(c.name)) + '</span>'; }).join("");
   var words = function (t, c) { return t.split(" ").map(function (w, k) { return '<span class="wd ' + (c || "") + '"><i style="--i:' + k + '">' + esc(w) + '</i></span>'; }).join(" "); };
+
+  var ticket = tv ? '<button type="button" class="tv-tk" data-calc="' + esc(tv.id) + '" aria-label="' + esc(bi("Рассчитать ближайшую поездку", "Calculate upcoming trip")) + '">' +
+    '<div class="tk-l"><small>' + esc(L({ ru: "Ближайшая поездка", en: "Next trip" })) + '</small>' +
+    '<div class="tk-r"><b>LED</b><span></span><b>' + esc((tc && tc.iata) || "EU") + '</b></div>' +
+    '<div class="tk-n">' + esc(L(tv.title)) + '</div></div>' +
+    '<div class="tk-s"><em>' + esc(tc ? L(tc.name) : "") + '</em><span>' + esc(evDatesText(tv)) + '</span></div></button>' : "";
+
+  var heroVis = '<div class="bb-vis bb-collage">' +
+    '<div class="bb-arch"><img src="img/spb/gull.jpg" alt="' + esc(bi("Чайка на канале в Петербурге", "Seagull over a Saint Petersburg canal")) + '"></div>' +
+    '<div class="bb-snap">' + (ph ? '<img src="' + esc(ph.src) + '" alt="' + esc(bi("Команда ESTIEM LG Saint Petersburg", "ESTIEM LG Saint Petersburg team")) + '">' : '') + '</div>' +
+    ticket +
+  '</div>';
+
+  return '<div class="hx-home"><section class="bb bb-spb">' +
+    '<i class="bb-bl a"></i><i class="bb-bl b"></i><i class="bb-bl c"></i>' +
+    hxContour({ cls: "l1", w: 900, h: 900, cx: 450, cy: 450, r0: 14, step: 15, n: 30, a1: .13, a2: .09, a3: .05, ph: [0.4, 1.3, 2.2], sw: 1.4 }) +
+    '<div class="wrap bb-in bb-grid-hero"><div class="bb-txt">' +
+      '<div class="bb-k"><img src="img/logo.png" alt="" onerror="this.remove()"><span>ESTIEM LG Saint Petersburg<br><em>Est. 1990 · Four Seas</em></span></div>' +
+      '<h1>' + words("Building bridges") + '<br>' + words("beyond", "") + ' ' + words("borders", "hl") + '</h1>' +
+      '<p class="bb-ru">' + esc(L({ ru: "Строим мосты за пределами границ", en: "Student network of Saint Petersburg in Europe" })) + '</p>' +
+      '<p>' + esc(tr("h_sub")) + '</p>' +
+      '<div class="tv-btns"><a class="tv-b g" href="#/travel">' + esc(tr("h_cta1")) + ' →</a><a class="tv-b o" href="#/committees">' + esc(tr("h_cta2")) + '</a></div>' +
+    '</div>' + heroVis + '</div>' +
+    spbPalaceBridgeSvg() +
+    '<div class="tv-mq"><div>' + cities + cities + '</div></div></section>';
+}
+
+function suitcaseBlock() {
+  var trips = getUpcomingTrips();
+  var tv = trips[0], tc = tv && S.cities[tv.city];
+  var est = tv ? estimate(tv) : null;
 
   var suitcase = '<div class="sc3d-stage" id="hero-suitcase">' +
     '<div class="sc3d-viewport" id="sc3d-viewport">' +
@@ -232,18 +263,22 @@ function hxHero() {
     '</div>' +
   '</div>';
 
-  return '<div class="hx-home"><section class="bb bb-spb">' +
-    '<i class="bb-bl a"></i><i class="bb-bl b"></i><i class="bb-bl c"></i>' +
-    hxContour({ cls: "l1", w: 900, h: 900, cx: 450, cy: 450, r0: 14, step: 15, n: 30, a1: .13, a2: .09, a3: .05, ph: [0.4, 1.3, 2.2], sw: 1.4 }) +
-    '<div class="wrap bb-in bb-grid-hero"><div class="bb-txt">' +
-      '<div class="bb-k"><img src="img/logo.png" alt="" onerror="this.remove()"><span>ESTIEM LG Saint Petersburg<br><em>Est. 1990 · Four Seas</em></span></div>' +
-      '<h1>' + words("Building bridges") + '<br>' + words("beyond", "") + ' ' + words("borders", "hl") + '</h1>' +
-      '<p class="bb-ru">' + esc(L({ ru: "Строим мосты за пределами границ", en: "Student network of Saint Petersburg in Europe" })) + '</p>' +
-      '<p>' + esc(tr("h_sub")) + '</p>' +
-      '<div class="tv-btns"><a class="tv-b g" href="#/travel">' + esc(tr("h_cta1")) + ' →</a><a class="tv-b o" href="#/committees">' + esc(tr("h_cta2")) + '</a></div>' +
-    '</div><div class="bb-vis sc-vis">' + suitcase + '</div></div>' +
-    spbPalaceBridgeSvg() +
-    '<div class="tv-mq"><div>' + cities + cities + '</div></div></section>';
+  return '<section class="blk sc-sec" id="suitcase-sec"><div class="wrap sc-grid">' +
+    '<div class="sc-copy">' +
+      '<span class="sc-kicker">INTERACTIVE · LG SPB</span>' +
+      '<h2>' + esc(bi("Загляни в чемодан ESTIEM", "Open the ESTIEM Suitcase")) + '</h2>' +
+      '<p>' + esc(bi(
+        "На корпусе — 15 настоящих стикеров локальных групп Европы. Кликни по чемодану: внутри прячется ИИ-нерпа, посадочный талон на ближайший выезд, визовый гид и мерч.",
+        "Covered in 15 real European LG stickers. Click the suitcase to meet our AI Nerpa, inspect the boarding pass for the next trip, visa guide, and merch."
+      )) + '</p>' +
+      '<div class="sc-tags">' +
+        '<span>' + esc(bi("15 стикеров LG", "15 LG stickers")) + '</span>' +
+        '<span>' + esc(bi("Билет внутри", "Boarding pass")) + '</span>' +
+        '<span>' + esc(bi("ИИ-нерпа", "AI Nerpa")) + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sc-vis">' + suitcase + '</div>' +
+  '</div></section>';
 }
 function initHeroTicket() {
   var el = document.querySelector("[data-ticket-tilt]");
@@ -370,6 +405,7 @@ function pageHome() {
     '<img class="cta-svg" src="img/brand/spb-bridges.svg" alt=""></div></div></section>';
 
   return hxHero() +
+    suitcaseBlock() +
     homeTripsBlock() +
     upcomingBlock() +
     statsBlk +

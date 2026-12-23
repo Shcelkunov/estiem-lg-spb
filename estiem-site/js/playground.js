@@ -183,7 +183,7 @@
     var dark = UI.isDark();
     var bank = {
       home: [
-        bi("Потяни тумблер у Дворцового моста внизу — увидишь, как он разводится и заходит кораблик!", "Flip the Palace Bridge lever down at the embankment — watch the bridge open and the riverboat sail through!"),
+        bi("Переключи тему на тёмную — и Дворцовый мост сам разведётся над Невой!", "Switch to dark mode and watch Palace Bridge open over the Neva!"),
         dark
           ? bi("Белые ночи над Невой! Дворцовый разведён — самое время планировать поездку в Европу.", "White Nights over the Neva! The bridge is open — best time to plan a European trip.")
           : bi("Я нерпа из Финского залива. Погладь меня 3 раза — поставлю чернильный штамп!", "I’m a Neva Bay Nerpa. Pet me 3 times for an ink passport stamp!")
