@@ -823,6 +823,11 @@ function netLand(w) {
   }
   m.land.innerHTML = off.join("") + on.join("");
   var ld = $(".gm-load", nm.box); if (ld) ld.hidden = true;
+  if (pendingMapCountry) {
+    var _pmc = pendingMapCountry;
+    pendingMapCountry = null;
+    setTimeout(function () { if (netMap === nm) netSelect(_pmc); }, 40);
+  }
 }
 function initNetMap() {
   destroyNet();
@@ -1146,6 +1151,45 @@ function byPeriod(e) {
 }
 
 var evTag = "all";
+var nerpaFilter = null;
+var activeModalEvId = null, activeModalKind = null, pendingMapCountry = null;
+function emitContext() {
+  window.dispatchEvent(new CustomEvent("estiem:context"));
+}
+function matchNerpaFilter(e, nf) {
+  if (!nf) return true;
+  var c = e.city ? S.cities[e.city] : null;
+  if (nf.visaFree) {
+    var v = c && S.visa && S.visa.countries && S.visa.countries[c.country.en];
+    if (!v || v.type !== "free") return false;
+  }
+  if (nf.maxRub > 0) {
+    var est = estimate(e);
+    if (!est || !Number.isFinite(est.total) || est.total > nf.maxRub) return false;
+  }
+  if (nf.season) {
+    var s = evStart(e);
+    if (!s || s.length < 7) return false;
+    var mm = s.slice(5, 7);
+    var seasons = { winter: ["12", "01", "02"], spring: ["03", "04", "05"], summer: ["06", "07", "08"], autumn: ["09", "10", "11"] };
+    if (seasons[nf.season]) {
+      if (seasons[nf.season].indexOf(mm) < 0) return false;
+    } else if (/^\d{2}$/.test(nf.season) && mm !== nf.season) {
+      return false;
+    }
+  }
+  if (nf.query) {
+    var q = nf.query.toLowerCase();
+    var hay = [
+      L(e.title), e.title && e.title.ru, e.title && e.title.en,
+      L(e.desc), e.tag || "", e.org || "",
+      c ? (L(c.name) + " " + c.name.en + " " + L(c.country) + " " + c.country.en) : ""
+    ].join(" ").toLowerCase();
+    var stem = q.length >= 5 ? q.slice(0, 5) : q;
+    if (hay.indexOf(q) < 0 && hay.indexOf(stem) < 0) return false;
+  }
+  return true;
+}
 function evStart(e) { return (e.dates && e.dates.start) || ""; }
 function sortedEvents() {
   return S.events.filter(function(e){ return byPeriod(e) === (evTag === "past" || evTag === "plans" ? evTag : "all"); }).sort(function (a, b) {
@@ -1930,7 +1974,8 @@ document.addEventListener("click",ev=>{
    const a=document.createElement("a");
    a.href=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:"application/json"}));
    a.download="ESTIEM-"+todayISO()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
- }else if("restore" in d){
+ }else if("nfClear" in d){nerpaFilter=null;evTag="all";render(false);emitContext();}
+ else if("restore" in d){
    $("#restore-file")?.click();
  }
 });
@@ -1953,7 +1998,8 @@ document.addEventListener("change",async ev=>{
 function voyagePage(shown,chips){
  const mode=section(),browse=!["mine","compare"].includes(mode);
  book.compare=book.compare.filter(id=>canCompare(eventBy(id)));
- return `<div class="voy"><header class="vhero"><div class="wrap"><div><small>ESTIEM SPb &nbsp; / &nbsp; ${bi("Из Петербурга","From St Petersburg")}</small><h1>${esc(tr("t_h"))}</h1></div>${modeBar()}</div></header><section class="blk"><div class="wrap">${browse?`<details class="vfilters" ${mode==="list"&&matchMedia("(min-width:760px)").matches?"open":""}><summary>${bi("Фильтры","Filters")} · ${esc(tr("tag_"+evTag))} (‌${shown.length})</summary><div class="filters" role="group">${chips}</div></details>`:""}
+ const nfBar=browse&&nerpaFilter?`<div class="nf-bar" role="status"><span>🦭 <b>${esc(bi("Фильтр Нерпы","Nerpa filter"))}:</b> ${esc(nerpaFilter.label||"")} <em>(${shown.length})</em></span><button type="button" data-nf-clear>${esc(bi("Сбросить","Clear"))} ×</button></div>`:"";
+ return `<div class="voy"><header class="vhero"><div class="wrap"><div><small>ESTIEM SPb &nbsp; / &nbsp; ${bi("Из Петербурга","From St Petersburg")}</small><h1>${esc(tr("t_h"))}</h1></div>${modeBar()}</div></header><section class="blk"><div class="wrap">${browse?`<details class="vfilters" ${mode==="list"&&matchMedia("(min-width:760px)").matches?"open":""}><summary>${bi("Фильтры","Filters")} · ${esc(tr("tag_"+evTag))} (‌${shown.length})</summary><div class="filters" role="group">${chips}</div></details>${nfBar}`:""}
  ${mode==="mine"?myTrips():mode==="compare"?priceTable():!shown.length?esc(tr("t_empty")):mode==="map"?mapPanel(shown):mode==="dates"?agenda(shown):'<div class="mag">'+shown.map(eventCard).join("")+'</div>'}`;
 }
 function placePins(){
@@ -2001,7 +2047,7 @@ function pageTravel() {
   TAGS_ORDER.forEach(function (t) { if (all.some(function (e) { return e.tag === t; })) tags.push(t); });
   if (all.some(function (e) { return e.online; })) tags.push("online");
   if (tags.indexOf(evTag) < 0 && !["all","past","plans","open"].includes(evTag)) evTag = "all";
-  var shown = all.filter(function (e) { return evTag===period || (evTag==="open" ? stillOpen(e) : evTag==="online" ? e.online : e.tag===evTag); });
+  var shown = all.filter(function (e) { return (evTag===period || (evTag==="open" ? stillOpen(e) : evTag==="online" ? e.online : e.tag===evTag)) && matchNerpaFilter(e, nerpaFilter); });
   var chips = periods + (period==="all" ? tags.map(function (t) {
     var n = t === "all" ? all.length : all.filter(function (e) { return t === "online" ? e.online : e.tag === t; }).length;
     return '<button type="button" class="fchip" data-tag="' + t + '" aria-pressed="' + (evTag === t) + '">' + esc(tr("tag_" + t)) + ' <em>' + n + '</em></button>';
@@ -2903,8 +2949,11 @@ function openVisa(evId) {
   var ev = S.events.filter(function (x) { return x.id === evId || (x.portalId != null && String(x.portalId) === String(evId)); })[0];
   var city = ev && ev.city ? S.cities[ev.city] : null;
   if (ev && city && S.visa && S.visa.countries[city.country.en] && d) {
+    activeModalEvId = ev.id;
+    activeModalKind = "visa";
     d.innerHTML = visaHtml(ev);
     if (!d.open) d.showModal();
+    emitContext();
     return true;
   }
   location.hash = "#/guide";
@@ -3530,10 +3579,13 @@ function openCalc(id,recall=false) {
   var city = S.cities[ev.city];
   if (!city || !S.cityRoutes[city.key]) return;
   infoId=null;
+  activeModalEvId = ev.id;
+  activeModalKind = "calc";
   st=initialTrip(ev,city);
   if(recall&&entry(ev).calc)Object.assign(st,entry(ev).calc.options);
   renderDlg();
   if (!dlg.open) dlg.showModal();
+  emitContext();
   drawRoute();
   Fares.refreshTrend(redrawPrices);
   requestPrices();
@@ -3878,6 +3930,8 @@ function openInfo(id) {
   if (!ev) return;
   var city = ev.city ? S.cities[ev.city] : null, hasRoute = !!(city && S.cityRoutes[city.key]);
   infoId = id; st = null;
+  activeModalEvId = ev.id;
+  activeModalKind = "info";
   destroyMap();
   var place = city ? L(city.name) + ", " + L(city.country) : L(ev.placeText) || (ev.online ? tr("t_online") : tr("t_city_tbd"));
   var saved = window.EVENT_DETAILS[ev.portalId];
@@ -3974,6 +4028,7 @@ function openInfo(id) {
       '</div>' +
     '</div>';
   if (!dlg.open) dlg.showModal();
+  emitContext();
   dlg.scrollTop = 0;
   var sheet = $('.event-sheet', dlg);
   if (hasWeather) weather($('.outlook', sheet), city, ev.dates);
@@ -4071,7 +4126,8 @@ dlg.addEventListener("click", function (e) {
   [].forEach.call(b.parentNode.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
   calcRes();
 });
-dlg.addEventListener("close", function () { clearTimeout(priceTimer); ++priceSerial; infoId = null; st = null; destroyMap(); });
+dlg.addEventListener("close", function () { clearTimeout(priceTimer); ++priceSerial; infoId = null; st = null; if (activeModalKind !== "visa") { activeModalEvId = null; activeModalKind = null; emitContext(); } destroyMap(); });
+(function () { var _vsd = document.getElementById("vsd"); if (_vsd) _vsd.addEventListener("close", function () { if (activeModalKind === "visa") { activeModalEvId = null; activeModalKind = null; emitContext(); } }); })();
 dlg.addEventListener("input", function (e) {
   if (!st) return;
   var m = { "i-dep": "dep", "i-ret": "ret", "i-fee": "fee", "i-food": "food", "i-own": "own" }[e.target.id];
@@ -4198,6 +4254,204 @@ function navigateRender() {
   render(true);
 }
 window.addEventListener("hashchange", navigateRender);
+function downloadRemindersIcs(entries, filename) {
+  function icsEsc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsDay(iso) { return String(iso || "").replace(/-/g, "").slice(0, 8); }
+  var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ESTIEM LG Saint Petersburg//Nerpa Copilot//RU", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  (entries || []).forEach(function (item, idx) {
+    if (!item || !item.date || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return;
+    var dtEnd = addDays(item.endDate && /^\d{4}-\d{2}-\d{2}$/.test(item.endDate) ? item.endDate : item.date, 1);
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:nerpa-" + icsDay(item.date) + "-" + idx + "-" + Math.random().toString(36).slice(2, 7) + "@estiem-spb");
+    lines.push("DTSTAMP:" + stamp);
+    lines.push("DTSTART;VALUE=DATE:" + icsDay(item.date));
+    lines.push("DTEND;VALUE=DATE:" + icsDay(dtEnd));
+    lines.push("SUMMARY:" + icsEsc(item.title));
+    if (item.desc) lines.push("DESCRIPTION:" + icsEsc(item.desc));
+    lines.push("BEGIN:VALARM", "TRIGGER:-PT9H", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(item.title), "END:VALARM");
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  var url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = filename || "estiem-prep-reminders.ics";
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function getAgentContext() {
+  var r = route();
+  var favIds = Object.keys(book.events || {}).filter(function (k) { return book.events[k] && book.events[k].fav; });
+  return {
+    page: r.page,
+    sub: r.sub || "",
+    hash: location.hash || "#/",
+    dark: !!dark,
+    openEventId: activeModalEvId,
+    activeModal: activeModalKind,
+    evTag: evTag,
+    travelFilter: nerpaFilter ? Object.assign({}, nerpaFilter) : null,
+    compareIds: book.compare.slice(),
+    favIds: favIds
+  };
+}
+function takeSnapshot() {
+  var favMap = {};
+  Object.keys(book.events || {}).forEach(function (k) {
+    if (book.events[k] && book.events[k].fav) favMap[k] = true;
+  });
+  return {
+    hash: location.hash || "#/",
+    evTag: evTag,
+    nerpaFilter: nerpaFilter ? Object.assign({}, nerpaFilter) : null,
+    compare: book.compare.slice(),
+    favMap: favMap,
+    dark: !!dark,
+    themeAuto: !!themeAuto,
+    mapSel: netMap ? netMap.sel : null,
+    openModal: activeModalKind,
+    openEventId: activeModalEvId
+  };
+}
+function closeAllModals() {
+  var vsd = document.getElementById("vsd"), lgd = document.getElementById("lgd");
+  if (dlg && dlg.open) dlg.close();
+  if (vsd && vsd.open) vsd.close();
+  if (lgd && lgd.open) lgd.close();
+  activeModalEvId = null;
+  activeModalKind = null;
+  emitContext();
+}
+function restoreSnapshot(snap) {
+  if (!snap) return;
+  closeAllModals();
+  evTag = snap.evTag || "all";
+  nerpaFilter = snap.nerpaFilter ? Object.assign({}, snap.nerpaFilter) : null;
+  book.compare = Array.isArray(snap.compare) ? snap.compare.slice(0, 4) : [];
+  Object.keys(book.events || {}).forEach(function (k) {
+    if (book.events[k]) book.events[k].fav = !!(snap.favMap && snap.favMap[k]);
+  });
+  Object.keys(snap.favMap || {}).forEach(function (k) {
+    if (!book.events[k]) book.events[k] = { fav: true };
+    else book.events[k].fav = true;
+  });
+  persist();
+  if (!!snap.dark !== !!dark || !!snap.themeAuto !== !!themeAuto) {
+    dark = !!snap.dark;
+    themeAuto = !!snap.themeAuto;
+    try {
+      if (themeAuto) localStorage.removeItem("lg-theme");
+      else localStorage.setItem("lg-theme", dark ? "dark" : "light");
+    } catch (e) {}
+    themeSync();
+  }
+  var targetHash = snap.hash || "#/";
+  if ((location.hash || "#/") !== targetHash) {
+    location.hash = targetHash;
+  } else {
+    render(false);
+  }
+  setTimeout(function () {
+    if (route().page === "home" && netMap && snap.mapSel !== undefined && netMap.sel !== snap.mapSel) {
+      netSelect(snap.mapSel || null);
+    }
+    if (snap.openModal && snap.openEventId) {
+      if (snap.openModal === "calc") openCalc(snap.openEventId);
+      else if (snap.openModal === "info") openInfo(snap.openEventId);
+      else if (snap.openModal === "visa") openVisa(snap.openEventId);
+    }
+    emitContext();
+  }, 60);
+}
+function setTravelFilter(opts) {
+  opts = opts || {};
+  evTag = opts.tag || "all";
+  if (opts.visaFree || opts.maxRub || opts.season || opts.query) {
+    nerpaFilter = {
+      visaFree: !!opts.visaFree,
+      maxRub: +opts.maxRub || 0,
+      season: opts.season || "",
+      query: opts.query || "",
+      label: opts.label || ""
+    };
+  } else {
+    nerpaFilter = null;
+  }
+  if (route().page !== "travel" || section() !== "list") {
+    location.hash = "#/travel";
+  } else {
+    render(false);
+  }
+  emitContext();
+}
+function clearTravelFilter() {
+  nerpaFilter = null;
+  evTag = "all";
+  if (route().page === "travel") render(false);
+  emitContext();
+}
+function setCompareEvents(ids, goCompare) {
+  var unique = [];
+  (ids || []).forEach(function (id) {
+    var ev = eventBy(id);
+    if (ev && canCompare(ev) && unique.indexOf(ev.id) < 0 && unique.length < 4) unique.push(ev.id);
+  });
+  if (!unique.length) return false;
+  book.compare = unique;
+  persist();
+  if (goCompare) {
+    if (location.hash !== "#/travel/compare") location.hash = "#/travel/compare";
+    else render(false);
+  } else {
+    if (section() === "compare") render(false);
+    else if ($(".vmodes")) $(".vmodes").outerHTML = modeBar();
+  }
+  emitContext();
+  return true;
+}
+function setFavEvent(id, on) {
+  var ev = eventBy(id);
+  if (!ev) return false;
+  remember(ev, { fav: !!on });
+  document.querySelectorAll("[data-fav]").forEach(function (btn) {
+    if (btn.dataset.fav === ev.id) {
+      btn.setAttribute("aria-pressed", String(!!on));
+      if (!btn.classList.contains("ev-fav") && !btn.classList.contains("es-fav")) btn.textContent = on ? "♥" : "♡";
+    }
+  });
+  if (section() === "mine") render(false);
+  emitContext();
+  return true;
+}
+function selectMapCountry(code) {
+  var norm = code ? String(code).toLowerCase() : null;
+  var tries = 0;
+  function apply() {
+    var box = $(".gm-box");
+    if (box && netMap) {
+      if (box.scrollIntoView) box.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+      if (netMap.m && netMap.m.land && netMap.m.land.children.length) netSelect(norm);
+      else pendingMapCountry = norm;
+      emitContext();
+      return;
+    }
+    if (++tries < 14) setTimeout(apply, 60);
+  }
+  if (route().page !== "home") {
+    pendingMapCountry = norm;
+    location.hash = "#/";
+    setTimeout(apply, 100);
+  } else {
+    apply();
+  }
+}
+function setDarkMode(on) {
+  dark = !!on;
+  themeAuto = false;
+  try { localStorage.setItem("lg-theme", dark ? "dark" : "light"); } catch (e) {}
+  themeSync();
+  emitContext();
+}
 window.ESTIEM_UI = {
   getSite: function () { return S; },
   getLang: function () { return lang; },
@@ -4218,7 +4472,21 @@ window.ESTIEM_UI = {
   bi: bi,
   esc: esc,
   todayISO: todayISO,
-  clubAvatars: clubAvatars
+  clubAvatars: clubAvatars,
+  canCompare: canCompare,
+  eventBy: eventBy,
+  getContext: getAgentContext,
+  snapshot: takeSnapshot,
+  restoreSnapshot: restoreSnapshot,
+  setTravelFilter: setTravelFilter,
+  clearTravelFilter: clearTravelFilter,
+  setCompare: setCompareEvents,
+  setFav: setFavEvent,
+  selectMapCountry: selectMapCountry,
+  setDark: setDarkMode,
+  closeModals: closeAllModals,
+  downloadRemindersIcs: downloadRemindersIcs,
+  addDays: addDays
 };
 render(false);
 

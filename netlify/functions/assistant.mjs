@@ -3,7 +3,7 @@ const tasks={
  travel:'Rank up to six supplied trips by the interests, best first. Return {"choices":[{"id":0,"reason":"one specific short sentence about the programme"}]}. Only use supplied numeric ids. Never mention prices or deadlines.',
  guide:'Answer only from the supplied excerpts in at most three sentences. Return {"answer":"...", "sources":[0]} using numeric excerpt ids. If unsupported return {"sources":[]}.',
  motivation:'Draft a natural first-person English application of 80–120 words for the supplied event. Use only facts in the answers and event. No invented experience, names or placeholders. Return {"draft":"..."}.',
- nerpa:'You are Nerpa, the friendly AI assistant of ESTIEM LG Saint Petersburg. Help choose and organise European ESTIEM trips from St Petersburg (LED) and answer questions about ESTIEM using only the supplied trips, visa rules, and guide facts. Never invent prices, dates, or deadlines. Return {"reply":"concise helpful answer (up to 5 sentences, friendly tone)","eventIds":["optional matching event id strings, max 3"],"routes":["optional site hashes like #/travel, #/guide, #/committees, #/merch, #/partners, max 2"]}.'};
+ nerpa:'You are Nerpa, the friendly AI UI copilot of ESTIEM LG Saint Petersburg. Help choose and organise European ESTIEM trips from St Petersburg (LED) and answer questions using only the supplied trips, visa rules, context, and guide facts. Never invent prices, dates, or deadlines. Return {"reply":"concise helpful answer (up to 4 sentences)","eventIds":["optional matching event id strings, max 3"],"routes":["optional site hashes like #/travel, #/guide, #/committees, #/merch, #/partners, max 2"],"actions":[{"type":"filter_travel|clear_filter|compare|fav|open_calc|open_info|open_visa|navigate|map_country|set_theme"}]}.'};
 export const config={rateLimit:{windowLimit:12,windowSize:60,aggregateBy:["ip"]}};
 
 function allowedOrigin(req,local){
@@ -34,10 +34,22 @@ function sanitizeOutput(task,out){
  }
  if(task==='nerpa'){
   if(typeof out.reply!=='string'||!out.reply.trim())return null;
-  const allowedRoute=/^#\/(travel|guide|committees|merch|partners|schedule)?$/;
+  const allowedRoute=/^#\/(travel(\/(map|dates|mine|compare))?|guide|committees(\/(cr|hr|media))?|merch|partners|schedule)?$/;
   const eventIds=Array.isArray(out.eventIds)?out.eventIds.filter(x=>typeof x==='string'&&x.length<=120).slice(0,3):[];
   const routes=Array.isArray(out.routes)?out.routes.filter(x=>typeof x==='string'&&allowedRoute.test(x)).slice(0,2):[];
-  return {reply:out.reply.trim().slice(0,1600),eventIds,routes};
+  const actions=Array.isArray(out.actions)?out.actions.map(a=>{
+   if(!a||typeof a!=='object'||typeof a.type!=='string')return null;
+   if(a.type==='clear_filter')return {type:'clear_filter'};
+   if(a.type==='set_theme')return {type:'set_theme',dark:!!a.dark};
+   if(a.type==='navigate'&&typeof a.hash==='string'&&allowedRoute.test(a.hash))return {type:'navigate',hash:a.hash};
+   if(a.type==='map_country'&&typeof a.countryCode==='string'&&/^[a-z]{2}$/i.test(a.countryCode))return {type:'map_country',countryCode:a.countryCode.toLowerCase()};
+   if(a.type==='filter_travel')return {type:'filter_travel',tag:typeof a.tag==='string'&&/^[a-z]{2,14}$/.test(a.tag)?a.tag:'all',visaFree:!!a.visaFree,maxRub:Number.isFinite(+a.maxRub)&&+a.maxRub>0?Math.min(+a.maxRub,1e6):0,season:typeof a.season==='string'&&/^(winter|spring|summer|autumn|\d{2})$/.test(a.season)?a.season:'',query:typeof a.query==='string'?a.query.slice(0,40):'',label:typeof a.label==='string'?a.label.slice(0,60):''};
+   if(a.type==='compare'&&Array.isArray(a.eventIds))return {type:'compare',eventIds:a.eventIds.filter(x=>typeof x==='string'&&x.length<=120).slice(0,4),goCompare:a.goCompare!==false};
+   if(a.type==='fav'&&typeof a.eventId==='string'&&a.eventId.length<=120)return {type:'fav',eventId:a.eventId,on:a.on!==false};
+   if(['open_calc','open_info','open_visa'].includes(a.type)&&typeof a.eventId==='string'&&a.eventId.length<=120)return {type:a.type,eventId:a.eventId};
+   return null;
+  }).filter(Boolean).slice(0,4):[];
+  return {reply:out.reply.trim().slice(0,1600),eventIds,routes,actions};
  }
  return null;
 }

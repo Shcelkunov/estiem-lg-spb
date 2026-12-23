@@ -1810,6 +1810,267 @@ body.dark .np-dhead small { color: #8fe0b6; }
   line-height: 1;
   cursor: pointer;
 }
+.np-hbtns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.np-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line);
+  background: transparent;
+  color: var(--ink-strong);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.np-clear:hover, .np-close:hover { background: var(--surface-soft); }
+
+/* Action summary & Undo bar inside chat */
+.np-act-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(20, 92, 66, 0.1);
+  border: 1px solid rgba(20, 92, 66, 0.18);
+}
+body.dark .np-act-bar {
+  background: rgba(198, 238, 82, 0.12);
+  border-color: rgba(198, 238, 82, 0.28);
+}
+.np-act-bar.is-undone { opacity: 0.6; }
+.np-act-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #145c42;
+}
+body.dark .np-act-pills { color: #cdf47c; }
+.np-undo-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #123f30;
+  background: #ffffff;
+  color: #10291f;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.np-undo-btn:hover { background: #cdf47c; }
+body.dark .np-undo-btn {
+  background: rgba(16, 32, 26, 0.92);
+  border-color: #cdf47c;
+  color: #cdf47c;
+}
+body.dark .np-undo-btn:hover { background: #cdf47c; color: #10291f; }
+.np-undone-lbl {
+  font-style: normal;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+/* Motivation letter draft card */
+.np-draft-box {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(16, 41, 31, 0.14);
+}
+body.dark .np-draft-box { border-color: rgba(198, 238, 82, 0.26); }
+.np-draft-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+.np-draft-h span {
+  font-family: var(--ft-mono);
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dff3e5;
+  color: #124f38;
+}
+body.dark .np-draft-h span { background: rgba(198, 238, 82, 0.2); color: #cdf47c; }
+.np-draft-txt {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--ink-strong);
+  font-family: var(--ft-body);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  max-height: 150px;
+  overflow-y: auto;
+}
+.np-draft-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.np-draft-btns button {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #10291f;
+  background: #cdf47c;
+  color: #10291f;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.np-draft-btns a {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  text-decoration: none;
+}
+body.dark .np-draft-btns a { color: #cdf47c; }
+
+/* Interactive trip prep checklist */
+.np-checklist {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(16, 41, 31, 0.14);
+}
+body.dark .np-checklist { border-color: rgba(198, 238, 82, 0.26); }
+.np-cl-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  margin-bottom: 5px;
+}
+.np-cl-h span {
+  font-family: var(--ft-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+body.dark .np-cl-h span { color: #cdf47c; }
+.np-cl-prog {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(16, 41, 31, 0.12);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+body.dark .np-cl-prog { background: rgba(255, 255, 255, 0.14); }
+.np-cl-prog i {
+  display: block;
+  height: 100%;
+  background: #145c42;
+  border-radius: 999px;
+  transition: width 220ms var(--ease-out);
+}
+body.dark .np-cl-prog i { background: #cdf47c; }
+.np-cl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.np-cl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.np-cl-item input {
+  margin-top: 2px;
+  accent-color: #145c42;
+  flex: none;
+}
+body.dark .np-cl-item input { accent-color: #cdf47c; }
+.np-cl-item b { font-weight: 600; display: block; }
+.np-cl-item small {
+  font-family: var(--ft-mono);
+  font-size: 9.5px;
+  opacity: 0.68;
+}
+.np-cl-item.done b { text-decoration: line-through; opacity: 0.58; }
+.np-cl-ics {
+  margin-top: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #10291f;
+  background: #123f30;
+  color: #cdf47c;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.dark .np-cl-ics { background: #cdf47c; color: #10291f; }
+
+/* Top-layer mini-toast shown above <dialog> when Nerpa auto-collapses */
+.np-mini-toast {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  margin: 0;
+  padding: 10px 13px;
+  max-width: min(360px, calc(100vw - 24px));
+  border-radius: 16px;
+  border: 1px solid rgba(198, 238, 82, 0.45);
+  background: #10291f;
+  color: #eef7f2;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.55);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 150;
+}
+.np-mini-toast.show,
+.np-mini-toast:popover-open {
+  display: flex;
+  animation: npIn 220ms var(--ease-out) both;
+}
+.np-mini-toast::backdrop { display: none; }
+.npm-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.npm-txt strong { color: #cdf47c; font-size: 11.5px; }
+.npm-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.npm-chat, .npm-x {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.npm-x {
+  margin-left: auto;
+  padding: 2px 7px;
+  font-size: 13px;
+}
 .np-bubble {
   padding: 10px 12px;
   border-radius: 14px;

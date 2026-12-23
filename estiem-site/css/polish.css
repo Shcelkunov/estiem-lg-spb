@@ -3732,3 +3732,54 @@ body.dark #view.pg-cm .cq:hover .cq-go {
   #view.pg-cm .cq-ft { flex-wrap: wrap; }
   #view.pg-cm .cq-go { margin-left: auto; }
 }
+
+/* ---------- Nerpa Travel Filter Active Banner ---------- */
+.nf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #e9f8ee;
+  border: 1.5px solid rgba(16, 41, 31, 0.16);
+  color: #10291f;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.nf-bar em {
+  font-style: normal;
+  font-family: var(--ft-mono);
+  font-size: 12px;
+  opacity: 0.72;
+}
+.nf-bar button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 41, 31, 0.22);
+  background: #ffffff;
+  color: #10291f;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nf-bar button:hover {
+  background: #cdf47c;
+  border-color: #10291f;
+}
+body.dark .nf-bar {
+  background: rgba(198, 238, 82, 0.14);
+  border-color: rgba(198, 238, 82, 0.36);
+  color: #eef7f2;
+}
+body.dark .nf-bar button {
+  background: rgba(16, 32, 26, 0.9);
+  border-color: rgba(198, 238, 82, 0.35);
+  color: #cdf47c;
+}
+body.dark .nf-bar button:hover {
+  background: #cdf47c;
+  color: #10291f;
+}

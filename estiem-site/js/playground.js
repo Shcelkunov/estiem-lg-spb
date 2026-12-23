@@ -152,14 +152,47 @@
   var nerpaSayIdx = 0;
   var nerpaCustomMsg = "";
   var nerpaChat = [];
+  var nerpaWizard = null;
+  var nerpaQuickReplies = null;
+  var nerpaSnapshots = {};
+  var nerpaMiniToast = null;
+  var nerpaCheckStore = {};
+  try { nerpaCheckStore = JSON.parse(localStorage.getItem("lg-nerpa-check-v1") || "{}") || {}; } catch (e) { nerpaCheckStore = {}; }
+  try {
+    var savedChat = JSON.parse(sessionStorage.getItem("lg-nerpa-chat-v1") || "[]");
+    if (Array.isArray(savedChat) && savedChat.length) nerpaChat = savedChat.slice(-18);
+  } catch (e) {}
+
+  function saveNerpaChat() {
+    try {
+      var trimmed = nerpaChat.slice(-18).map(function (m) {
+        return {
+          role: m.role,
+          text: m.text,
+          eventIds: m.eventIds || [],
+          routes: m.routes || [],
+          mode: m.mode || "local",
+          actionLog: m.actionLog || [],
+          undone: !!m.undone,
+          draft: m.draft || null,
+          checklist: m.checklist || null
+        };
+      });
+      sessionStorage.setItem("lg-nerpa-chat-v1", JSON.stringify(trimmed));
+    } catch (e) {}
+  }
+
+  function saveCheckStore() {
+    try { localStorage.setItem("lg-nerpa-check-v1", JSON.stringify(nerpaCheckStore)); } catch (e) {}
+  }
 
   function ensureWelcomeMsg() {
     if (nerpaChat.length) return;
     nerpaChat.push({
       role: "assistant",
       text: bi(
-        "Привет! Я Нерпа — твой ИИ-ассистент ESTIEM LG Saint Petersburg ✨ Помогу выбрать поездку по Европе, организовать вылет из Пулково (LED), проверить визу или ответить на вопросы о проектах и комитетах!",
-        "Hi! I’m Nerpa — your ESTIEM LG Saint Petersburg AI assistant ✨ I can help pick a European trip, plan departures from Pulkovo (LED), check visas, or answer questions about ESTIEM projects and committees!"
+        "Привет! Я Нерпа-копайлот ESTIEM LG Saint Petersburg ✨ Могу сама фильтровать поездки, сравнивать лучшие, выделять страны на карте, разводить мосты, собирать чек-лист (.ics) и писать мотивационное письмо!",
+        "Hi! I’m Nerpa Copilot for ESTIEM LG Saint Petersburg ✨ I can filter trips, auto-compare top options, highlight countries on the map, raise Palace Bridge, build prep checklists (.ics), and draft motivation letters!"
       ),
       eventIds: [],
       routes: [],
@@ -170,13 +203,175 @@
   function routeLabel(hash) {
     var map = {
       "#/travel": bi("Путешествия", "Travel"),
+      "#/travel/compare": bi("Сравнение", "Compare"),
+      "#/travel/mine": bi("Мой ESTIEM", "My ESTIEM"),
       "#/guide": bi("Гид и визы", "Guide & visas"),
       "#/committees": bi("Комитеты", "Committees"),
+      "#/committees/cr": "CR",
+      "#/committees/hr": "HR",
+      "#/committees/media": "Media",
       "#/merch": bi("Мерч", "Merch"),
       "#/partners": bi("Партнёрам", "Partners"),
       "#/schedule": bi("Расписание", "Schedule")
     };
     return map[hash] || hash;
+  }
+
+  function getMiniToastEl() {
+    var el = document.getElementById("np-mini-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "np-mini-toast";
+      el.className = "np-mini-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      if ("popover" in el) el.setAttribute("popover", "manual");
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function syncMiniToast() {
+    var el = document.getElementById("np-mini-toast");
+    if (!nerpaMiniToast) {
+      if (el) {
+        try { if (el.matches(":popover-open")) el.hidePopover(); } catch (e) {}
+        el.classList.remove("show");
+      }
+      return;
+    }
+    el = getMiniToastEl();
+    var mIdx = nerpaMiniToast.msgIdx;
+    el.innerHTML =
+      '<div class="npm-txt"><strong>🦭 ' + esc(bi("Готово", "Done")) + '</strong><span>' + esc(nerpaMiniToast.summary) + '</span></div>' +
+      '<div class="npm-btns">' +
+        '<button type="button" class="np-undo-btn" data-np-undo="' + mIdx + '">↩ ' + esc(bi("Отменить", "Undo")) + '</button>' +
+        '<button type="button" class="npm-chat" data-np-reopen>💬 ' + esc(bi("Чат", "Chat")) + '</button>' +
+        '<button type="button" class="npm-x" data-np-toast-x aria-label="' + esc(bi("Закрыть", "Close")) + '">×</button>' +
+      '</div>';
+    el.classList.add("show");
+    try {
+      if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover();
+    } catch (e) {}
+  }
+
+  function runNerpaActions(actions, msgIdx) {
+    if (!Array.isArray(actions) || !actions.length) return { log: [], openedModal: false };
+    var snap = UI.snapshot ? UI.snapshot() : null;
+    var log = [];
+    var openedModal = false;
+
+    actions.slice(0, 4).forEach(function (act) {
+      if (!act || !act.type) return;
+      if (act.type === "filter_travel" && UI.setTravelFilter) {
+        UI.setTravelFilter(act);
+        log.push(bi("Фильтр: ", "Filter: ") + (act.label || bi("подборка", "picks")));
+      } else if (act.type === "clear_filter" && UI.clearTravelFilter) {
+        UI.clearTravelFilter();
+        log.push(bi("Фильтры сброшены", "Filters cleared"));
+      } else if (act.type === "compare" && UI.setCompare && Array.isArray(act.eventIds)) {
+        if (UI.setCompare(act.eventIds, act.goCompare !== false)) {
+          log.push(act.label || bi("Сравнение: " + act.eventIds.length, "Compare: " + act.eventIds.length));
+        }
+      } else if (act.type === "fav" && UI.setFav && act.eventId) {
+        if (UI.setFav(act.eventId, act.on !== false)) {
+          log.push(bi("В избранном: ", "Saved: ") + (act.title || ""));
+        }
+      } else if (act.type === "open_calc" && UI.openCalc && act.eventId) {
+        UI.openCalc(act.eventId);
+        openedModal = true;
+        log.push(bi("Калькулятор: ", "Calculator: ") + (act.title || ""));
+      } else if (act.type === "open_info" && UI.openInfo && act.eventId) {
+        UI.openInfo(act.eventId);
+        openedModal = true;
+        log.push(bi("Карточка: ", "Details: ") + (act.title || ""));
+      } else if (act.type === "open_visa" && UI.openVisa && act.eventId) {
+        var opened = UI.openVisa(act.eventId);
+        if (opened) openedModal = true;
+        log.push(bi("Виза: ", "Visa: ") + (act.title || ""));
+      } else if (act.type === "map_country" && UI.selectMapCountry && act.countryCode) {
+        UI.selectMapCountry(act.countryCode);
+        log.push(bi("Карта: ", "Map: ") + (act.countryName || act.countryCode.toUpperCase()));
+      } else if (act.type === "set_theme" && UI.setDark) {
+        UI.setDark(!!act.dark);
+        log.push(act.dark ? bi("Ночная тема (мосты)", "Dark mode (bridge)") : bi("Светлая тема", "Light mode"));
+      } else if (act.type === "navigate" && act.hash) {
+        if (location.hash !== act.hash) location.hash = act.hash;
+        log.push(bi("Открыт раздел: ", "Opened: ") + (act.label || routeLabel(act.hash)));
+      }
+    });
+
+    if (log.length && snap) {
+      nerpaSnapshots[msgIdx] = snap;
+    }
+    return { log: log, openedModal: openedModal };
+  }
+
+  function undoNerpaAction(msgIdx) {
+    var snap = nerpaSnapshots[msgIdx];
+    var m = nerpaChat[msgIdx];
+    if (!snap || !UI.restoreSnapshot) return;
+    UI.restoreSnapshot(snap);
+    delete nerpaSnapshots[msgIdx];
+    if (m) m.undone = true;
+    saveNerpaChat();
+    if (nerpaMiniToast && nerpaMiniToast.msgIdx === msgIdx) {
+      nerpaMiniToast = null;
+      syncMiniToast();
+      nerpaOpen = true;
+    }
+    Sfx.pop();
+    renderNerpa();
+  }
+
+  function getActiveChips() {
+    if (nerpaQuickReplies && nerpaQuickReplies.length) return nerpaQuickReplies;
+    var aiMod = window.ESTIEM_NERPA_AI;
+    if (aiMod && aiMod.getContextChips && UI.getContext) return aiMod.getContextChips(UI.getContext());
+    return aiMod && aiMod.getWelcomeChips ? aiMod.getWelcomeChips() : [];
+  }
+
+  function updateChipsOnly() {
+    var box = document.getElementById("np-chips");
+    if (!box) return;
+    var chips = getActiveChips();
+    box.innerHTML = chips.map(function (c) {
+      var lbl = bi(c.ru, c.en);
+      return '<button type="button" class="np-chip" data-np-ask="' + esc(lbl) + '">' + esc(lbl) + '</button>';
+    }).join("");
+  }
+
+  function renderDraftBox(draft, msgIdx) {
+    if (!draft || !draft.text) return "";
+    return '<div class="np-draft-box">' +
+      '<div class="np-draft-h"><strong>✉ ' + esc(draft.title || "Motivation Letter") + '</strong><span>EN</span></div>' +
+      '<pre class="np-draft-txt">' + esc(draft.text) + '</pre>' +
+      '<div class="np-draft-btns">' +
+        '<button type="button" data-np-copy="' + msgIdx + '">📋 ' + esc(bi("Скопировать", "Copy")) + '</button>' +
+        (draft.portalUrl ? '<a href="' + esc(draft.portalUrl) + '" target="_blank" rel="noopener">my.estiem.org ↗</a>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderChecklist(cl, msgIdx) {
+    if (!cl || !Array.isArray(cl.items) || !cl.items.length) return "";
+    var evKey = cl.eventId || "default";
+    var state = nerpaCheckStore[evKey] || {};
+    var doneCount = cl.items.filter(function (it) { return !!state[it.id]; }).length;
+    var pct = Math.round((doneCount / cl.items.length) * 100);
+    var rows = cl.items.map(function (it) {
+      var checked = !!state[it.id];
+      return '<label class="np-cl-item' + (checked ? " done" : "") + '">' +
+        '<input type="checkbox" data-np-cl="' + esc(evKey) + '" data-np-cid="' + esc(it.id) + '"' + (checked ? " checked" : "") + '>' +
+        '<span><b>' + esc(it.label) + '</b>' + (it.due ? '<small>' + esc(it.due) + '</small>' : "") + '</span>' +
+      '</label>';
+    }).join("");
+    return '<div class="np-checklist">' +
+      '<div class="np-cl-h"><strong>✓ ' + esc(cl.title || "") + '</strong><span>' + doneCount + '/' + cl.items.length + '</span></div>' +
+      '<div class="np-cl-prog"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="np-cl-list">' + rows + '</div>' +
+      (cl.icsEvents && cl.icsEvents.length ? '<button type="button" class="np-cl-ics" data-np-ics="' + msgIdx + '">📅 ' + esc(bi("Напоминания (.ics)", "Reminders (.ics)")) + '</button>' : '') +
+    '</div>';
   }
 
   function nerpaLines(page) {
@@ -269,22 +464,36 @@
       '</div>';
     }).join("");
 
-    var chatHtml = nerpaChat.map(function (m) {
+    var chatHtml = nerpaChat.map(function (m, idx) {
       var cards = (m.eventIds || []).map(renderTripCard).join("");
       var links = (m.routes || []).map(function (h) {
         return '<a class="np-route-pill" href="' + esc(h) + '">' + esc(routeLabel(h)) + ' →</a>';
       }).join("");
+      var actBar = "";
+      if (Array.isArray(m.actionLog) && m.actionLog.length) {
+        var canUndo = !!nerpaSnapshots[idx] && !m.undone;
+        actBar = '<div class="np-act-bar' + (m.undone ? ' is-undone' : '') + '">' +
+          '<div class="np-act-pills">' + m.actionLog.map(function (s) { return '<span>✓ ' + esc(s) + '</span>'; }).join("") + '</div>' +
+          (canUndo
+            ? '<button type="button" class="np-undo-btn" data-np-undo="' + idx + '">↩ ' + esc(bi("Отменить", "Undo")) + '</button>'
+            : '<em class="np-undone-lbl">' + esc(m.undone ? bi("Отменено", "Undone") : bi("Выполнено", "Applied")) + '</em>') +
+        '</div>';
+      }
+      var draftHtml = m.draft ? renderDraftBox(m.draft, idx) : "";
+      var clHtml = m.checklist ? renderChecklist(m.checklist, idx) : "";
       var textHtml = esc(m.text).replace(/\n/g, "<br>");
       return '<div class="np-msg ' + (m.role === "user" ? "is-user" : "is-bot") + '">' +
         '<p>' + textHtml + '</p>' +
+        actBar +
+        draftHtml +
+        clHtml +
         (cards ? '<div class="np-trip-list">' + cards + '</div>' : "") +
         (links ? '<div class="np-route-list">' + links + '</div>' : "") +
         (m.role === "assistant" && m.mode === "ai" ? '<span class="np-mode">AI</span>' : "") +
       '</div>';
     }).join("");
 
-    var aiMod = window.ESTIEM_NERPA_AI;
-    var chips = aiMod && aiMod.getWelcomeChips ? aiMod.getWelcomeChips() : [];
+    var chips = getActiveChips();
     var chipsHtml = chips.map(function (c) {
       var lbl = bi(c.ru, c.en);
       return '<button type="button" class="np-chip" data-np-ask="' + esc(lbl) + '">' + esc(lbl) + '</button>';
@@ -296,9 +505,12 @@
             '<div class="np-dhead">' +
               '<div class="np-id">' +
                 '<img src="img/brand/seal.png" alt="" class="np-head-ico">' +
-                '<div><small>ESTIEM SPB · AI ASSISTANT</small><strong>' + esc(bi("Нерпа-ассистент", "Nerpa Assistant")) + '</strong></div>' +
+                '<div><small>ESTIEM SPB · AI COPILOT</small><strong>' + esc(bi("Нерпа-ассистент", "Nerpa Assistant")) + '</strong></div>' +
               '</div>' +
-              '<button type="button" class="np-close" data-np="close" aria-label="' + esc(bi("Свернуть", "Close")) + '">×</button>' +
+              '<div class="np-hbtns">' +
+                '<button type="button" class="np-clear" data-np="clear" title="' + esc(bi("Очистить чат", "Clear chat")) + '" aria-label="' + esc(bi("Очистить чат", "Clear chat")) + '">↺</button>' +
+                '<button type="button" class="np-close" data-np="close" aria-label="' + esc(bi("Свернуть", "Close")) + '">×</button>' +
+              '</div>' +
             '</div>' +
             '<div class="np-tabs" role="tablist">' +
               '<button type="button" role="tab" aria-selected="' + (nerpaTab === "chat") + '" data-np-tab="chat">💬 ' + esc(bi("Ассистент", "Assistant")) + '</button>' +
@@ -306,9 +518,9 @@
             '</div>' +
             (nerpaTab === "chat"
               ? '<div class="np-chat" id="np-chat">' + chatHtml + (nerpaBusy ? '<div class="np-msg is-bot is-typing"><p>' + esc(bi("Нерпа думает…", "Nerpa is thinking…")) + '</p></div>' : "") + '</div>' +
-                '<div class="np-chips">' + chipsHtml + '</div>' +
+                '<div class="np-chips" id="np-chips">' + chipsHtml + '</div>' +
                 '<form class="np-form" id="np-form">' +
-                  '<input type="text" id="np-input" maxlength="400" autocomplete="off" placeholder="' + esc(bi("Спроси про поездки, визы или ESTIEM…", "Ask about trips, visas or ESTIEM…")) + '">' +
+                  '<input type="text" id="np-input" maxlength="400" autocomplete="off" placeholder="' + esc(bi("Напиши задачу или вопрос…", "Type a task or question…")) + '">' +
                   '<button type="submit" aria-label="' + esc(bi("Отправить", "Send")) + '"' + (nerpaBusy ? " disabled" : "") + '>↑</button>' +
                 '</form>'
               : '<div class="np-bubble">' + esc(speech) + '</div>' +
@@ -341,25 +553,48 @@
     nerpaOpen = true;
     nerpaTab = "chat";
     nerpaMin = false;
+    nerpaMiniToast = null;
+    syncMiniToast();
     nerpaChat.push({ role: "user", text: q });
+    saveNerpaChat();
     nerpaBusy = true;
     renderNerpa();
     Sfx.pop();
 
     var ai = window.ESTIEM_NERPA_AI;
-    var res = ai ? await ai.ask(q, nerpaChat.slice(0, -1)) : {
+    var ctx = UI.getContext ? UI.getContext() : {};
+    var res = ai ? await ai.ask(q, nerpaChat.slice(0, -1), ctx, nerpaWizard) : {
       reply: bi("Ассистент ещё загружается, попробуй через секунду!", "Assistant is still loading, try again in a second!"),
-      eventIds: [], routes: [], mode: "local"
+      eventIds: [], routes: [], actions: [], mode: "local"
     };
     nerpaBusy = false;
+    nerpaWizard = ("wizard" in res) ? res.wizard : null;
+    nerpaQuickReplies = Array.isArray(res.quickReplies) && res.quickReplies.length ? res.quickReplies : null;
+
+    var msgIdx = nerpaChat.length;
+    var exec = runNerpaActions(res.actions || [], msgIdx);
+
     nerpaChat.push({
       role: "assistant",
       text: res.reply,
       eventIds: res.eventIds || [],
       routes: res.routes || [],
-      mode: res.mode || "local"
+      mode: res.mode || "local",
+      actionLog: exec.log,
+      undone: false,
+      draft: res.draft || null,
+      checklist: res.checklist || null
     });
-    renderNerpa();
+    saveNerpaChat();
+
+    if (exec.openedModal) {
+      nerpaOpen = false;
+      nerpaMiniToast = { summary: exec.log.join(" · "), msgIdx: msgIdx };
+      renderNerpa();
+      syncMiniToast();
+    } else {
+      renderNerpa();
+    }
     Sfx.flap();
   }
 
@@ -374,7 +609,67 @@
     askNerpa(val);
   });
 
+  document.addEventListener("change", function (e) {
+    var cb = e.target;
+    if (!cb || !cb.matches || !cb.matches("[data-np-cl]")) return;
+    var evKey = cb.dataset.npCl;
+    var cid = cb.dataset.npCid;
+    if (!nerpaCheckStore[evKey]) nerpaCheckStore[evKey] = {};
+    nerpaCheckStore[evKey][cid] = !!cb.checked;
+    saveCheckStore();
+    var box = cb.closest(".np-checklist");
+    if (box) {
+      var lbl = cb.closest(".np-cl-item");
+      if (lbl) lbl.classList.toggle("done", !!cb.checked);
+      var all = box.querySelectorAll("[data-np-cl]");
+      var done = box.querySelectorAll("[data-np-cl]:checked").length;
+      var cnt = box.querySelector(".np-cl-h span");
+      var bar = box.querySelector(".np-cl-prog i");
+      if (cnt) cnt.textContent = done + "/" + all.length;
+      if (bar) bar.style.width = Math.round((done / Math.max(all.length, 1)) * 100) + "%";
+    }
+    Sfx.pop();
+  });
+
   document.addEventListener("click", function (e) {
+    var undoBtn = e.target.closest && e.target.closest("[data-np-undo]");
+    if (undoBtn) { undoNerpaAction(+undoBtn.dataset.npUndo); return; }
+    if (e.target.closest && e.target.closest("[data-np-reopen]")) {
+      nerpaMiniToast = null;
+      syncMiniToast();
+      nerpaOpen = true;
+      nerpaTab = "chat";
+      renderNerpa();
+      return;
+    }
+    if (e.target.closest && e.target.closest("[data-np-toast-x]")) {
+      nerpaMiniToast = null;
+      syncMiniToast();
+      return;
+    }
+    var copyBtn = e.target.closest && e.target.closest("[data-np-copy]");
+    if (copyBtn) {
+      var cm = nerpaChat[+copyBtn.dataset.npCopy];
+      if (cm && cm.draft && cm.draft.text) {
+        var doneTxt = "✓ " + bi("Скопировано", "Copied");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cm.draft.text).catch(function () {});
+        }
+        copyBtn.textContent = doneTxt;
+        setTimeout(function () { copyBtn.textContent = "📋 " + bi("Скопировать", "Copy"); }, 1800);
+        Sfx.pop();
+      }
+      return;
+    }
+    var icsBtn = e.target.closest && e.target.closest("[data-np-ics]");
+    if (icsBtn) {
+      var im = nerpaChat[+icsBtn.dataset.npIcs];
+      if (im && im.checklist && im.checklist.icsEvents && UI.downloadRemindersIcs) {
+        UI.downloadRemindersIcs(im.checklist.icsEvents, "estiem-checklist-" + (im.checklist.eventId || "trip") + ".ics");
+        Sfx.stamp();
+      }
+      return;
+    }
     var tBtn = e.target.closest && e.target.closest("[data-np-tab]");
     if (tBtn) { nerpaTab = tBtn.dataset.npTab; Sfx.pop(); renderNerpa(); return; }
     var aBtn = e.target.closest && e.target.closest("[data-np-ask]");
@@ -392,8 +687,19 @@
     if (act === "toggle") {
       nerpaOpen = !nerpaOpen;
       nerpaMin = false;
+      nerpaMiniToast = null;
+      syncMiniToast();
       try { localStorage.setItem("lg-nerpa-min", "0"); } catch (err) {}
       if (nerpaOpen) { nerpaCustomMsg = ""; Sfx.pop(); }
+      renderNerpa();
+    } else if (act === "clear") {
+      nerpaChat = [];
+      nerpaSnapshots = {};
+      nerpaWizard = null;
+      nerpaQuickReplies = null;
+      try { sessionStorage.removeItem("lg-nerpa-chat-v1"); } catch (err) {}
+      ensureWelcomeMsg();
+      Sfx.pop();
       renderNerpa();
     } else if (act === "close") {
       nerpaOpen = false;
@@ -690,6 +996,9 @@
   }
 
   window.addEventListener("estiem:render", bootPage);
+  window.addEventListener("estiem:context", function () {
+    if (nerpaOpen && nerpaTab === "chat") updateChipsOnly();
+  });
   window.addEventListener("estiem:theme", function (e) {
     if (e.detail && e.detail.dark && e.detail.manual) {
       unlockStamp("bridge");
