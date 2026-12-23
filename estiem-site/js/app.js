@@ -2015,14 +2015,44 @@ function pageTravel() {
 function pageCommittees() {
   var K = S.committees, ks = Object.keys(K);
   var arrow = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var pillMap = { cr: "CR · Corporate Relations", hr: "HR · Human Resources", media: "Media · ESTIEM" };
+  var icPaths = {
+    handshake: '<path d="m11 17 2 2a1 1 0 0 0 1.4 0l4.6-4.6a2 2 0 0 0 0-2.8L16 8.6a2 2 0 0 0-2.8 0L11 10.8"/><path d="m2 12 4.6-4.6a2 2 0 0 1 2.8 0l2.1 2.1"/><path d="m7 17 2 2a1 1 0 0 0 1.4 0l.6-.6"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.74"/>',
+    spark: '<path d="m12 3 1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/>',
+    cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
+  };
+  var icGroups = {
+    cr: ["handshake", "mail", "mic"],
+    hr: ["users", "spark", "chat"],
+    media: ["phone", "cam", "layers"]
+  };
   var rows = ks.map(function (k, i) {
     var c = K[k], does = LA(c.does || []).slice(0, 3), hd = c.head || {}, nm = L(hd.name || { ru: "", en: "" });
-    var short = L(c.title).split(/\s[—-]\s/).pop(), ab = c.abbr === "M" ? "Media" : c.abbr;
+    var short = L(c.title).split(/\s[—-]\s/).pop();
+    var pill = pillMap[k] || L(c.title);
+    var icons = icGroups[k] || ["spark", "chat", "layers"];
     return '<a class="cq cq-' + k + '" href="#/committees/' + k + '" style="--i:' + i + '">' +
-      '<div class="cq-tx"><span class="cq-n">0' + (i + 1) + ' / 0' + ks.length + '</span><h2>' + esc(short) + '</h2><h3>' + esc(L(c.tagline)) + '</h3>' +
-      '<ul>' + does.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
-      '<div class="cq-ft">' + (hd.photo ? '<img src="' + esc(hd.photo) + '" alt="' + esc(nm) + '" loading="lazy">' : "") + '<span><small>' + esc(L({ ru: "Руководитель", en: "Head" })) + '</small><b>' + esc(nm || tr("c_head_none")) + '</b></span><em class="cq-go">' + esc(tr("c_open")) + ' ' + arrow + '</em></div></div>' +
-      '<div class="cq-av"><img src="img/committees/' + k + '-av.webp" alt="" loading="lazy"></div></a>';
+      '<div class="cq-tx">' +
+        '<span class="cq-pill">' + esc(pill) + '</span>' +
+        '<h2>' + esc(short) + '</h2>' +
+        '<h3>' + esc(L(c.tagline)) + '</h3>' +
+        '<ul>' + does.map(function (x, j) {
+          var ik = icons[j % icons.length];
+          return '<li><svg class="cq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icPaths[ik] + '</svg><span>' + esc(x) + '</span></li>';
+        }).join("") + '</ul>' +
+        '<div class="cq-ft">' + (hd.photo ? '<img src="' + esc(hd.photo) + '" alt="' + esc(nm) + '" loading="lazy">' : "") +
+          '<span><small>' + esc(L({ ru: "Руководитель", en: "Head" })) + '</small><b>' + esc(nm || tr("c_head_none")) + '</b></span>' +
+          '<em class="cq-go">' + esc(tr("c_open")) + ' ' + arrow + '</em>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cq-av"><img src="img/committees/' + k + '-card.webp" alt="" loading="lazy"></div>' +
+    '</a>';
   }).join("");
   return '<section class="cp-s"><div class="wrap"><header class="cp-top"><small>ESTIEM · LG Saint Petersburg</small><h1>' + esc(tr("c_h")) + '</h1><p>' + esc(tr("c_lead")) + '</p></header><div class="cq-l">' + rows + '</div></div></section>';
 }
@@ -2104,7 +2134,7 @@ function pageCommittee(key) {
       '<article class="cm-sheet">' +
         '<div class="cm-accent-top" aria-hidden="true"></div>' +
         '<header class="cm-head">' +
-          '<div class="cm-av-wrap"><img class="cm-av" src="img/committees/' + esc(key) + '-av.webp" alt=""></div>' +
+          '<div class="cm-av-wrap"><img class="cm-av" src="img/committees/' + esc(key) + '-card.webp" alt=""></div>' +
           '<div class="cm-head-tx">' +
             '<span class="cm-badge">' + esc(bi("КОМИТЕТ", "COMMITTEE")) + '</span>' +
             '<h1>' + esc(L(c.title)) + '</h1>' +

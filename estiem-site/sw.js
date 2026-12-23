@@ -1,4 +1,4 @@
-const version='estiem-voyage-37';
+const version='estiem-voyage-38';
 const shell=['./index.html','./css/style.css','./css/voyage.css','./css/polish.css','./css/playground.css','./manifest.webmanifest','./img/logo.png','./img/app192.png','./img/app512.png','./img/brand/bridge-day.webp','./img/brand/bridge-night.webp','./img/brand/bridge-wing-l.webp','./img/brand/bridge-wing-r.webp','./js/vendor/three-suitcase.min.js',...('app calendar catalog data europe event-details events fares geomap group-archive guide i18n media nerpa-ai playground portal prices suitcase-logos suitcase3d wrapped'.split(' ').map(x=>'./js/'+x+'.js'))];
 const staticAsset=/\.(woff2?|ttf|webp|png|svg|jpg|jpeg)$/i;
 self.addEventListener('install',e=>{
