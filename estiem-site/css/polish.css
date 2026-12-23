@@ -460,18 +460,22 @@ footer.foot .foot-r {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
   min-width: 0;
 }
 footer.foot .foot-r .soc-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(136px, 1fr));
+  gap: 8px;
+  width: min(300px, 100%);
+  margin: 0 !important;
 }
 footer.foot .foot-r .soc {
-  padding: 6px 11px !important;
-  font-size: 12.5px !important;
+  width: 100%;
+  justify-content: center;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+  margin: 0 !important;
 }
 footer.foot .foot-bot {
   width: 100%;
@@ -503,7 +507,8 @@ footer.foot .foot-bot a:hover { text-decoration: underline; }
     grid-template-columns: 1fr !important;
     gap: 20px;
   }
-  footer.foot .foot-r { justify-content: space-between; flex-wrap: wrap; }
+  footer.foot .foot-r { justify-content: flex-start; }
+  footer.foot .foot-r .soc-row { width: min(320px, 100%); }
 }
 
 /* Remove legacy Home CSS auto-counter (01, 02, 03) that collides with mono kickers */

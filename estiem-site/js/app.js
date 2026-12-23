@@ -2737,7 +2737,7 @@ function render(scroll) {
     '<div class="foot-top">' +
       '<div class="foot-l"><img class="foot-est" src="img/brand/estiem-wordmark.png" alt="ESTIEM"><div><strong>ESTIEM LG Saint Petersburg</strong><p>' + esc(tr("f_text")) + ' ' + esc(tr("f_est")) + '</p></div></div>' +
       '<nav class="foot-nav" aria-label="' + esc(bi("Разделы", "Sections")) + '">' + footNav + '</nav>' +
-      '<div class="foot-r"><div class="soc-row">' + socials() + '</div><img class="foot-seal" src="img/brand/seal.png" alt="' + esc(tr("seal_alt")) + '"></div>' +
+      '<div class="foot-r"><div class="soc-row">' + socials() + '</div></div>' +
     '</div>' +
     '<div class="foot-bot"><span>SPbGEU · Four Seas Region · Est. 1990</span><a href="https://my.estiem.org/events" target="_blank" rel="noopener">my.estiem.org ↗</a></div>' +
   '</div>';
