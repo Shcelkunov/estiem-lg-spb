@@ -1713,7 +1713,8 @@ body.dark .mn-bot p{color:#9fada6}body.dark .mn-links a{border-color:#2a332e}bod
 .hx-home .card:hover{transform:none;box-shadow:none}
 .hx-home .card h3{font-weight:500}
 .hx-dark{background:#0c0f0d!important}
-.hx-dark .stat{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.25);border-radius:0;backdrop-filter:none}
+.hx-dark .stat{background:transparent;border:0;border-radius:0;backdrop-filter:none}
+.hx-dark .stat:hover{border-color:transparent;box-shadow:none;transform:none}
 .hx-dark .stat b{color:#5fd39b!important;font-family:"Unbounded",sans-serif;font-weight:300}
 .hx-dark .hx-lines{display:none}
 body.dark .hx-home .blk h2{color:#f2f5f3}body.dark .hx-home .blk h2::after{background:#f2f5f3}
