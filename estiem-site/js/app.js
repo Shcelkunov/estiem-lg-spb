@@ -2043,7 +2043,7 @@ function pageCommittees() {
     hr: [
       ["hr-chat.webp", "cq-float2", 12.5, 29.206, 12.143, 13.651],
       ["hr-heart.webp", "cq-pulse1", 75.595, 20.794, 11.786, 13.81],
-      ["hr-sparkles.webp", "cq-spark", 43.214, 15.397, 14.405, 9.683]
+      ["hr-sparkles.webp", "cq-spark", 42.976, 15.397, 14.524, 11.587]
     ],
     media: [
       ["media-play.webp", "cq-float3", 36.071, 11.587, 10.952, 14.603],
