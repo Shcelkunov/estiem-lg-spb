@@ -265,17 +265,11 @@ function suitcaseBlock() {
 
   return '<section class="blk sc-sec" id="suitcase-sec"><div class="wrap sc-grid">' +
     '<div class="sc-copy">' +
-      '<span class="sc-kicker">INTERACTIVE · LG SPB</span>' +
       '<h2>' + esc(bi("Загляни в чемодан ESTIEM", "Open the ESTIEM Suitcase")) + '</h2>' +
       '<p>' + esc(bi(
-        "На корпусе — 15 настоящих стикеров локальных групп Европы. Кликни по чемодану: внутри прячется ИИ-нерпа, посадочный талон на ближайший выезд, визовый гид и мерч.",
-        "Covered in 15 real European LG stickers. Click the suitcase to meet our AI Nerpa, inspect the boarding pass for the next trip, visa guide, and merch."
+        "На корпусе — 15 настоящих стикеров локальных групп Европы. А что внутри? Кликни по чемодану и узнаешь сам.",
+        "Covered in 15 real European LG stickers. What’s inside? Click the suitcase to find out."
       )) + '</p>' +
-      '<div class="sc-tags">' +
-        '<span>' + esc(bi("15 стикеров LG", "15 LG stickers")) + '</span>' +
-        '<span>' + esc(bi("Билет внутри", "Boarding pass")) + '</span>' +
-        '<span>' + esc(bi("ИИ-нерпа", "AI Nerpa")) + '</span>' +
-      '</div>' +
     '</div>' +
     '<div class="sc-vis">' + suitcase + '</div>' +
   '</div></section>';
