@@ -1465,18 +1465,101 @@ function availableStickers(cities) {
         esc(avatar.image) + '" alt=""><span>' + esc(city.name) + '</span></a>';
     }).join("") + '</div></details>';
 }
+let mineFilter="all";
 function myTrips(){
  const cities=cityList(),visits=cities.filter(c=>book.stamps.includes(c.id));
  const km=visits.reduce((n,c)=>n+kmBetween({lat:59.94,lng:30.32},c)*2,0);
- const saved=S.events.filter(e=>entry(e).fav||entry(e).stage||entry(e).calc).sort((a,b)=>evStart(b).localeCompare(evStart(a)));
+ const allSaved=S.events.filter(e=>entry(e).fav||entry(e).stage||entry(e).calc).sort((a,b)=>evStart(b).localeCompare(evStart(a)));
+ const cntFav=allSaved.filter(e=>entry(e).fav).length;
+ const cntSt=allSaved.filter(e=>entry(e).stage>0).length;
+ const cntCalc=allSaved.filter(e=>entry(e).calc).length;
+ const cntPlan=allSaved.filter(e=>entry(e).stage===1||entry(e).stage===2).length;
+ const cntDone=allSaved.filter(e=>entry(e).stage>=3).length;
+ const shown=allSaved.filter(e=>{
+   const x=entry(e);
+   if(mineFilter==="fav")return !!x.fav;
+   if(mineFilter==="stage")return (x.stage||0)>0;
+   if(mineFilter==="calc")return !!x.calc;
+   return true;
+ });
  const old=Object.entries(book.events).filter(([id,x])=>!eventBy(id)&&(x.stage||x.fav||x.calc));
- return `<section class="vpanel"><h2>${bi("Мои поездки","My trips")}</h2><p>${storageFailed?bi("Память браузера недоступна","Storage unavailable"):bi("Данные хранятся только в этом браузере.","Saved only in this browser.")} <button data-backup>↓ ${bi("Скачать копию","Download backup")}</button> <button data-restore>↑ ${bi("Загрузить копию","Restore backup")}</button><input type="file" id="restore-file" accept="application/json" hidden></p>
- ${saved.map(e=>`<div class="vrow"><button data-info="${esc(e.id)}"><small>${esc(evDatesText(e))}</small><strong>${esc(L(e.title))}</strong></button>${entry(e).calc?`<button data-recall="${esc(e.id)}">${bi("Мой расчёт","My estimate")} · ${rub(entry(e).calc.total)}</button><button data-forget="${esc(e.id)}">× ${bi("Расчёт","Estimate")}</button>`:""}${tripOptions(e)}</div>`).join("")}
- ${old.map(([id,x])=>`<p>${esc(x.date+" · "+x.title)} ${x.calc?rub(x.calc.total):""} <button data-purge="${esc(id)}">×</button></p>`).join("")}
- ${saved.length||old.length?"":`<a href="#/travel/list">${bi("Нажми ♡ на карточке, чтобы сохранить поездку →","Select ♡ on a card to save your first trip →")}</a>`}</section>
- <section class="vpanel passport"><small>ESTIEM LG SAINT PETERSBURG</small><h2>ESTIEM Passport</h2><p>${bi("Стран","Countries")} · ${new Set(visits.map(c=>c.country)).size} &nbsp; LG · ${visits.length} &nbsp; ≈ ${nf(Math.round(km))} ${bi("км","km")}</p><small>${bi("По прямой из Петербурга и обратно один раз для каждого штампа.","One straight-line round trip from St Petersburg per stamp.")}</small>
- <form id="vstamp"><select required aria-label="LG"><option value="">${bi("Где ты уже был?","Where have you been?")}</option>${cities.filter(c=>!book.stamps.includes(c.id)).sort((a,b)=>a.name.localeCompare(b.name,lang)).map(c=>`<option value="${esc(c.id)}">${esc(c.name+" · "+c.label)}</option>`).join("")}</select><button class="btn pri">${bi("Добавить штамп","Add stamp")}</button></form>
- <div class="vstamps">${visits.map(renderSticker).join("")}</div>${stickerSources(visits)}${availableStickers(cities)}${visits.length?atlas(visits,true):""}</section>`;
+ const stageLabels=[bi("Не указан","None"),bi("Хочу поехать","Interested"),bi("Заявка отправлена","Applied"),bi("Принят(а)","Accepted"),bi("Участвовал(а)","Attended")];
+ const filters=[
+   ["all",bi("Все","All"),allSaved.length],
+   ["fav",bi("Избранное","Favourites"),cntFav],
+   ["stage",bi("Со статусом","With status"),cntSt],
+   ["calc",bi("С расчётом","With estimate"),cntCalc]
+ ];
+ const tripCard=e=>{
+   const x=entry(e),city=e.city?S.cities[e.city]:null;
+   const pic=(window.EVENT_DETAILS[e.portalId]&&window.EVENT_DETAILS[e.portalId].photos[0])||e.cover||e.logo||(city&&city.photo)||"";
+   const stageVal=x.stage||0,isFav=!!x.fav,isCmp=book.compare.includes(e.id);
+   const place=e.online?bi("Онлайн","Online"):city?flag(city.flag)+" "+esc(L(city.name)):esc(L(e.placeText)||"");
+   const estHtml=x.calc
+     ? `<div class="my-est"><button type="button" class="my-calc-pill" data-recall="${esc(e.id)}">${esIcon("send")}<span>${bi("Мой расчёт","Estimate")} · <b>${rub(x.calc.total)}</b></span></button><button type="button" class="my-forget" data-forget="${esc(e.id)}" title="${bi("Удалить расчёт","Remove estimate")}" aria-label="${bi("Удалить расчёт","Remove estimate")}">×</button></div>`
+     : canCompare(e)
+       ? `<div class="my-est"><button type="button" class="my-calc-go" data-calc="${esc(e.id)}">${esIcon("send")}<span>${bi("Рассчитать","Calculate")}</span></button></div>`
+       : "";
+   return `<article class="my-card">
+     <button type="button" class="my-main" data-info="${esc(e.id)}">
+       <span class="my-thumb">${pic?`<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="my-thumb-fb">${city?flag(city.flag):esIcon("globe")}</span>`}</span>
+       <span class="my-info">
+         <span class="my-meta">${place} · ${esc(evDatesText(e))}${e.tag?` <span class="my-tag">${esc(tr("tag_"+e.tag))}</span>`:""}</span>
+         <strong>${esc(L(e.title))}</strong>
+       </span>
+     </button>
+     <div class="my-side">
+       ${estHtml}
+       <div class="my-ctrl">
+         <button type="button" class="es-fav" data-fav="${esc(e.id)}" aria-pressed="${isFav}" aria-label="${bi("В избранное","Favourite")}">${esIcon("heart")}</button>
+         ${canCompare(e)?`<button type="button" class="es-cmp" data-compare="${esc(e.id)}" aria-pressed="${isCmp}">${isCmp?"✓ ":"＋ "}${bi("Сравнить","Compare")}</button>`:""}
+         <select class="es-stage-select" data-stage="${esc(e.id)}" data-val="${stageVal}" aria-label="${bi("Мой статус","My status")}">${stageLabels.map((s,i)=>`<option value="${i}"${stageVal===i?" selected":""}>${esc(s)}</option>`).join("")}</select>
+       </div>
+     </div>
+   </article>`;
+ };
+ return `<section class="vpanel my-panel">
+   <div class="my-head">
+     <div>
+       <h2>${bi("Мои поездки","My trips")}</h2>
+       <p class="my-priv">${storageFailed?bi("Память браузера недоступна","Storage unavailable"):bi("Данные хранятся только в этом браузере · Заявки подаются отдельно на портале","Saved only in this browser · Apply separately on the ESTIEM portal")}</p>
+     </div>
+     <div class="my-utils">
+       <button type="button" class="my-util-btn" data-backup>↓ ${bi("Бэкап","Backup")}</button>
+       <button type="button" class="my-util-btn" data-restore>↑ ${bi("Восстановить","Restore")}</button>
+       <input type="file" id="restore-file" accept="application/json" hidden>
+     </div>
+   </div>
+   <div class="my-kpis">
+     <div class="my-kpi"><span>${bi("Сохранено","Saved")}</span><b>${allSaved.length}</b></div>
+     <div class="my-kpi"><span>${bi("В планах","Planned")}</span><b>${cntPlan}</b></div>
+     <div class="my-kpi"><span>${bi("Принят / Был(а)","Accepted / Attended")}</span><b>${cntDone}</b></div>
+     <div class="my-kpi"><span>${bi("Штампов LG","LG stamps")}</span><b>${visits.length}</b></div>
+   </div>
+   ${allSaved.length?`<div class="my-filters" role="group" aria-label="${bi("Фильтр поездок","Filter trips")}">${filters.map(([k,lbl,n])=>`<button type="button" class="my-fbtn" data-mine-f="${k}" aria-pressed="${mineFilter===k}">${lbl} <em>${n}</em></button>`).join("")}</div>`:""}
+   ${shown.length?`<div class="my-list">${shown.map(tripCard).join("")}</div>`:allSaved.length?`<div class="my-empty"><p>${bi("В этом фильтре пока пусто.","No trips match this filter yet.")}</p><button type="button" class="my-util-btn" data-mine-f="all">${bi("Показать все","Show all")}</button></div>`:`<div class="my-empty"><p>${bi("Пока нет сохранённых поездок. Нажми ♡ на любой карточке в разделе «Путешествия», чтобы добавить её сюда.","No saved trips yet. Tap ♡ on any Travel card to save it here.")}</p><a class="btn pri" href="#/travel/list">${bi("К карточкам поездок →","Browse trips →")}</a></div>`}
+   ${old.length?`<div class="my-old"><small>${bi("Архивные записи","Archived entries")}</small>${old.map(([id,x])=>`<div class="my-old-row"><span>${esc((x.date?x.date+" · ":"")+(x.title||id))}${x.calc?` · <b>${rub(x.calc.total)}</b>`:""}</span><button type="button" class="my-forget" data-purge="${esc(id)}" aria-label="${bi("Удалить","Remove")}">×</button></div>`).join("")}</div>`:""}
+ </section>
+ <section class="vpanel passport my-passport">
+   <div class="mp-top">
+     <div>
+       <small class="mp-kicker">ESTIEM LG SAINT PETERSBURG · DIGITAL PASSPORT</small>
+       <h2>ESTIEM Passport</h2>
+       <p class="mp-note">${bi("По прямой из Петербурга и обратно один раз для каждого штампа.","One straight-line round trip from St Petersburg per stamp.")}</p>
+     </div>
+     <div class="mp-stats">
+       <div><span>${bi("Стран","Countries")}</span><b>${new Set(visits.map(c=>c.country)).size}</b></div>
+       <div><span>LG</span><b>${visits.length}</b></div>
+       <div><span>${bi("км","km")}</span><b>≈ ${nf(Math.round(km))}</b></div>
+     </div>
+   </div>
+   <form id="vstamp" class="mp-form">
+     <select required aria-label="LG"><option value="">${bi("Где ты уже был?","Where have you been?")}</option>${cities.filter(c=>!book.stamps.includes(c.id)).sort((a,b)=>a.name.localeCompare(b.name,lang)).map(c=>`<option value="${esc(c.id)}">${esc(c.name+" · "+c.label)}</option>`).join("")}</select>
+     <button class="btn pri">＋ ${bi("Добавить штамп","Add stamp")}</button>
+   </form>
+   ${visits.length?`<div class="vstamps">${visits.map(renderSticker).join("")}</div>`:`<div class="mp-empty">${bi("Добавь первую локальную группу выше — здесь появится твоя коллекция штампов и карта поездок.","Add your first Local Group above to start your stamp collection and map.")}</div>`}
+   ${stickerSources(visits)}${availableStickers(cities)}${visits.length?atlas(visits,true):""}
+ </section>`;
 }
 function atlas(items,passport=false){
  const groups=new Map();
@@ -1786,6 +1869,7 @@ document.addEventListener("submit",ev=>{
 document.addEventListener("change",ev=>{
  const id=ev.target.dataset.stage;
  if(!id)return;
+ ev.target.dataset.val=ev.target.value;
  remember(eventBy(id),{stage:+ev.target.value});
  if(section()==="mine"||dlg.open)render(false);
 });
@@ -1826,7 +1910,8 @@ document.addEventListener("click",ev=>{
    document.querySelectorAll(".vatlas .selected").forEach(x=>x.classList.remove("selected"));
    place.classList.add("selected");b.classList.add("selected");
    place.parentElement.scrollTop=place.offsetTop-place.parentElement.offsetTop;
- }else if(d.unstamp){book.stamps=book.stamps.filter(id=>id!==d.unstamp);persist();render(false)}
+ }else if(d.mineF){mineFilter=d.mineF;render(false)}
+ else if(d.unstamp){book.stamps=book.stamps.filter(id=>id!==d.unstamp);persist();render(false)}
  else if(d.forget){remember(eventBy(d.forget),{calc:null});render(false)}
  else if(d.purge){delete book.events[d.purge];persist();render(false)}
  else if(d.recall)openCalc(d.recall,true);
