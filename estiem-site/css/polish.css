@@ -3620,7 +3620,7 @@ body.dark #view.pg-cm .cq:hover .cq-go {
   content: none !important;
   display: none !important;
 }
-#view.pg-cm .cq-av img {
+#view.pg-cm .cq-av > img {
   width: 100% !important;
   height: 100% !important;
   max-height: none !important;
@@ -3630,8 +3630,88 @@ body.dark #view.pg-cm .cq:hover .cq-go {
   filter: none !important;
   transition: transform 420ms var(--ease-out) !important;
 }
-#view.pg-cm .cq:hover .cq-av img {
-  transform: scale(1.035) !important;
+#view.pg-cm .cq-scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%);
+  transition: transform 420ms var(--ease-out);
+}
+#view.pg-cm .cq-scene .cq-base {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+  margin: 0 !important;
+  object-fit: fill !important;
+  transform: none !important;
+  filter: none !important;
+}
+#view.pg-cm .cq-scene .cq-fl {
+  position: absolute !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  display: block !important;
+  margin: 0 !important;
+  pointer-events: none;
+  will-change: transform;
+  transform: none;
+  filter: none !important;
+  transition: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  #view.pg-cm .cq:hover .cq-scene {
+    transform: translate(-50%, -50%) scale(1.028);
+  }
+}
+
+/* Gentle compositor-only ambient motion for floating clay-3D objects */
+@keyframes cqSway {
+  0%, 100% { transform: translate3d(0, -3.5px, 0) rotate(2.8deg); }
+  50%      { transform: translate3d(0, 3px, 0) rotate(-2.6deg); }
+}
+@keyframes cqFloat {
+  0%, 100% { transform: translate3d(0, -4.5px, 0) rotate(-1.5deg); }
+  50%      { transform: translate3d(0, 3px, 0) rotate(1.4deg); }
+}
+@keyframes cqPulse {
+  0%, 100% { transform: translate3d(0, -3px, 0) scale(1.045); }
+  50%      { transform: translate3d(0, 2.5px, 0) scale(0.985); }
+}
+@keyframes cqSpark {
+  0%, 100% { transform: translate3d(0, -2.5px, 0) scale(1.05); opacity: 1; }
+  50%      { transform: translate3d(0, 2px, 0) scale(0.96); opacity: 0.78; }
+}
+@keyframes cqOrb {
+  0%, 100% { transform: translate3d(2px, -5px, 0); }
+  50%      { transform: translate3d(-2px, 4px, 0); }
+}
+
+#view.pg-cm .cq-scene .cq-sway1  { animation: cqSway  5.6s -0.6s ease-in-out infinite; transform-origin: 50% 18%; }
+#view.pg-cm .cq-scene .cq-sway2  { animation: cqSway  6.2s -2.4s ease-in-out infinite; transform-origin: 50% 50%; }
+#view.pg-cm .cq-scene .cq-sway3  { animation: cqSway  5.8s -1.4s ease-in-out infinite; transform-origin: 50% 82%; }
+#view.pg-cm .cq-scene .cq-float1 { animation: cqFloat 5.0s -1.2s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-float2 { animation: cqFloat 5.4s -2.8s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-float3 { animation: cqFloat 4.8s -0.4s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-float4 { animation: cqFloat 5.8s -3.3s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-pulse1 { animation: cqPulse 4.6s -1.5s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-spark  { animation: cqSpark 3.8s -0.8s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-orb1   { animation: cqOrb   6.4s -0.5s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-orb2   { animation: cqOrb   7.2s -3.1s ease-in-out infinite; }
+#view.pg-cm .cq-scene .cq-orb3   { animation: cqOrb   6.8s -1.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  #view.pg-cm .cq-scene .cq-fl { animation: none !important; }
+  #view.pg-cm .cq-scene { transition: none !important; }
 }
 @media (max-width: 860px) {
   #view.pg-cm .cq,

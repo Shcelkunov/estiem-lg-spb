@@ -2032,11 +2032,39 @@ function pageCommittees() {
     hr: ["users", "spark", "chat"],
     media: ["phone", "cam", "layers"]
   };
+  var floatLayers = {
+    cr: [
+      ["cr-briefcase.webp", "cq-sway1", 60.952, 13.333, 16.905, 21.27],
+      ["cr-chart.webp", "cq-float1", 63.452, 68.889, 11.429, 12.063],
+      ["cr-orb1.webp", "cq-orb1", 25.0, 23.968, 5.238, 7.143],
+      ["cr-orb2.webp", "cq-orb2", 56.905, 11.27, 3.452, 4.603],
+      ["cr-orb3.webp", "cq-orb3", 26.071, 74.286, 5.119, 6.667]
+    ],
+    hr: [
+      ["hr-chat.webp", "cq-float2", 12.5, 29.206, 12.143, 13.651],
+      ["hr-heart.webp", "cq-pulse1", 75.595, 20.794, 11.786, 13.81],
+      ["hr-sparkles.webp", "cq-spark", 43.214, 15.397, 14.405, 9.683]
+    ],
+    media: [
+      ["media-play.webp", "cq-float3", 36.071, 11.587, 10.952, 14.603],
+      ["media-cam.webp", "cq-float1", 78.81, 45.238, 11.071, 10.952],
+      ["media-mic.webp", "cq-sway3", 70.595, 60.0, 12.738, 27.46],
+      ["media-phone.webp", "cq-float4", 10.238, 50.794, 21.667, 38.413]
+    ]
+  };
   var rows = ks.map(function (k, i) {
     var c = K[k], does = LA(c.does || []).slice(0, 3), hd = c.head || {}, nm = L(hd.name || { ru: "", en: "" });
     var short = L(c.title).split(/\s[—-]\s/).pop();
     var pill = pillMap[k] || L(c.title);
     var icons = icGroups[k] || ["spark", "chat", "layers"];
+    var scene = floatLayers[k]
+      ? '<div class="cq-scene">' +
+          '<img class="cq-base" src="img/committees/' + k + '-base.webp" alt="" loading="lazy">' +
+          floatLayers[k].map(function (f) {
+            return '<img class="cq-fl ' + f[1] + '" src="img/committees/' + f[0] + '" alt="" loading="lazy" style="left:' + f[2] + '%;top:' + f[3] + '%;width:' + f[4] + '%;height:' + f[5] + '%">';
+          }).join("") +
+        '</div>'
+      : '<img src="img/committees/' + k + '-card.webp" alt="" loading="lazy">';
     return '<a class="cq cq-' + k + '" href="#/committees/' + k + '" style="--i:' + i + '">' +
       '<div class="cq-tx">' +
         '<span class="cq-pill">' + esc(pill) + '</span>' +
@@ -2051,7 +2079,7 @@ function pageCommittees() {
           '<em class="cq-go">' + esc(tr("c_open")) + ' ' + arrow + '</em>' +
         '</div>' +
       '</div>' +
-      '<div class="cq-av"><img src="img/committees/' + k + '-card.webp" alt="" loading="lazy"></div>' +
+      '<div class="cq-av">' + scene + '</div>' +
     '</a>';
   }).join("");
   return '<section class="cp-s"><div class="wrap"><header class="cp-top"><small>ESTIEM · LG Saint Petersburg</small><h1>' + esc(tr("c_h")) + '</h1><p>' + esc(tr("c_lead")) + '</p></header><div class="cq-l">' + rows + '</div></div></section>';
