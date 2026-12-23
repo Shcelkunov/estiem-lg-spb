@@ -2027,32 +2027,139 @@ function pageCommittees() {
   return '<section class="cp-s"><div class="wrap"><header class="cp-top"><small>ESTIEM · LG Saint Petersburg</small><h1>' + esc(tr("c_h")) + '</h1><p>' + esc(tr("c_lead")) + '</p></header><div class="cq-l">' + rows + '</div></div></section>';
 }
 
+function cmIcon(k) {
+  var P = {
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    join: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M19 8v6M16 11h6"/>',
+    case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    spark: '<path d="m12 3 1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7l-1.4 1.4"/><path d="M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.4-1.4"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    check: '<path d="m5 12 4.5 4.5L19 7"/>',
+    dl: '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
+    trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.74"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'
+  };
+  return '<svg class="cm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || "") + '</svg>';
+}
+
 function pageCommittee(key) {
   var c = S.committees[key];
   if (!c) return pageCommittees();
-  var h = c.head || {}, nm = L(h.name);
-  var li = function (arr) { return '<ul>' + LA(arr).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'; };
-  var docs = (c.docs || []).map(function (d) {
-    return '<a class="cf-doc" href="' + esc(d.file) + '" download><b>' + esc(d.type) + '</b><span><em>' + esc(L(d.title)) + '</em><small>' + esc(L(d.desc)) + '</small></span><u>↓</u></a>';
+  var palette = {
+    cr: { main: "#df7d14", soft: "#fff1e0" },
+    hr: { main: "#1c6648", soft: "#e4f4ec" },
+    media: { main: "#18458c", soft: "#e8f0fc" }
+  };
+  var pal = palette[key] || { main: c.tint || "#1c6648", soft: "#e4f4ec" };
+  var h = c.head || {}, nm = L(h.name || { ru: "", en: "" });
+  var abbr = c.abbr === "M" ? "Media" : c.abbr;
+  var headRole = L({ ru: "Глава " + abbr, en: abbr + " Head" });
+  var tabs = Object.keys(S.committees).map(function (k) {
+    var ck = S.committees[k];
+    var on = k === key;
+    return '<a class="' + (on ? 'on' : '') + '" href="#/committees/' + esc(k) + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(L(ck.title)) + '</a>';
   }).join("");
-  var role = L({ ru: "Руководитель комитета", en: "Committee head" });
-  var words = (nm || tr("c_head_none")).split(" ").map(function (w, i) { return '<span class="wd"><i style="--i:' + i + '">' + esc(w) + '</i></span>'; }).join(" ");
-  var handle = h.handle ? '<a class="cm-tg" href="https://t.me/' + esc(h.handle) + '" target="_blank" rel="noopener">@' + esc(h.handle) + ' ↗</a>' : "";
-  var more = '<a class="cm-tg" href="#/committees">← ' + esc(tr("c_back").replace(/^←\s*/, "")) + '</a>';
-  return '<section class="cm-h" style="--t:' + esc(c.tint) + '"><i class="cm-o o1"></i><i class="cm-o o2"></i>' +
-    '<div class="wrap cm-hin"><div class="cm-por"><span class="cm-ring"></span><span class="cm-ring r2"></span><div class="cm-ph">' +
-      ph(h.photo || "", (nm || c.abbr).slice(0, 2).toUpperCase(), "", c.tint) + '</div><em class="cm-ab">' + esc(c.abbr) + '</em></div>' +
-    '<div class="cm-nm"><small>' + esc(role) + ' · ' + esc(L(c.title)) + '</small><h1>' + words + '</h1><p>' + esc(L(c.tagline)) + '</p><div class="cm-lk">' + handle + more + '</div></div></div>' +
-    '<div class="cm-cue">' + esc(L({ ru: "папка комитета", en: "committee folder" })) + '<i>↓</i></div></section>' +
-  '<section class="cf" id="cf" style="--t:' + esc(c.tint) + '"><div class="cf-st"><div class="cf-fold">' +
-    '<div class="cf-tab">' + esc(L(c.title)) + '</div><div class="cf-back"></div>' +
-    '<div class="cf-in"><div class="cf-col"><h3>' + esc(tr("c_about")) + '</h3><p>' + esc(L(c.about)) + '</p>' +
-      '<h3>' + esc(tr("c_join")) + '</h3><p>' + esc(tr("c_join_p")) + '</p><div class="soc-row">' + socials() + '</div></div>' +
-    '<div class="cf-col"><h3>' + esc(tr("c_does")) + '</h3>' + li(c.does) + '<h3>' + esc(tr("c_gain")) + '</h3>' + li(c.gain) + '</div>' +
-    '<div class="cf-col docs"><h3>' + esc(L({ ru: "Документы", en: "Documents" })) + '</h3>' +
-      (docs || '<p class="cf-empty">' + esc(L({ ru: "Скоро здесь появятся шаблоны и материалы комитета.", en: "Templates and materials for this committee are coming soon." })) + '</p>') +
-      '<h3>' + esc(tr("c_useful")) + '</h3><ul class="cf-ul">' + S.useful.map(function (u) { return '<li><a href="' + esc(u.url) + '" target="_blank" rel="noopener">' + esc(L(u.title)) + ' ↗</a></li>'; }).join("") + '</ul></div></div>' +
-    '<div class="cf-front"><span>' + esc(L(c.title)) + '</span></div></div></div></section>';
+  var doesIcons = ["target", "doc", "users", "trend"];
+  var gainIcons = ["chat", "link", "spark", "check"];
+  var doesList = LA(c.does).map(function (x, i) {
+    return '<li><span class="cm-li-ic">' + cmIcon(doesIcons[i % doesIcons.length]) + '</span><span>' + esc(x) + '</span></li>';
+  }).join("");
+  var gainList = LA(c.gain).map(function (x, i) {
+    return '<li><span class="cm-li-ic">' + cmIcon(gainIcons[i % gainIcons.length]) + '</span><span>' + esc(x) + '</span></li>';
+  }).join("");
+  var socNames = { telegram: "Telegram", vk: "ВКонтакте", instagram: "Instagram", tiktok: "TikTok" };
+  var socLinks = ["telegram", "vk", "instagram", "tiktok"].filter(function (k) { return S.socials[k]; }).map(function (k) {
+    return '<a class="cm-soc ' + k + '" href="' + esc(S.socials[k]) + '" target="_blank" rel="noopener">' + ICONS[k] + '<span>' + socNames[k] + '</span></a>';
+  }).join("");
+  var docs = (c.docs || []).map(function (d) {
+    var tp = String(d.type || "FILE").toUpperCase();
+    var cls = tp === "XLSX" || tp === "XLS" ? "is-xls" : tp === "PPTX" || tp === "PDF" ? "is-ppt" : "is-doc";
+    return '<div class="cm-doc-card">' +
+      '<div class="cm-doc-top">' +
+        '<span class="cm-doc-badge ' + cls + '">' + esc(tp) + '</span>' +
+        '<div class="cm-doc-txt"><b>' + esc(L(d.title)) + '</b><p>' + esc(L(d.desc)) + '</p></div>' +
+      '</div>' +
+      '<a class="cm-dl" href="' + esc(d.file) + '" download>' + cmIcon("dl") + '<span>' + esc(bi("Скачать ", "Download ")) + esc(tp) + '</span></a>' +
+    '</div>';
+  }).join("");
+  var headAvatar = h.photo
+    ? '<img src="' + esc(h.photo) + '" alt="' + esc(nm) + '" loading="lazy">'
+    : '<span class="cm-head-fb">' + esc((nm || abbr).slice(0, 2).toUpperCase()) + '</span>';
+  var tgHref = h.handle ? 'https://t.me/' + encodeURIComponent(h.handle) : (S.socials.telegram || "#");
+  var ctaLabel = h.handle ? bi("Написать главе / Вступить", "Message head / Join") : bi("Вступить в комитет", "Join committee");
+
+  return '<section class="cm-stage cm-k-' + esc(key) + '" style="--t:' + esc(pal.main) + ';--ts:' + esc(pal.soft) + '">' +
+    '<div class="wrap">' +
+      '<div class="cm-bar">' +
+        '<div class="cm-bar-top">' +
+          '<span class="cm-bar-lbl">' + esc(bi("Комитеты LG Saint Petersburg:", "LG Saint Petersburg committees:")) + '</span>' +
+          '<a class="cm-back" href="#/committees">← ' + esc(bi("Все комитеты", "All committees")) + '</a>' +
+        '</div>' +
+        '<nav class="cm-tabs" aria-label="' + esc(bi("Выбор комитета", "Choose committee")) + '">' + tabs + '</nav>' +
+      '</div>' +
+      '<article class="cm-sheet">' +
+        '<div class="cm-accent-top" aria-hidden="true"></div>' +
+        '<header class="cm-head">' +
+          '<div class="cm-av-wrap"><img class="cm-av" src="img/committees/' + esc(key) + '-av.webp" alt=""></div>' +
+          '<div class="cm-head-tx">' +
+            '<span class="cm-badge">' + esc(bi("КОМИТЕТ", "COMMITTEE")) + '</span>' +
+            '<h1>' + esc(L(c.title)) + '</h1>' +
+            '<p>' + esc(L(c.tagline)) + ' · ESTIEM LG Saint Petersburg</p>' +
+          '</div>' +
+        '</header>' +
+        '<div class="cm-bento">' +
+          '<div class="cm-col">' +
+            '<div class="cm-card">' +
+              '<h3>' + cmIcon("info") + '<span>' + esc(tr("c_about")) + '</span></h3>' +
+              '<p class="cm-text">' + esc(L(c.about)) + '</p>' +
+            '</div>' +
+            '<div class="cm-card">' +
+              '<h3>' + cmIcon("join") + '<span>' + esc(tr("c_join")) + '</span></h3>' +
+              '<p class="cm-text">' + esc(tr("c_join_p")) + '</p>' +
+              '<a class="cm-cta" href="' + esc(tgHref) + '" target="_blank" rel="noopener">' + cmIcon("chat") + '<span>' + esc(ctaLabel) + '</span></a>' +
+              '<div class="cm-socs">' + socLinks + '</div>' +
+            '</div>' +
+            '<div class="cm-card cm-head-card">' +
+              '<h3>' + esc(bi("Глава комитета", "Committee head")) + '</h3>' +
+              '<div class="cm-head-row">' +
+                '<div class="cm-head-ph">' + headAvatar + '</div>' +
+                '<div class="cm-head-info">' +
+                  '<b>' + esc(nm || tr("c_head_none")) + ' <small>— ' + esc(headRole) + '</small></b>' +
+                  (h.handle ? '<a href="https://t.me/' + esc(h.handle) + '" target="_blank" rel="noopener">@' + esc(h.handle) + ' ↗</a>' : '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cm-col">' +
+            '<div class="cm-card">' +
+              '<h3>' + cmIcon("case") + '<span>' + esc(tr("c_does")) + '</span></h3>' +
+              '<ul class="cm-list">' + doesList + '</ul>' +
+            '</div>' +
+            '<div class="cm-card">' +
+              '<h3>' + cmIcon("spark") + '<span>' + esc(tr("c_gain")) + '</span></h3>' +
+              '<ul class="cm-list">' + gainList + '</ul>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cm-col">' +
+            '<div class="cm-card">' +
+              '<h3>' + cmIcon("folder") + '<span>' + esc(bi("Документы и шаблоны", "Documents & templates")) + '</span></h3>' +
+              (docs || '<div class="cm-doc-empty">' + esc(bi("Скоро здесь появятся шаблоны и материалы комитета.", "Templates and materials for this committee are coming soon.")) + '</div>') +
+            '</div>' +
+            '<div class="cm-card">' +
+              '<h3>' + cmIcon("link") + '<span>' + esc(tr("c_useful")) + '</span></h3>' +
+              '<ul class="cm-ul">' + S.useful.map(function (u) {
+                return '<li><a href="' + esc(u.url) + '" target="_blank" rel="noopener">' + esc(L(u.title)) + ' ↗</a></li>';
+              }).join("") + '</ul>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>' +
+    '</div>' +
+  '</section>';
 }
 function committeeFold() {
   var sec = $("#cf"); if (!sec || route().page !== "committees") return;
