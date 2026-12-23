@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-22T15:54:09.800Z",
+  "updated": "2026-12-23T12:52:20.515Z",
   "events": [
     {
       "id": 7021,
@@ -162,7 +162,7 @@ window.EVENT_FEED = {
       "cancel": "2027-01-12",
       "fee": 0,
       "groupId": 121,
-      "registered": 32
+      "registered": 41
     },
     {
       "id": 7076,
