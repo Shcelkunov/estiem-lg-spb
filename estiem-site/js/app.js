@@ -1791,7 +1791,7 @@ document.addEventListener("click",ev=>{
    document.querySelectorAll("[data-fav]").forEach(btn=>{
      if(btn.dataset.fav===e.id){
        btn.setAttribute("aria-pressed",!!entry(e).fav);
-       if(!btn.classList.contains("ev-fav"))btn.textContent=entry(e).fav?"♥":"♡";
+       if(!btn.classList.contains("ev-fav")&&!btn.classList.contains("es-fav"))btn.textContent=entry(e).fav?"♥":"♡";
      }
    });
  }else if(d.compare){
@@ -1803,7 +1803,14 @@ document.addEventListener("click",ev=>{
    if(section()==="compare")render(false);
    else if($(".vmodes"))$(".vmodes").outerHTML=modeBar();
    document.querySelectorAll("[data-compare]").forEach(btn=>{
-     if(btn.dataset.compare===id&&btn.closest(".vchoice"))btn.parentElement.outerHTML=choice(eventBy(id));
+     if(btn.dataset.compare===id){
+       if(btn.closest(".vchoice"))btn.parentElement.outerHTML=choice(eventBy(id));
+       else{
+         const on=book.compare.includes(id);
+         btn.setAttribute("aria-pressed",String(on));
+         btn.textContent=(on?"✓ ":"＋ ")+bi("Сравнить","Compare");
+       }
+     }
    });
  }else if(d.pin!==undefined){
    const place=$("#pin"+d.pin);
@@ -3559,18 +3566,41 @@ function openPopup(i) {
 }
 
 /* ---------- карточка мероприятия внутри сайта ---------- */
-function eventAlbum(photos, name) {
-  var label = L({ru:"Фото",en:"Photo"});
-  return '<div class="event-album"><a href="'+esc(photos[0])+'" class="event-hero" target="_blank" rel="noopener noreferrer">' +
+function esIcon(k) {
+  var P = {
+    cal: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    pin: '<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+    cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+    glass: '<path d="M6 2h12M6 22h12M7 2v5l5 5 5-5V2M7 22v-5l5-5 5 5v5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.74"/>',
+    undo: '<path d="M3 10h11a5 5 0 0 1 0 10H9"/><path d="M7 6 3 10l4 4"/>',
+    org: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>',
+    tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    heart: '<path d="M12 20.4s-7.4-4.6-9.4-9C1.1 8 3 4.5 6.6 4.5c2 0 3.5 1.1 4.4 2.4h2c.9-1.3 2.4-2.4 4.4-2.4 3.6 0 5.5 3.5 4 6.9-2 4.4-9.4 9-9.4 9z"/>',
+    star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/>'
+  };
+  return '<svg class="es-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || "") + '</svg>';
+}
+function eventAlbum(photos, name, tagBadge) {
+  return '<div class="es-hero-wrap"><a href="'+esc(photos[0])+'" class="event-hero" target="_blank" rel="noopener noreferrer">' +
     '<img src="'+esc(photos[0])+'" alt="'+esc(name)+'" referrerpolicy="no-referrer"></a>' +
-    (photos.length>1 ? '<div class="event-thumbs" role="group" aria-label="'+label+'">'+photos.map(function(url,i){
-      return '<button type="button" data-photo="'+i+'" aria-pressed="'+(i===0)+'" aria-label="'+label+' '+(i+1)+' / '+photos.length+'">'+
-        '<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(url)+'" alt=""></button>';
-    }).join("")+'</div>' : "")+'</div>';
+    (tagBadge ? '<span class="es-tag-pill">' + esIcon("star") + esc(tagBadge) + '</span>' : '') + '</div>';
+}
+function eventThumbs(photos) {
+  if (photos.length <= 1) return "";
+  var label = L({ru:"Фото",en:"Photo"});
+  return '<div class="es-thumbs" role="group" aria-label="'+label+'">'+photos.map(function(url,i){
+    return '<button type="button" data-photo="'+i+'" aria-pressed="'+(i===0)+'" aria-label="'+label+' '+(i+1)+' / '+photos.length+'">'+
+      '<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(url)+'" alt=""></button>';
+  }).join("")+'</div>';
 }
 function selectPhoto(btn) {
-  var album=btn.closest('.event-album'), hero=$('.event-hero',album);
-  album.querySelectorAll('[data-photo]').forEach(function(b){b.setAttribute("aria-pressed", String(b===btn));});
+  var wrap=btn.closest('.es-left,.event-album'), hero=wrap&&$('.event-hero',wrap);
+  if(!wrap||!hero)return;
+  wrap.querySelectorAll('[data-photo]').forEach(function(b){b.setAttribute("aria-pressed", String(b===btn));});
   hero.href=$("img",btn).src;
   $("img",hero).src=hero.href;
 }
@@ -3581,6 +3611,9 @@ dlg.addEventListener('keydown',function(e){
   var next=e.key==='ArrowLeft'?b.previousElementSibling||b.parentNode.lastElementChild:b.nextElementSibling||b.parentNode.firstElementChild;
   next.focus();selectPhoto(next);
 });
+function esMetaCard(icon, label, value, sub) {
+  return '<div class="es-meta-card"><div class="es-mk">' + esIcon(icon) + '<span>' + esc(label) + '</span></div><b>' + esc(String(value)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+}
 function openInfo(id) {
   var ev = S.events.find(function (e) { return e.id === id || (e.portalId != null && String(e.portalId) === String(id)); });
   if (!ev) return;
@@ -3590,64 +3623,172 @@ function openInfo(id) {
   var place = city ? L(city.name) + ", " + L(city.country) : L(ev.placeText) || (ev.online ? tr("t_online") : tr("t_city_tbd"));
   var saved = window.EVENT_DETAILS[ev.portalId];
   var photos = saved && saved.photos.length ? saved.photos : [ev.cover || ev.logo];
-  var rows = [[tr("i_dates"), evDatesText(ev)], [tr("i_place"), place], [tr("i_fee"), L(ev.feeText)]];
-  if (ev.deadline) rows.push([tr("apply_period"), (ev.opens?fmtRange(ev.opens,ev.deadline):fmtDay(ev.deadline,true))]);
-  if (ev.max>0) rows.push([L({ru:"Всего мест",en:"Capacity"}),ev.max]);
-  if (ev.registered>0) rows.push([L({ru:"Подано заявок",en:"Applicants"}),ev.registered]);
-  if (ev.cancel) rows.push([L({ru:"Срок отмены",en:"Cancellation deadline"}),fmtDay(ev.cancel,true)]);
-  if (ev.org) rows.push([tr("i_org"), ev.org]);
-  if (ev.tag) rows.push([tr("i_tag"), tr("tag_" + ev.tag)]);
-  var missing=byPeriod(ev)==="past"?L({ru:"В архиве портала нет подробной программы.",en:"The portal archive has no detailed programme."}):L({ru:"Организаторы пока не опубликовали подробную программу.",en:"The organisers haven’t published a detailed programme yet."});
-  dlg.innerHTML =
-    '<div class="dlg-head">' + (city ? flag(city.flag) : "") + '<h3 id="event-name">' + esc(L(ev.title)) + '</h3><button class="dlg-x" type="button" data-close aria-label="' + esc(tr("d_close")) + '">✕</button></div>' +
-    '<div class="dlg-body event-sheet"><div class="event-overview"><div class="event-media">'+eventAlbum(photos,L(ev.title))+'</div>' +
-    '<div class="event-copy">'+(ev.deadline?'<span class="event-status'+(stillOpen(ev)?' accepting':'')+'">'+esc(L({ru:"Заявки",en:"Applications"}))+' · '+esc(application(ev))+'</span>':"")+
-    '<h4>'+esc(L({ru:"О мероприятии",en:"About the event"}))+'</h4>'+
-    '<p'+(ev.descAuto?' lang="en"':'')+'>'+esc(L(ev.desc))+'</p>' +
-    '<p class="event-note">'+esc(saved?(saved.note?L(saved.note):missing):"")+'</p></div></div>' +
-    tripOptions(ev)+'<table class="info-t">' + rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join("") + '</table>' +
-    visaRow(city) + (ev.online ? '<p class="hint">' + esc(tr("t_online_note")) + '</p>' : "") +
-    '<div class="links">' + (hasRoute ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esc(tr("t_calc")) + '</button>' : "") +
-    (ev.link && (ev.portalId||byPeriod(ev)!=="past") ? '<a class="btn '+(hasRoute?"line":"pri")+'" href="' + esc(ev.link) + '" target="_blank" rel="noopener">' + esc(tr("i_link")) + '</a>' : "") + '</div></div>';
-  if (!dlg.open) dlg.showModal();
-  dlg.scrollTop=0;
-  var sheet=$('.event-sheet',dlg);
-  if(city&&!ev.online&&ev.dates?.start){
-   const box=document.createElement("div");box.className="outlook";$(".event-overview",sheet).after(box);weather(box,city,ev.dates)
+  var tagLabel = ev.tag ? tr("tag_" + ev.tag) : "";
+  var stageVal = entry(ev).stage || 0;
+  var isFav = !!entry(ev).fav;
+  var isCmp = book.compare.includes(ev.id);
+  var appPeriod = ev.deadline ? (ev.opens ? fmtRange(ev.opens, ev.deadline) : fmtDay(ev.deadline, true)) : "";
+  var metaCards = [
+    esMetaCard("cal", tr("i_dates"), evDatesText(ev)),
+    esMetaCard("pin", tr("i_place"), place, ev.org || ""),
+    esMetaCard("cash", tr("i_fee"), L(ev.feeText))
+  ];
+  if (appPeriod) metaCards.push(esMetaCard("glass", tr("apply_period"), appPeriod));
+  if (ev.registered > 0) metaCards.push(esMetaCard("users", bi("Подано заявок", "Applicants"), ev.registered + (lang === "ru" ? " чел." : "")));
+  if (ev.cancel) metaCards.push(esMetaCard("undo", bi("Срок отмены", "Cancellation deadline"), fmtDay(ev.cancel, true)));
+  if (ev.org) metaCards.push(esMetaCard("org", tr("i_org"), ev.org));
+  if (tagLabel) metaCards.push(esMetaCard("tag", tr("i_tag"), tagLabel));
+  else if (ev.max > 0) metaCards.push(esMetaCard("users", bi("Всего мест", "Capacity"), ev.max));
+
+  var chips = [
+    '<span class="es-chip">' + esIcon("globe") + esc(bi("Язык: Английский (ENG)", "Language: English (ENG)")) + '</span>'
+  ];
+  if (ev.max > 0) chips.push('<span class="es-chip">' + esIcon("users") + esc(bi("Мест: " + ev.max, "Capacity: " + ev.max)) + '</span>');
+  if (tagLabel) chips.push('<span class="es-chip">' + esIcon("tag") + esc(bi("Тип: " + tagLabel, "Type: " + tagLabel)) + '</span>');
+  chips.push('<span class="es-chip">' + esIcon("pin") + esc(ev.online ? bi("Формат: Онлайн", "Format: Online") : bi("Формат: Офлайн", "Format: In-person")) + '</span>');
+
+  var canIcs = !!(ev.dates && ev.dates.start);
+  var visaHtml = "";
+  if (city && city.visaFree) {
+    visaHtml = '<div class="es-info-card es-visa"><div class="es-ik">🇷🇺 <b>' + esc(tr("visa_h")) + ':</b> <span class="es-visa-free">' + esc(bi("Без визы", "Visa-free")) + '</span></div><p>' + esc(tr("visa_free")) + '</p></div>';
+  } else if (city && city.visa) {
+    var n = city.visa.stars || 0;
+    visaHtml = '<div class="es-info-card es-visa"><div class="es-ik">🇷🇺 <b>' + esc(tr("visa_h")) + ':</b> <span class="stars" title="' + n + ' / 5" aria-label="' + n + ' ' + esc(tr("visa_of")) + '">' +
+      "★★★★★".slice(0, n) + '<i>' + "★★★★★".slice(0, 5 - n) + '</i></span> <span class="es-vnum">(' + n + ' ' + esc(bi("из", "of")) + ' 5)</span></div><p>' + esc(L(city.visa)) + '</p></div>';
   }
-  if (ev.portalId && byPeriod(ev)!=="past" && (!saved || !saved.note || !saved.photos.length) && /^https?:$/.test(location.protocol) && window.AbortSignal && AbortSignal.timeout) {
-    fetch('/.netlify/functions/event?id='+ev.portalId,{signal:AbortSignal.timeout(11500)})
-      .then(function(r){if(!r.ok)throw Error();return r.json();})
-      .then(function(data){
-        if(!sheet.isConnected || !dlg.open || infoId!==id || data.id!==ev.portalId)return;
-        if(!saved || !saved.note){
-          var note=$('.event-note',sheet);
-          if(data.text && data.text !== L(ev.desc)){
-            note.textContent=data.text;
-            note.lang='en';
-          }else if(!ev.descAuto){
-            note.textContent=data.text || missing;
-            if(data.text)note.lang='en';
+  var hasWeather = !!(city && !ev.online && ev.dates && ev.dates.start);
+  var infoPair = (hasWeather || visaHtml)
+    ? '<div class="es-info-pair' + (hasWeather && visaHtml ? '' : ' single') + '">' +
+        (hasWeather ? '<div class="es-info-card es-weather"><div class="outlook"></div></div>' : '') +
+        visaHtml +
+      '</div>'
+    : '';
+
+  var userBox = '<div class="es-user-box">' +
+    '<div class="es-user-actions">' +
+      '<button type="button" class="es-fav" data-fav="' + esc(ev.id) + '" aria-pressed="' + isFav + '" aria-label="' + esc(bi("В избранное", "Favourite")) + '">' + esIcon("heart") + '</button>' +
+      (estimate(ev) ? '<button type="button" class="es-cmp" data-compare="' + esc(ev.id) + '" aria-pressed="' + isCmp + '">' + (isCmp ? "✓ " : "＋ ") + esc(bi("Сравнить", "Compare")) + '</button>' : '') +
+      '<label class="es-stage-lbl"><span>' + esc(bi("Мой статус:", "My status:")) + '</span>' +
+        '<select class="es-stage-select" data-stage="' + esc(ev.id) + '" data-val="' + stageVal + '">' +
+          [bi("Не указан","None"),bi("Хочу поехать","Interested"),bi("Заявка отправлена","Applied"),bi("Принят(а)","Accepted"),bi("Участвовал(а)","Attended")].map(function (s, i) { return '<option value="' + i + '"' + (stageVal === i ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join("") +
+        '</select>' +
+      '</label>' +
+    '</div>' +
+    '<small>' + esc(bi("Видно только вам · Заявка подаётся отдельно на портале", "Private · Apply separately on the ESTIEM portal")) + '</small>' +
+  '</div>';
+
+  var missing = byPeriod(ev) === "past"
+    ? L({ru:"В архиве портала нет подробной программы.",en:"The portal archive has no detailed programme."})
+    : L({ru:"Организаторы пока не опубликовали подробную программу.",en:"The organisers haven’t published a detailed programme yet."});
+
+  dlg.innerHTML =
+    '<div class="dlg-head">' + (city ? flag(city.flag) : "") + '<h3 id="event-name">' + esc(L(ev.title)) + (tagLabel ? ' <span class="es-htag">· ' + esc(tagLabel) + '</span>' : '') + '</h3><button class="dlg-x" type="button" data-close aria-label="' + esc(tr("d_close")) + '">✕</button></div>' +
+    '<div class="dlg-body event-sheet">' +
+      '<div class="es-top">' +
+        '<div class="es-left">' +
+          '<div class="event-media">' + eventAlbum(photos, L(ev.title), tagLabel) + '</div>' +
+          '<div class="es-chips">' + chips.join("") + '</div>' +
+          '<div class="es-actions-bar">' +
+            '<div class="es-act-btns">' +
+              (canIcs ? '<button type="button" class="es-act-btn" data-ev-ics="' + esc(ev.id) + '">' + esIcon("cal") + '<span>' + esc(bi("Добавить в календарь", "Add to calendar")) + '</span></button>' : '') +
+              '<button type="button" class="es-act-btn" data-ev-share="' + esc(ev.id) + '">' + esIcon("share") + '<span>' + esc(bi("Поделиться", "Share")) + '</span></button>' +
+            '</div>' +
+            eventThumbs(photos) +
+          '</div>' +
+        '</div>' +
+        '<div class="es-right">' +
+          (ev.deadline ? '<span class="event-status' + (stillOpen(ev) ? ' accepting' : '') + '">' + esIcon("glass") + esc(stillOpen(ev) ? bi("Заявки открыты: ", "Open: ") : bi("Заявки: ", "Applications: ")) + esc(application(ev)) + '</span>' : '') +
+          '<h4 class="es-title">' + esc(L(ev.title)) + '</h4>' +
+          '<p class="es-sub">' + esc(place) + ' · ' + esc(evDatesText(ev)) + '</p>' +
+          '<h5 class="es-about-h">' + esc(bi("О мероприятии", "About the event")) + '</h5>' +
+          '<p class="es-desc"' + (ev.descAuto ? ' lang="en"' : '') + '>' + esc(L(ev.desc)) + '</p>' +
+          '<p class="event-note">' + esc(saved ? (saved.note ? L(saved.note) : missing) : "") + '</p>' +
+          userBox +
+        '</div>' +
+      '</div>' +
+      '<div class="es-meta-grid">' + metaCards.join("") + '</div>' +
+      infoPair +
+      (ev.online ? '<p class="es-online-note">' + esc(tr("t_online_note")) + '</p>' : '') +
+      '<div class="es-footer">' +
+        (hasRoute ? '<button class="btn pri" type="button" data-calc="' + esc(ev.id) + '">' + esIcon("send") + '<span>' + esc(tr("t_calc")) + '</span></button>' : '') +
+        (ev.link && (ev.portalId || byPeriod(ev) !== "past") ? '<a class="btn ' + (hasRoute ? 'line' : 'pri') + '" href="' + esc(ev.link) + '" target="_blank" rel="noopener">' + esc(tr("i_link")) + '</a>' : '') +
+      '</div>' +
+    '</div>';
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  var sheet = $('.event-sheet', dlg);
+  if (hasWeather) weather($('.outlook', sheet), city, ev.dates);
+  if (ev.portalId && byPeriod(ev) !== "past" && (!saved || !saved.note || !saved.photos.length) && /^https?:$/.test(location.protocol) && window.AbortSignal && AbortSignal.timeout) {
+    fetch('/.netlify/functions/event?id=' + ev.portalId, { signal: AbortSignal.timeout(11500) })
+      .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
+      .then(function (data) {
+        if (!sheet.isConnected || !dlg.open || infoId !== id || data.id !== ev.portalId) return;
+        if (!saved || !saved.note) {
+          var note = $('.event-note', sheet);
+          if (data.text && data.text !== L(ev.desc)) {
+            note.textContent = data.text;
+            note.lang = 'en';
+          } else if (!ev.descAuto) {
+            note.textContent = data.text || missing;
+            if (data.text) note.lang = 'en';
           }
         }
-        if(!saved || !saved.photos.length){
-          var pics=data.photos.filter(function(s){return new URL(s).origin==="https://estiem.blob.core.windows.net";});
-          if(pics.length)$('.event-media',sheet).innerHTML=eventAlbum(pics,L(ev.title));
+        if (!saved || !saved.photos.length) {
+          var pics = data.photos.filter(function (s) { return new URL(s).origin === "https://estiem.blob.core.windows.net"; });
+          if (pics.length) {
+            $('.event-media', sheet).innerHTML = eventAlbum(pics, L(ev.title), tagLabel);
+            var bar = $('.es-actions-bar', sheet);
+            var oldT = $('.es-thumbs', bar);
+            if (oldT) oldT.remove();
+            if (pics.length > 1) bar.insertAdjacentHTML('beforeend', eventThumbs(pics));
+          }
         }
-        if((!(ev.max>0) && data.max>0) || (!ev.cancel && data.cancel)){
-          var table=$('.info-t',sheet);
-          function extraRow(label,text){var row=table.insertRow();row.appendChild(document.createElement('th')).textContent=label;row.insertCell().textContent=text;}
-          if(!(ev.max>0) && data.max>0)extraRow(L({ru:"Всего мест",en:"Capacity"}),data.max);
-          if(!ev.cancel && data.cancel)extraRow(L({ru:"Срок отмены",en:"Cancellation deadline"}),fmtDay(data.cancel,true));
+        if ((!(ev.max > 0) && data.max > 0) || (!ev.cancel && data.cancel)) {
+          var grid = $('.es-meta-grid', sheet);
+          if (grid && !(ev.max > 0) && data.max > 0) grid.insertAdjacentHTML('beforeend', esMetaCard("users", bi("Всего мест", "Capacity"), data.max));
+          if (grid && !ev.cancel && data.cancel) grid.insertAdjacentHTML('beforeend', esMetaCard("undo", bi("Срок отмены", "Cancellation deadline"), fmtDay(data.cancel, true)));
         }
-      }).catch(function(){/* Keep the bundled description and artwork. */});
+      }).catch(function () {/* Keep the bundled description and artwork. */});
   }
 }
 
+dlg.addEventListener("change", function (e) {
+  var sel = e.target.closest("[data-stage]");
+  if (sel) sel.dataset.val = sel.value;
+});
 dlg.addEventListener("click", function (e) {
   if (e.target === dlg || e.target.closest("[data-close]")) { dlg.close(); return; }
   var photo = e.target.closest('[data-photo]');
   if (photo) { selectPhoto(photo); return; }
+  var evIcs = e.target.closest('[data-ev-ics]');
+  if (evIcs) {
+    var ie = eventBy(evIcs.dataset.evIcs);
+    if (ie && ie.dates && ie.dates.start) {
+      var ic = ie.city ? S.cities[ie.city] : null;
+      var ip = ic ? L(ic.name) + ", " + L(ic.country) : (L(ie.placeText) || (ie.online ? tr("t_online") : ""));
+      icsDownload([{ title: ie.title, start: ie.dates.start, end: ie.dates.end || ie.dates.start, place: { ru: ip, en: ip }, desc: ie.desc, link: ie.link }], "estiem-" + ie.id + ".ics");
+    }
+    return;
+  }
+  var evSh = e.target.closest('[data-ev-share]');
+  if (evSh) {
+    var se = eventBy(evSh.dataset.evShare);
+    var shareUrl = (se && se.link) || location.href;
+    var sp = evSh.querySelector("span"), orig = sp ? sp.textContent : "";
+    function flashDone() {
+      if (!sp) return;
+      sp.textContent = bi("Скопировано ✓", "Copied ✓");
+      setTimeout(function () { sp.textContent = orig; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(flashDone).catch(function () { flashDone(); });
+    } else {
+      var ta = document.createElement("textarea"); ta.value = shareUrl; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove(); flashDone();
+    }
+    return;
+  }
   if (!st) return;
   var choice=e.target.closest("[data-return]");
   if(choice){
