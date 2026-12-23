@@ -734,6 +734,7 @@ function netNum(code) {
   if (!c || !nm || nm.cl !== null || c.cities.length < 5 || code === "fi") return false;
   return nm.clusters.filter(function (q) { return q.c === code; }).every(function (q) { return q.items.length === 1; });
 }
+function lgAvatar(code, en) { return (code && en && clubAvatars[code + "-" + en]) || null; }
 function netPanel() {
   var nm = netMap, c = nm.sel && netCountry(nm.sel);
   if (!c) return '<div class="gp-hint">' + esc(tr("nm_hint")) + '</div>';
@@ -741,12 +742,22 @@ function netPanel() {
   if (cl && cl.items.length > 1) {
     return '<div class="gp-h">' + flag(c.flag || c.c) + '<b>' + esc(clName(cl, lang)) + '</b><button type="button" class="gp-x" data-gm="country" aria-label="' + esc(L(c)) + '">×</button></div>' +
       '<div class="gp-n">' + esc(tr("nm_unis")) + ': <b>' + cl.items.length + '</b></div>' +
-      '<ul class="gp-l">' + cl.items.map(function (q) { return '<li><button type="button" class="lgPick" data-lg="'+esc(q.en)+'">'+esc(memName(q,lang))+' ↗</button></li>'; }).join("") + '</ul>' +
+      '<ul class="gp-l">' + cl.items.map(function (q) {
+        var av = lgAvatar(q.c, q.en);
+        var ico = av ? '<img class="gp-logo" src="' + esc(av.image) + '" alt="" width="20" height="20" decoding="async">' : '';
+        return '<li><button type="button" class="lgPick" data-lg="' + esc(q.en) + '">' + ico + '<span>' + esc(memName(q, lang)) + ' ↗</span></button></li>';
+      }).join("") + '</ul>' +
       '<button type="button" class="gp-all" data-gm="country">← ' + esc(L(c)) + '</button> <button type="button" class="gp-all" data-gm="reset">' + esc(tr("nm_all")) + '</button>';
   }
   return '<div class="gp-h">' + flag(c.flag || c.c) + '<b>' + esc(L(c)) + '</b><button type="button" class="gp-x" data-gm="reset" aria-label="' + esc(tr("nm_all")) + '">×</button></div>' +
     '<div class="gp-n">' + esc(tr("nm_lgs")) + ': <b>' + c.cities.length + '</b></div>' +
-    '<ul class="gp-l' + (c.cities.length > 8 ? ' cols' : '') + '">' + c.cities.map(function (x, xi) { return '<li class="gp-li" role="button" tabindex="0" data-lg="' + esc(x[1]) + '" data-pt="' + x[2] + ',' + x[3] + '"><i>' + (netNum(nm.sel) ? xi + 1 : "") + '</i>' + esc(L({ ru: x[0], en: x[1] })) + '</li>'; }).join("") + '</ul>' +
+    '<ul class="gp-l' + (c.cities.length > 8 ? ' cols' : '') + '">' + c.cities.map(function (x, xi) {
+      var av = lgAvatar(c.c, x[1]);
+      var ico = av
+        ? '<img class="gp-logo" src="' + esc(av.image) + '" alt="" width="22" height="22" decoding="async">'
+        : '<i>' + (netNum(nm.sel) ? xi + 1 : "") + '</i>';
+      return '<li class="gp-li" role="button" tabindex="0" data-lg="' + esc(x[1]) + '" data-pt="' + x[2] + ',' + x[3] + '">' + ico + esc(L({ ru: x[0], en: x[1] })) + '</li>';
+    }).join("") + '</ul>' +
     '<button type="button" class="gp-all" data-gm="reset">' + esc(tr("nm_all")) + '</button>';
 }
 function netClusters() {
@@ -823,20 +834,49 @@ function initNetMap() {
   nm.rs = function () { m.fit(nm.bounds, nm.cl !== null ? 0.12 : netPad(), false); };
   window.addEventListener("resize", nm.rs);
   m.fit(NET_BOUNDS, 0.02, false);
+  var patIds = {}, patHtml = "", patSeq = 0;
+  function getPatId(imgUrl) {
+    if (!patIds[imgUrl]) {
+      var pid = "lg-pat-" + (patSeq++);
+      patIds[imgUrl] = pid;
+      patHtml += '<pattern id="' + pid + '" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">' +
+        '<rect width="1" height="1" fill="#ffffff"/>' +
+        '<image href="' + esc(imgUrl) + '" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>' +
+      '</pattern>';
+    }
+    return patIds[imgUrl];
+  }
   var h = "";
   nm.clusters.forEach(function (c, i) {
     var x = m.X(c.lng).toFixed(2), y = m.Y(c.lat).toFixed(2), multi = c.items.length > 1, a = ' data-c="' + c.c + '" data-k="' + i + '"';
     if (multi) {
-      h += '<g class="gd cl' + (c.spb ? " spb" : "") + '"' + a + ' data-i="' + i + '"><circle class="gring" cx="' + x + '" cy="' + y + '"/><circle class="gdot" cx="' + x + '" cy="' + y + '"/></g>' +
+      var clAv = null;
+      c.items.forEach(function (it) { if (!clAv) clAv = lgAvatar(c.c, it.en); });
+      var clPid = clAv ? getPatId(clAv.image) : "";
+      h += '<g class="gd cl' + (c.spb ? " spb" : "") + '"' + a + ' data-i="' + i + '"' + (clPid ? ' data-logo="' + clPid + '"' : '') + '>' +
+        '<circle class="gring" cx="' + x + '" cy="' + y + '"/>' +
+        '<circle class="gdot" cx="' + x + '" cy="' + y + '"/>' +
+        (clPid ? '<circle class="glogo-bg" cx="' + x + '" cy="' + y + '" style="display:none"/><circle class="glogo" cx="' + x + '" cy="' + y + '" fill="url(#' + clPid + ')" style="display:none"><title>' + esc(clName(c, lang)) + '</title></circle>' : '') +
+        '</g>' +
         '<text class="gl" data-lc="cl" data-i="' + i + '"' + a + ' x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(clName(c, lang)) + '</text>';
     }
     c.items.forEach(function (q, j) {
       var qx = m.X(q.lng).toFixed(2), qy = m.Y(q.lat).toFixed(2);
-      h += '<g class="gd' + (q.spb ? " spb" : "") + (multi ? " mem" : "") + '"' + a + ' data-i="' + i + '" data-j="' + j + '">' + (q.spb ? '<circle class="pulse" cx="' + qx + '" cy="' + qy + '"/>' : "") +
-        '<circle class="gdot" cx="' + qx + '" cy="' + qy + '"><title>' + esc(L(q)) + '</title></circle><text class="gn" x="' + qx + '" y="' + qy + '" text-anchor="middle">' + q.n + '</text></g>' +
-        '<text class="gl' + (q.spb ? " spb" : "") + '" data-lc="' + (multi ? "mem" : "one") + '" data-j="'+j+'" data-i="' + i + '"' + a + ' x="' + qx + '" y="' + qy + '" text-anchor="middle">' + esc(multi ? memName(q, lang) : L(q)) + '</text>';
+      var qAv = lgAvatar(q.c, q.en);
+      var qPid = qAv ? getPatId(qAv.image) : "";
+      h += '<g class="gd' + (q.spb ? " spb" : "") + (multi ? " mem" : "") + '"' + a + ' data-i="' + i + '" data-j="' + j + '"' + (qPid ? ' data-logo="' + qPid + '"' : '') + '>' +
+        (q.spb ? '<circle class="pulse" cx="' + qx + '" cy="' + qy + '"/>' : "") +
+        '<circle class="gdot" cx="' + qx + '" cy="' + qy + '"><title>' + esc(L(q)) + '</title></circle>' +
+        (qPid ? '<circle class="glogo-bg" cx="' + qx + '" cy="' + qy + '" style="display:none"/><circle class="glogo" cx="' + qx + '" cy="' + qy + '" fill="url(#' + qPid + ')" style="display:none"><title>' + esc(L(q)) + '</title></circle>' : '') +
+        '<text class="gn" x="' + qx + '" y="' + qy + '" text-anchor="middle">' + q.n + '</text></g>' +
+        '<text class="gl' + (q.spb ? " spb" : "") + '" data-lc="' + (multi ? "mem" : "one") + '" data-j="' + j + '" data-i="' + i + '"' + a + ' x="' + qx + '" y="' + qy + '" text-anchor="middle">' + esc(multi ? memName(q, lang) : L(q)) + '</text>';
     });
   });
+  if (patHtml) {
+    var defsEl = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    defsEl.innerHTML = patHtml;
+    m.svg.insertBefore(defsEl, m.svg.firstChild);
+  }
   m.over.innerHTML = h;
   nm.leadG = document.createElementNS("http://www.w3.org/2000/svg", "g"); nm.leadG.setAttribute("class", "gm-lead"); m.svg.insertBefore(nm.leadG, m.over);
   /* настоящая карта города: тайлы Esri / OpenStreetMap в той же проекции Меркатора */
@@ -908,10 +948,28 @@ function initNetMap() {
       g.style.display = (cl && nm.exp[i]) || (mem && !nm.exp[i]) ? "none" : "";
       var d = g.querySelector(".gdot"), spb = g.classList.contains("spb");
       var isNum = numbered && g.getAttribute("data-c") === nm.sel, gn = g.querySelector(".gn");
-      d.setAttribute("r", ((cl ? 6 : isNum ? 10.5 : cityOn && mem ? 9 : spb ? 7 : 5.5) * k).toFixed(3)); d.style.strokeWidth = ((cityOn && mem ? 3 : 1.8) * k).toFixed(3);
-      if (gn) { gn.style.display = isNum ? "block" : "none"; if (isNum) { gn.style.fontSize = (11.5 * k).toFixed(3) + "px"; gn.setAttribute("dy", (4 * k).toFixed(3)); } }
-      var rg = g.querySelector(".gring"); if (rg) { rg.setAttribute("r", (11 * k).toFixed(3)); rg.style.strokeWidth = (2.4 * k).toFixed(3); }
-      var p = g.querySelector(".pulse"); if (p) p.setAttribute("r", (7 * k).toFixed(3));
+      var isSelCountry = !!(nm.sel && g.getAttribute("data-c") === nm.sel);
+      var hasLogo = isSelCountry && !!g.getAttribute("data-logo");
+      g.classList.toggle("show-logo", hasLogo);
+      var lbg = g.querySelector(".glogo-bg"), limg = g.querySelector(".glogo");
+      var dotR = cl ? 6 : isNum ? 10.5 : cityOn && mem ? 9 : spb ? 7 : 5.5;
+      var logoR = cityOn && mem ? 18 : isNum ? 13 : 16;
+      d.setAttribute("r", (dotR * k).toFixed(3));
+      d.style.strokeWidth = ((cityOn && mem ? 3 : 1.8) * k).toFixed(3);
+      d.style.display = hasLogo ? "none" : "";
+      if (lbg && limg) {
+        lbg.style.display = hasLogo ? "" : "none";
+        limg.style.display = hasLogo ? "" : "none";
+        if (hasLogo) {
+          lbg.setAttribute("r", ((logoR + 1.8) * k).toFixed(3));
+          lbg.style.strokeWidth = (2.2 * k).toFixed(3);
+          limg.setAttribute("r", (logoR * k).toFixed(3));
+        }
+      }
+      if (gn) { gn.style.display = isNum && !hasLogo ? "block" : "none"; if (isNum && !hasLogo) { gn.style.fontSize = (11.5 * k).toFixed(3) + "px"; gn.setAttribute("dy", (4 * k).toFixed(3)); } }
+      var rg = g.querySelector(".gring"); if (rg) { rg.setAttribute("r", ((hasLogo ? logoR + 5.5 : 11) * k).toFixed(3)); rg.style.strokeWidth = (2.4 * k).toFixed(3); }
+      var p = g.querySelector(".pulse"); if (p) p.setAttribute("r", ((hasLogo ? logoR + 3 : 7) * k).toFixed(3));
+      g._sr = hasLogo ? (logoR + 2) : dotR;
     });
   };
   /* подписи расставляются один раз, когда карта остановилась, и дальше стоят на месте */
@@ -927,7 +985,7 @@ function initNetMap() {
     var pos = {};
     G.forEach(function (g) {
       if (g.style.display === "none") return;
-      var d = g.querySelector(".gdot"), q = sxy(+d.getAttribute("cx"), +d.getAttribute("cy")), r = +d.getAttribute("r") / k + 3;
+      var d = g.querySelector(".gdot"), q = sxy(+d.getAttribute("cx"), +d.getAttribute("cy")), r = (g._sr || (+d.getAttribute("r") / k)) + 4;
       placed.push([q[0] - r, q[1] - r, q[0] + r, q[1] + r]);
     });
     T.forEach(function (t) { t.style.display = "none"; });
@@ -952,7 +1010,10 @@ function initNetMap() {
         return !placed.some(function (p) { return !(box2[2] < p[0] || box2[0] > p[2] || box2[3] < p[1] || box2[1] > p[3]); });
       }
       if (!crowded) {
-        [["middle", 0, -11], ["middle", 0, 11 + hh], ["start", 11, 0], ["end", -11, 0]].forEach(function (o) {
+        var ti = t.getAttribute("data-i"), tj = t.getAttribute("data-j"), tk = t.getAttribute("data-lc");
+        var mg = G.filter(function (g) { return g.getAttribute("data-i") === ti && (tk === "cl" ? g.classList.contains("cl") : g.getAttribute("data-j") === tj); })[0];
+        var off = Math.max(11, (mg && mg._sr ? mg._sr : 8) + 6);
+        [["middle", 0, -off], ["middle", 0, off + hh], ["start", off, 0], ["end", -off, 0]].forEach(function (o) {
           if (done) return;
           var x0 = o[0] === "middle" ? q[0] - w / 2 : o[0] === "start" ? q[0] + o[1] : q[0] + o[1] - w;
           var yb = o[0] === "middle" ? q[1] + o[2] : q[1] + hh / 2 - 3;

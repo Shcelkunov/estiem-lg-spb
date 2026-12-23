@@ -1682,3 +1682,40 @@ body.dark #view .voy .ev .ev-actions .btn.dis {
 #view .voy .ev .ev-actions:not(:has([data-visa])) [data-info] {
   grid-column: 1 / -1 !important;
 }
+
+/* ---------- Network Map Local Group Logo Badges ---------- */
+.netmap .gm .glogo-bg {
+  fill: #ffffff;
+  stroke: #0f3d2c;
+  filter: drop-shadow(0 2px 5px rgba(10, 36, 25, 0.34));
+  transition: stroke 160ms var(--ease-out);
+}
+.netmap .gm .gd.show-logo:hover .glogo-bg {
+  stroke: #c6ee52;
+}
+body.dark .netmap .gm .glogo-bg {
+  stroke: #8fe0b6;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+.netmap .gm .glogo {
+  pointer-events: all;
+}
+.gm-panel .gp-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1.5px solid rgba(20, 84, 58, 0.24);
+  box-shadow: 0 2px 5px rgba(10, 36, 25, 0.14);
+  flex: none;
+  display: block;
+}
+.gm-panel .lgPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+body.dark .gm-panel .gp-logo {
+  border-color: rgba(159, 208, 184, 0.45);
+}
