@@ -206,11 +206,46 @@ function hxHero() {
   var cities = citySpread().map(function (k) { var c = S.cities[k]; return '<span>' + flag(c.flag) + esc(L(c.name)) + '</span>'; }).join("");
   var words = function (t, c) { return t.split(" ").map(function (w, k) { return '<span class="wd ' + (c || "") + '"><i style="--i:' + k + '">' + esc(w) + '</i></span>'; }).join(" "); };
 
-  var ticket = tv ? '<button type="button" class="tv-tk" data-calc="' + esc(tv.id) + '" aria-label="' + esc(bi("Рассчитать ближайшую поездку", "Calculate upcoming trip")) + '">' +
-    '<div class="tk-l"><small>' + esc(L({ ru: "Ближайшая поездка", en: "Next trip" })) + '</small>' +
-    '<div class="tk-r"><b>LED</b><span></span><b>' + esc((tc && tc.iata) || "EU") + '</b></div>' +
-    '<div class="tk-n">' + esc(L(tv.title)) + '</div></div>' +
-    '<div class="tk-s"><em>' + esc(tc ? L(tc.name) : "") + '</em><span>' + esc(evDatesText(tv)) + '</span></div></button>' : "";
+  var iata = (tc && tc.iata) || "EU";
+  var flightMap = { IST: "TK 402", SAW: "TK 402", ESB: "TK 402", ADB: "TK 402", BEG: "JU 671", INI: "JU 671", BCN: "IB 314", MAD: "IB 314", SVQ: "IB 314", RMU: "IB 314", MUC: "LH 143", BER: "LH 143", HAM: "LH 143", FRA: "LH 143" };
+  var flightCode = flightMap[iata] || "ES 402";
+  var isoStart = tv && tv.dates && tv.dates.start ? String(tv.dates.start) : "";
+  var shortDate = /^\d{4}-\d{2}-\d{2}/.test(isoStart) ? (isoStart.slice(8, 10) + "." + isoStart.slice(5, 7) + "." + isoStart.slice(0, 4)) : "26.12.2026";
+  var qrSvg = '<svg class="tk-qr" viewBox="0 0 29 29" aria-hidden="true">' +
+    '<rect width="29" height="29" fill="#ffffff" rx="1"/>' +
+    '<path fill="currentColor" d="M1 1h7v7H1V1zm1 1v5h5V2H2zm1 1h3v3H3V3zM21 1h7v7h-7V1zm1 1v5h5V2h-5zm1 1h3v3h-3V3zM1 21h7v7H1v-7zm1 1v5h5v-5H2zm1 1h3v3H3v-3z"/>' +
+    '<path fill="currentColor" d="M10 1h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h1v3h-1zM9 3h2v1H9zm3 0h2v2h-2zm4 1h2v1h-2zM10 5h1v2h-1zm3 1h3v1h-3zm4-1h2v2h-2zM9 8h2v2H9zm3 0h1v1h-1zm2 1h2v1h-2zm3-1h2v2h-2zm3 1h2v1h-2zm3 0h2v2h-2zM1 10h2v2H1zm3 0h1v1H4zm2 1h2v1H6zm3-1h2v2H9zm3 1h3v1h-3zm4-1h2v1h-2zm3 1h1v2h-1zm2-1h2v2h-2zm3 0h2v1h-2zM2 13h2v1H2zm3 1h2v2H5zm3-1h2v1H8zm3 1h1v2h-1zm2-1h2v2h-2zm4 0h1v1h-1zm2 1h2v2h-2zm4-1h2v1h-2zm2 2h1v2h-1zM1 16h2v2H1zm3 0h1v1H4zm2 1h2v2H6zm3-1h2v1H9zm3 1h2v2h-2zm3 0h2v1h-2zm3-1h1v2h-1zm2 1h2v1h-2zm3 0h2v2h-2zM1 19h1v1H1zm2 0h2v1H3zm3 0h1v1H6zm3 0h2v2H9zm3 0h2v1h-2zm3 0h1v2h-1zm2 1h2v1h-2zm3-1h2v2h-2zm3 0h2v1h-2zM10 22h1v2h-1zm2-1h2v1h-2zm3 1h2v2h-2zm3-1h1v2h-1zm2 1h2v1h-2zm3 0h2v2h-2zM9 25h2v2H9zm3-1h2v2h-2zm4 1h2v1h-2zm3-1h1v2h-1zm2 1h2v2h-2zm3 0h2v1h-2zM10 27h3v1h-3zm4 0h1v1h-1zm3 0h2v1h-2zm4 0h2v1h-2z"/>' +
+    '</svg>';
+  var barSvg = '<svg class="tk-bar" viewBox="0 0 60 12" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path fill="currentColor" d="M0 0h2v12H0zm3 0h1v12H3zm3 0h2v12H6zm4 0h1v12h-1zm2 0h3v12h-3zm4 0h1v12h-1zm2 0h1v12h-1zm3 0h2v12h-2zm4 0h1v12h-1zm2 0h3v12h-3zm5 0h1v12h-1zm2 0h2v12h-2zm3 0h1v12h-1zm3 0h3v12h-3zm4 0h1v12h-1zm2 0h1v12h-1zm3 0h2v12h-2zm4 0h1v12h-1zm2 0h3v12h-3zm4 0h1v12h-1z"/>' +
+    '</svg>';
+  var planeSvg = '<svg class="tk-plane-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+  var stubIc = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 5v10" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></svg>';
+
+  var ticket = tv ? '<button type="button" class="tv-tk" data-calc="' + esc(tv.id) + '" data-ticket-tilt aria-label="' + esc(bi("Рассчитать ближайшую поездку", "Calculate upcoming trip")) + '">' +
+    '<span class="tk-sheen" aria-hidden="true"></span>' +
+    '<div class="tk-l">' +
+      '<div class="tk-head"><span>' + esc(bi("ПОСАДОЧНЫЙ ТАЛОН · BOARDING PASS", "BOARDING PASS · ESTIEM AIR")) + '</span>' + planeSvg + '</div>' +
+      '<div class="tk-mid">' +
+        '<div class="tk-info">' +
+          '<div class="tk-r"><b>LED</b><span class="tk-dash">' + planeSvg + '</span><b>' + esc(iata) + '</b></div>' +
+          '<div class="tk-n">' + esc(L(tv.title)) + '</div>' +
+        '</div>' +
+        '<div class="tk-codes">' + qrSvg + barSvg + '</div>' +
+      '</div>' +
+      '<div class="tk-meta">' +
+        '<div><small>' + esc(bi("РЕЙС:", "FLIGHT:")) + '</small><b>' + esc(flightCode) + '</b></div>' +
+        '<div><small>' + esc(bi("ДАТА:", "DATE:")) + '</small><b>' + esc(shortDate) + '</b></div>' +
+        '<div><small>' + esc(bi("ВЫЛЕТ:", "DEP:")) + '</small><b>12:00</b></div>' +
+        '<div><small>' + esc(bi("МЕСТО:", "SEAT:")) + '</small><b>14A</b></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tk-s">' +
+      '<em>' + esc(tc ? L(tc.name) : "") + '</em>' +
+      '<span>' + esc(evDatesText(tv)) + '</span>' +
+      '<div class="tk-stub-badge">' + stubIc + '<span>' + esc(bi("Посадочный талон", "Boarding pass")) + '</span></div>' +
+    '</div>' +
+  '</button>' : "";
 
   var heroVis = '<div class="bb-vis bb-collage">' +
     '<div class="bb-arch"><img src="img/spb/gull.jpg" alt="' + esc(bi("Чайка на канале в Петербурге", "Seagull over a Saint Petersburg canal")) + '"></div>' +
@@ -280,20 +315,29 @@ function initHeroTicket() {
   var raf = 0, mx = 0, my = 0;
   function apply() {
     raf = 0;
-    var rx = (-my * 7).toFixed(2), ry = (mx * 9).toFixed(2);
-    el.style.transform = "perspective(950px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+    var rx = (-my * 12).toFixed(2), ry = (mx * 14).toFixed(2);
+    var shx = (-mx * 20).toFixed(1), shy = (22 - my * 14).toFixed(1);
+    el.style.transform = "perspective(900px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) rotateZ(0.8deg) translateY(-5px) scale(1.015)";
     el.style.setProperty("--sx", ((mx + 0.5) * 100).toFixed(1) + "%");
     el.style.setProperty("--sy", ((my + 0.5) * 100).toFixed(1) + "%");
+    el.style.setProperty("--shx", shx + "px");
+    el.style.setProperty("--shy", shy + "px");
   }
+  el.addEventListener("pointerenter", function () {
+    el.classList.add("is-tilting");
+  });
   el.addEventListener("pointermove", function (e) {
     var r = el.getBoundingClientRect();
-    mx = (e.clientX - r.left) / r.width - 0.5;
-    my = (e.clientY - r.top) / r.height - 0.5;
+    mx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+    my = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
     if (!raf) raf = requestAnimationFrame(apply);
   });
   el.addEventListener("pointerleave", function () {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    el.classList.remove("is-tilting");
     el.style.transform = "";
+    el.style.removeProperty("--shx");
+    el.style.removeProperty("--shy");
   });
 }
 function citySpread() {
