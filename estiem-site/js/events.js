@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-23T12:52:20.515Z",
+  "updated": "2026-12-24T12:56:40.677Z",
   "events": [
     {
       "id": 7021,
@@ -305,6 +305,27 @@ window.EVENT_FEED = {
         37.4108,
         -6.0007
       ]
+    },
+    {
+      "id": 7105,
+      "name": "22nd International Supply Chain Camp",
+      "place": "Istanbul",
+      "lg": "Istanbul-Yildiz",
+      "type": 28,
+      "start": "2027-02-07",
+      "end": "2027-02-11",
+      "opens": "2026-12-23",
+      "deadline": "2027-01-10",
+      "max": null,
+      "cancel": "2027-01-17",
+      "fee": 90,
+      "groupId": 37,
+      "gps": [
+        41.0521,
+        29.0107
+      ],
+      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png",
+      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants."
     },
     {
       "id": 7089,
