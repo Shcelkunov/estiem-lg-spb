@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-25T12:49:00.527Z",
+  "updated": "2026-12-26T12:06:33.021Z",
   "events": [
     {
       "id": 7021,

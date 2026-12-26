@@ -1,5 +1,5 @@
 window.PRICE_TRENDS = {
-  "updated": "2026-12-25T12:49:01.423Z",
+  "updated": "2026-12-26T12:06:34.136Z",
   "pairs": {
     "LED-IST": {
       "1": {
