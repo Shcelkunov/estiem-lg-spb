@@ -348,6 +348,7 @@
       '<pre class="np-draft-txt">' + esc(draft.text) + '</pre>' +
       '<div class="np-draft-btns">' +
         '<button type="button" data-np-copy="' + msgIdx + '">📋 ' + esc(bi("Скопировать", "Copy")) + '</button>' +
+        '<button type="button" class="np-draft-save" data-np-save-draft="' + msgIdx + '">💾 ' + esc(bi("В кабинет", "Save")) + '</button>' +
         (draft.portalUrl ? '<a href="' + esc(draft.portalUrl) + '" target="_blank" rel="noopener">my.estiem.org ↗</a>' : '') +
       '</div>' +
     '</div>';
@@ -658,6 +659,17 @@
         copyBtn.textContent = doneTxt;
         setTimeout(function () { copyBtn.textContent = "📋 " + bi("Скопировать", "Copy"); }, 1800);
         Sfx.pop();
+      }
+      return;
+    }
+    var saveDraftBtn = e.target.closest && e.target.closest("[data-np-save-draft]");
+    if (saveDraftBtn) {
+      var sm = nerpaChat[+saveDraftBtn.dataset.npSaveDraft];
+      if (sm && sm.draft && window.ESTIEM_PROFILE && window.ESTIEM_PROFILE.saveDraft) {
+        window.ESTIEM_PROFILE.saveDraft(sm.draft);
+        saveDraftBtn.textContent = "✓ " + bi("Сохранено", "Saved");
+        setTimeout(function () { saveDraftBtn.textContent = "💾 " + bi("В кабинет", "Save"); }, 1800);
+        Sfx.stamp();
       }
       return;
     }
@@ -977,7 +989,14 @@
     isNerpaHatched: function () { return nerpaHatched; },
     onNerpaHatched: onNerpaHatched,
     openAssistant: openAssistant,
-    shufflePolaroids: shufflePolaroids
+    shufflePolaroids: shufflePolaroids,
+    getStampDefs: function () { return STAMP_DEFS; },
+    getStampStore: function () { return Object.assign({}, stampStore); },
+    setStampStore: function (s) { stampStore = Object.assign({}, s || {}); saveStamps(); renderNerpa(); },
+    getCheckStore: function () { return JSON.parse(JSON.stringify(nerpaCheckStore)); },
+    setCheckStore: function (c) { nerpaCheckStore = Object.assign({}, c || {}); saveCheckStore(); },
+    getSfx: function () { return Sfx.isOn(); },
+    setSfx: function (on) { if (Sfx.isOn() !== !!on) Sfx.toggle(); }
   };
 
   function bootPage() {

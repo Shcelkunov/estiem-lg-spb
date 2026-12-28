@@ -1112,7 +1112,7 @@ function usePortal() {
   }
   S = portalSite;
 }
-function portalPage(page) { return ["home","travel","peak"].indexOf(page) !== -1; }
+function portalPage(page) { return ["home","travel","peak","profile"].indexOf(page) !== -1; }
 function updatePortal() {
   if (!/^https?:$/.test(location.protocol) || !window.AbortSignal || !AbortSignal.timeout || feedPending || Date.now()-feedChecked < 900000) return;
   feedChecked = Date.now();
@@ -1261,6 +1261,7 @@ function eventCard(ev) {
       ? '<span class="ev-route is-online"><b>ONLINE</b></span>'
       : '<span class="ev-route"><b>' + esc(ev.type || "ESTIEM") + '</b></span>';
   var visaPill = hasRoute && city ? visaBadge(city) : (online ? '<span class="vb vb-free">' + esc(bi("Из любой точки", "Anywhere")) + '</span>' : "");
+  var radarPill = (window.ESTIEM_PROFILE && window.ESTIEM_PROFILE.visaBadgeForEvent) ? window.ESTIEM_PROFILE.visaBadgeForEvent(ev) : "";
   var applyTxt = ev.deadline ? application(ev) : (past ? bi("Закрыты", "Closed") : bi("Уточняется", "TBC"));
   var feeTxt = online ? bi("Бесплатно", "Free") : L(ev.feeText);
   var icCal = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
@@ -1273,7 +1274,7 @@ function eventCard(ev) {
     '</div>' +
     '<div class="ev-body">' +
       '<div class="ev-toprow">' + routeTxt +
-        '<div class="ev-pills">' + visaPill + tagChip(ev) + (online && ev.tag !== "online" ? '<span class="tag t-online">' + esc(tr("tag_online")) + '</span>' : "") + '</div>' +
+        '<div class="ev-pills">' + visaPill + radarPill + tagChip(ev) + (online && ev.tag !== "online" ? '<span class="tag t-online">' + esc(tr("tag_online")) + '</span>' : "") + '</div>' +
       '</div>' +
       '<h3>' + esc(L(ev.title)) + '</h3>' +
       '<div class="ev-grid">' +
@@ -3114,7 +3115,7 @@ function peakStars() {
 }
 window.addEventListener("resize", function () { clearTimeout(pkTimer); if (route().page === "peak") pkTimer = setTimeout(peakStars, 250); });
 function route() {
-  var h = location.hash.replace(/^#\/?/, "").split("/");
+  var h = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
   return { page: h[0] || "home", sub: h[1] || "" };
 }
 function render(scroll) {
@@ -3131,6 +3132,7 @@ function render(scroll) {
   else if (r.page === "wrapped") html = pageWrapped();
   else if (r.page === "attendance") html = pageAttendance();
   else if (r.page === "partners") html = pagePartners();
+  else if (r.page === "profile") html = window.ESTIEM_PROFILE ? window.ESTIEM_PROFILE.renderPage() : "";
   else { r.page = "home"; html = pageHome(); }
   if (passCleanup) { passCleanup(); passCleanup = null; }
   $("#view").innerHTML = html + (r.page !== "wrapped" ? mobileBar() : "");
@@ -3141,7 +3143,8 @@ function render(scroll) {
   $("#view").classList.toggle("pg-home", r.page === "home");
   $("#view").classList.toggle("pg-cm", r.page === "committees");
   $("#view").classList.toggle("pg-mc", r.page === "merch");
-  var pageNames = { schedule: tr("n_schedule"), travel: tr("n_travel"), committees: tr("n_committees"), guide: tr("n_guide"), peak: "PEAK", merch: tr("n_merch"), wrapped: tr("n_wrapped"), attendance: bi("Участие группы", "Group participation"), partners: tr("n_partners") };
+  $("#view").classList.toggle("pg-prof", r.page === "profile");
+  var pageNames = { schedule: tr("n_schedule"), travel: tr("n_travel"), committees: tr("n_committees"), guide: tr("n_guide"), peak: "PEAK", merch: tr("n_merch"), wrapped: tr("n_wrapped"), attendance: bi("Участие группы", "Group participation"), partners: tr("n_partners"), profile: bi("Личный кабинет", "Profile") };
   document.title = pageNames[r.page] ? pageNames[r.page] + " · ESTIEM LG Saint Petersburg" : "ESTIEM LG Saint Petersburg";
   $("#tabs").innerHTML = TABS.map(function (t) {
     return '<a href="' + t[1] + '" class="' + ((t[0] === r.page || (t[0] === "guide" && r.page === "peak")) ? "on" : "") + '"' + (t[0] === r.page ? ' aria-current="page"' : "") + '>' + esc(tr(t[2])) + '</a>';
@@ -3167,6 +3170,10 @@ function render(scroll) {
   if (route().page === "home") { initNetMap(); initHeroTicket(); } else destroyNet();
   committeeFold();
   if (route().page === "peak") { setTimeout(peakStars, 60); setTimeout(peakStars, 900); peakHoop(); peakVideo(); peakReveal(); }
+  if (window.ESTIEM_PROFILE) {
+    if (r.page === "profile" && window.ESTIEM_PROFILE.afterRender) window.ESTIEM_PROFILE.afterRender();
+    if (window.ESTIEM_PROFILE.syncHeaderBtn) window.ESTIEM_PROFILE.syncHeaderBtn();
+  }
   window.dispatchEvent(new CustomEvent("estiem:render", { detail: { page: r.page, lang: lang } }));
 }
 
@@ -4486,7 +4493,15 @@ window.ESTIEM_UI = {
   setDark: setDarkMode,
   closeModals: closeAllModals,
   downloadRemindersIcs: downloadRemindersIcs,
-  addDays: addDays
+  addDays: addDays,
+  getBook: function () { return book; },
+  setBook: function (next) { book = next; persist(); },
+  getCityList: cityList,
+  kmBetween: kmBetween,
+  getSchedule: function () { return localSite.schedule; },
+  renderNow: function () { render(false); },
+  getMyTripsHtml: myTrips,
+  setLang: setLang
 };
 render(false);
 

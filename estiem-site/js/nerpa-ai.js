@@ -503,6 +503,16 @@
       };
     }
 
+    // 3b. Open Personal Account / Profile / Telegram Login
+    if (/личный кабинет|мой кабинет|кабинет|профиль|войти через telegram|войти в аккаунт|my profile|open profile|sign in with telegram|account/.test(low)) {
+      return {
+        reply: bi("Открываю твой личный кабинет ESTIEM — там ID-карта, вход через Telegram, визовый радар, чек-листы и копилка писем! 👤", "Opening your ESTIEM personal account — ID card, Telegram Login, visa radar, checklists and draft vault! 👤"),
+        eventIds: [], routes: [],
+        actions: [{ type: "navigate", hash: "#/profile", label: bi("Кабинет", "Profile") }],
+        mode: "local"
+      };
+    }
+
     // 4. Clear Travel Filters
     if (/сбрось фильтр|очисти фильтр|покажи все поездк|убери фильтр|clear filter|reset filter|show all trips/.test(low)) {
       return {

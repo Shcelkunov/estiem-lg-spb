@@ -6,6 +6,8 @@ import {schedule,updated} from './calendar-data.mjs';
 import subscription from '../netlify/functions/calendar.mjs';
 import {readCbrXml} from '../netlify/functions/rate.mjs';
 import assistant from '../netlify/functions/assistant.mjs';
+import { verifyTelegramPayload, signSessionToken, verifySessionToken } from '../netlify/functions/auth-telegram.mjs';
+import crypto from 'node:crypto';
 import group from '../estiem-site/js/group-archive.js';
 globalThis.window={};
 await import('../estiem-site/js/data.js');
@@ -242,4 +244,19 @@ try {
   if (prevKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = prevKey;
   if (prevLocal === undefined) delete process.env.ESTIEM_LOCAL_MODEL; else process.env.ESTIEM_LOCAL_MODEL = prevLocal;
 }
-console.log('OK. Calendar, sanitized event list, fare filters, mixed trip, visa/media integrity, CBR holiday window, and assistant guards.');
+// Telegram Login HMAC-SHA256 & Session Token checks
+{
+  const botToken = '123456:TEST_BOT_TOKEN_FOR_CHECK';
+  const now = Math.floor(Date.now() / 1000);
+  const fields = { id: 424242, first_name: 'Alex', username: 'alex_estiem', auth_date: now };
+  const checkStr = Object.keys(fields).sort().map(k => `${k}=${fields[k]}`).join('\n');
+  const secretKey = crypto.createHash('sha256').update(botToken).digest();
+  const validHash = crypto.createHmac('sha256', secretKey).update(checkStr).digest('hex');
+  assert.equal(verifyTelegramPayload({ ...fields, hash: validHash }, botToken, now).ok, true);
+  assert.equal(verifyTelegramPayload({ ...fields, first_name: 'Evil', hash: validHash }, botToken, now).ok, false);
+  assert.equal(verifyTelegramPayload({ ...fields, auth_date: now - 90000, hash: validHash }, botToken, now).ok, false);
+  const tok = signSessionToken(fields, 'session-secret-1234567890', now);
+  assert.equal(verifySessionToken(tok, 'session-secret-1234567890', now)?.id, 424242);
+  assert.equal(verifySessionToken(tok + 'x', 'session-secret-1234567890', now), null);
+}
+console.log('OK. Calendar, sanitized event list, fare filters, mixed trip, visa/media integrity, CBR holiday window, assistant guards, and Telegram auth.');

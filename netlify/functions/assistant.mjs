@@ -34,7 +34,7 @@ function sanitizeOutput(task,out){
  }
  if(task==='nerpa'){
   if(typeof out.reply!=='string'||!out.reply.trim())return null;
-  const allowedRoute=/^#\/(travel(\/(map|dates|mine|compare))?|guide|committees(\/(cr|hr|media))?|merch|partners|schedule)?$/;
+  const allowedRoute=/^#\/(travel(\/(map|dates|mine|compare))?|guide|committees(\/(cr|hr|media))?|merch|partners|schedule|profile)?$/;
   const eventIds=Array.isArray(out.eventIds)?out.eventIds.filter(x=>typeof x==='string'&&x.length<=120).slice(0,3):[];
   const routes=Array.isArray(out.routes)?out.routes.filter(x=>typeof x==='string'&&allowedRoute.test(x)).slice(0,2):[];
   const actions=Array.isArray(out.actions)?out.actions.map(a=>{
