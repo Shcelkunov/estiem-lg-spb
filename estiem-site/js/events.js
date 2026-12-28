@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-27T12:20:32.600Z",
+  "updated": "2026-12-28T15:04:57.669Z",
   "events": [
     {
       "id": 7021,
@@ -16,26 +16,6 @@ window.EVENT_FEED = {
       "fee": 0,
       "groupId": 121,
       "registered": 16
-    },
-    {
-      "id": 7092,
-      "name": "Alumni Christmas Roundtable - Cartagena",
-      "place": "Cartagena",
-      "lg": "Cartagena",
-      "type": 22,
-      "start": "2026-12-27",
-      "end": "2026-12-27",
-      "opens": "2026-12-04",
-      "deadline": "2026-12-26",
-      "max": null,
-      "cancel": "2026-12-26",
-      "fee": null,
-      "groupId": 127,
-      "gps": [
-        37.6,
-        -0.9833
-      ],
-      "registered": 6
     },
     {
       "id": 7070,
@@ -391,7 +371,7 @@ window.EVENT_FEED = {
         37.6,
         -0.9833
       ],
-      "registered": 1
+      "registered": 14
     },
     {
       "id": 7079,
@@ -411,7 +391,7 @@ window.EVENT_FEED = {
         59.3959,
         24.6714
       ],
-      "registered": 6
+      "registered": 23
     },
     {
       "id": 7094,
@@ -449,7 +429,8 @@ window.EVENT_FEED = {
       "gps": [
         65.618,
         22.1402
-      ]
+      ],
+      "registered": 3
     },
     {
       "id": 7101,
@@ -543,6 +524,26 @@ window.EVENT_FEED = {
         5.4907
       ],
       "registered": 8
+    },
+    {
+      "id": 7107,
+      "name": "Beauty of Chaos Activity Week",
+      "place": "Istanbul",
+      "lg": "Istanbul-Yildiz",
+      "type": 10,
+      "start": "2027-03-14",
+      "end": "2027-03-19",
+      "opens": "2026-12-28",
+      "deadline": "2027-01-21",
+      "max": null,
+      "cancel": "2027-01-28",
+      "fee": 125,
+      "groupId": 37,
+      "gps": [
+        41.0521,
+        29.0107
+      ],
+      "cover": "https://estiem.blob.core.windows.net/event7107/7107-header-0-2026-12-28-11-10-57.webp"
     },
     {
       "id": 7100,
