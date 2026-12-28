@@ -18,6 +18,30 @@
 
   var tgSvg = '<svg class="tg-ico" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>';
 
+  var IC = {
+    cam: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+    plane: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+    pass: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="11" r="3.5"/><path d="M8.5 17.5h7"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    org: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
+    dist: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19 20 5M14 5h6v6M4 13v6h6"/></svg>',
+    medal: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>',
+    tick: '<svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4z" clip-rule="evenodd"/></svg>'
+  };
+
+  function trophyRingSvg(got, total) {
+    var r = 15, circ = 2 * Math.PI * r;
+    var pct = Math.max(0, Math.min(1, total ? got / total : 0));
+    var off = (circ * (1 - pct)).toFixed(2);
+    return '<svg class="pf-ring" viewBox="0 0 38 38" width="38" height="38" aria-hidden="true">' +
+      '<circle class="pf-ring-bg" cx="19" cy="19" r="' + r + '" fill="none" stroke-width="3"/>' +
+      '<circle class="pf-ring-fg" cx="19" cy="19" r="' + r + '" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + off + '" transform="rotate(-90 19 19)"/>' +
+      '<path class="pf-ring-cup" d="M15 13h8v3.5a4 4 0 0 1-8 0V13Zm-2 1h2v2.5a2 2 0 0 1-2-2V14Zm10 0h2v.5a2 2 0 0 1-2 2V14Zm-4 6.5v3m-3 1.5h6" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+  }
+
   var defaultState = function () {
     return {
       auth: { mode: "guest", id: 0, firstName: "", lastName: "", username: "", photoUrl: "", token: "", verifiedAt: "" },
@@ -714,8 +738,9 @@
   /* ---------- Render Sub-tabs ---------- */
   function findNextMilestone(savedEvents) {
     var today = UI.todayISO ? UI.todayISO() : new Date().toISOString().slice(0, 10);
+    var pool = savedEvents && savedEvents.length ? savedEvents : (UI.getUpcomingTrips ? UI.getUpcomingTrips() : []);
     var best = null;
-    savedEvents.forEach(function (ev) {
+    pool.forEach(function (ev) {
       if (ev.deadline && ev.deadline >= today) {
         if (!best || ev.deadline < best.date) best = { date: ev.deadline, kind: "deadline", ev: ev };
       }
@@ -726,13 +751,17 @@
     return best;
   }
 
-  function renderOverview(st) {
+  function renderOverview(st, next) {
+    var badgeSub = st.siteGot >= st.siteTotal
+      ? bi("Все разблокированы", "All unlocked")
+      : bi("Открыто " + st.siteGot + " из " + st.siteTotal, "Unlocked " + st.siteGot + " of " + st.siteTotal);
+
     var kpis =
       '<div class="pf-kpis">' +
-        '<div class="pf-kpi"><span>' + esc(bi("Поездок сохранено", "Saved trips")) + '</span><b>' + st.savedCount + '</b></div>' +
-        '<div class="pf-kpi"><span>' + esc(bi("Штампов LG", "LG stamps")) + '</span><b>' + st.visits.length + '</b></div>' +
-        '<div class="pf-kpi"><span>' + esc(bi("Ачивки сайта", "Site badges")) + '</span><b>' + st.siteGot + ' / ' + st.siteTotal + '</b></div>' +
-        '<div class="pf-kpi"><span>' + esc(bi("Шагов в чек-листах", "Checklist ticks")) + '</span><b>' + st.clDone + '</b></div>' +
+        '<div class="pf-kpi"><div class="pf-kpi-t"><span>' + esc(bi("Поездки", "Trips")) + '</span><b>' + st.savedCount + '</b><small>' + esc(bi("Поездок сохранено", "Trips saved")) + '</small></div><span class="pf-kpi-ic">' + IC.plane + '</span></div>' +
+        '<div class="pf-kpi"><div class="pf-kpi-t"><span>' + esc(bi("Штампы LG", "LG stamps")) + '</span><b>' + st.visits.length + '</b><small>' + esc(bi("Получено штампов", "Stamps collected")) + '</small></div><span class="pf-kpi-ic">' + IC.pass + '</span></div>' +
+        '<div class="pf-kpi"><div class="pf-kpi-t"><span>' + esc(bi("Ачивки сайта", "Site badges")) + '</span><b>' + st.siteGot + ' / ' + st.siteTotal + '</b><small>' + esc(badgeSub) + '</small></div><span class="pf-kpi-ic is-ring">' + trophyRingSvg(st.siteGot, st.siteTotal) + '</span></div>' +
+        '<div class="pf-kpi"><div class="pf-kpi-t"><span>' + esc(bi("Чек-листы", "Checklists")) + '</span><b>' + st.clDone + '</b><small>' + esc(bi("Шагов выполнено", "Steps done")) + '</small></div><span class="pf-kpi-ic">' + IC.check + '</span></div>' +
       '</div>';
 
     var editor =
@@ -746,7 +775,7 @@
               '<button type="button" data-pf-av="seal" aria-pressed="' + (state.bio.avatarPreset === "seal") + '">' + esc(bi("Нерпа", "Nerpa")) + '</button>' +
               '<button type="button" data-pf-av="initials" aria-pressed="' + (state.bio.avatarPreset === "initials") + '">' + esc(bi("Инициалы", "Initials")) + '</button>' +
             '</div>' +
-            '<label class="pf-up-btn">' + esc(bi("Загрузить своё фото", "Upload photo")) + '<input type="file" id="pf-photo-file" accept="image/*" hidden></label>' +
+            '<label class="pf-up-btn">' + IC.upload + '<span>' + esc(bi("Загрузить фото", "Upload photo")) + '</span><input type="file" id="pf-photo-file" accept="image/*" hidden></label>' +
           '</div>' +
         '</div>' +
         '<div class="pf-grid2">' +
@@ -767,19 +796,32 @@
           '<label><span>' + esc(bi("Год вступления", "Joined year")) + '</span><input type="number" name="year" min="1993" max="2035" value="' + esc(state.bio.year) + '"></label>' +
           '<label><span>' + esc(bi("Факультет / курс", "Faculty / year")) + '</span><input type="text" name="faculty" maxlength="80" value="' + esc(state.bio.faculty) + '" placeholder="' + esc(bi("СПбГЭУ, ФЭиФ", "SPbSUE")) + '"></label>' +
         '</div>' +
-        '<div class="pf-form-ft"><button type="submit" class="btn pri">' + esc(bi("Сохранить изменения", "Save changes")) + '</button>' +
-        (isSignedIn() ? '<button type="button" class="btn line" data-pf-logout>' + esc(bi("Выйти", "Sign out")) + '</button>' : '') + '</div>' +
+        '<div class="pf-form-ft"><button type="submit" class="pf-save-btn">' + esc(bi("Сохранить изменения", "Save changes")) + '</button>' +
+        (isSignedIn() ? '<button type="button" class="pf-logout-btn" data-pf-logout>' + esc(bi("Выйти", "Sign out")) + '</button>' : '') + '</div>' +
       '</form>';
 
     var play = window.ESTIEM_PLAY;
     var sfxOn = play && play.getSfx ? play.getSfx() : false;
+    var curLang = UI.getLang();
+    var nearEv = next ? next.ev : (UI.getUpcomingTrips && UI.getUpcomingTrips()[0]);
     var prefs =
       '<div class="pf-card pf-prefs">' +
-        '<h3>' + esc(bi("Предпочтения", "Preferences")) + '</h3>' +
-        '<label class="pf-sw"><span><b>' + esc(bi("Тёмная тема (Дворцовый мост)", "Dark mode (Palace Bridge)")) + '</b><small>' + esc(bi("Переключает ночь над Невой", "Raises the Neva bridge")) + '</small></span><input type="checkbox" data-pf-pref="dark"' + (UI.isDark() ? " checked" : "") + '></label>' +
-        '<label class="pf-sw"><span><b>' + esc(bi("Звук табло Пулково", "Pulkovo board SFX")) + '</b><small>' + esc(bi("Щелчки перелистывания и штампов", "Mechanical flap & stamp audio")) + '</small></span><input type="checkbox" data-pf-pref="sfx"' + (sfxOn ? " checked" : "") + '></label>' +
-        '<label class="pf-sw"><span><b>' + esc(bi("Язык интерфейса", "Language")) + '</b><small>' + (UI.getLang() === "ru" ? "Русский" : "English") + '</small></span><button type="button" class="pf-mini-btn" data-pf-lang>' + (UI.getLang() === "ru" ? "RU → EN" : "EN → RU") + '</button></label>' +
-        '<label class="pf-sw"><span><b>' + esc(bi("Показывать попутчикам LG SPb", "Show to LG SPb companions")) + '</b><small>' + esc(bi("Только имя, @username и выбранные ивенты при облачном входе", "Opt-in only for cloud-synced events")) + '</small></span><input type="checkbox" data-pf-pref="shareTrips"' + (state.shareTrips ? " checked" : "") + '></label>' +
+        '<h3>' + esc(bi("Предпочтения & Настройки", "Preferences & Settings")) + '</h3>' +
+        '<div class="pf-sw-list">' +
+          '<label class="pf-sw"><span><b>' + esc(bi("Тёмная тема (Дворцовый мост)", "Dark mode (Palace Bridge)")) + '</b><small>' + esc(bi("Переключает ночь над Невой", "Raises the Neva bridge")) + '</small></span><span class="pf-toggle"><input type="checkbox" data-pf-pref="dark"' + (UI.isDark() ? " checked" : "") + '><i></i></span></label>' +
+          '<label class="pf-sw"><span><b>' + esc(bi("Звук табло Пулково", "Pulkovo board SFX")) + '</b><small>' + esc(bi("Щелчки перелистывания и штампов", "Mechanical flap & stamp audio")) + '</small></span><span class="pf-toggle"><input type="checkbox" data-pf-pref="sfx"' + (sfxOn ? " checked" : "") + '><i></i></span></label>' +
+          '<div class="pf-sw"><span><b>' + esc(bi("Язык интерфейса", "Interface language")) + '</b><small>' + esc(bi("Текущий: Русский", "Current: English")) + '</small></span><div class="pf-lang-seg"><button type="button" data-pf-setlang="ru" aria-pressed="' + (curLang === "ru") + '">RU</button><button type="button" data-pf-setlang="en" aria-pressed="' + (curLang === "en") + '">EN</button></div></div>' +
+          '<label class="pf-sw"><span><b>' + esc(bi("Показывать попутчикам LG SPb", "Show to LG SPb companions")) + '</b><small>' + esc(bi("Только имя, @username и выбранные ивенты при облачном входе", "Opt-in only for cloud-synced events")) + '</small></span><span class="pf-toggle"><input type="checkbox" data-pf-pref="shareTrips"' + (state.shareTrips ? " checked" : "") + '><i></i></span></label>' +
+        '</div>' +
+        '<div class="pf-pref-foot">' +
+          '<div class="pf-pf-tile">' +
+            '<span>' + IC.tick + esc(bi("Поездок сохранено: ", "Saved trips: ")) + '<b>' + st.savedCount + '</b></span>' +
+            '<span>' + IC.tick + esc(bi("Шагов выполнено: ", "Steps done: ")) + '<b>' + st.clDone + '</b></span>' +
+          '</div>' +
+          (nearEv
+            ? '<button type="button" class="pf-pf-tile is-link" data-info="' + esc(nearEv.id) + '"><small>' + esc(bi("Ближайшая поездка", "Next trip")) + '</small><strong>' + esc(L(nearEv.title)) + '</strong></button>'
+            : '<div class="pf-pf-tile"><small>' + esc(bi("Ближайшая поездка", "Next trip")) + '</small><strong>' + esc(bi("Выбери в Путешествиях", "Pick in Travel")) + '</strong></div>') +
+        '</div>' +
       '</div>';
 
     return kpis + '<div class="pf-bento">' + editor + prefs + '</div>';
@@ -921,9 +963,12 @@
     var nextHtml = "";
     if (next) {
       var d = daysUntil(next.date);
-      nextHtml = '<div class="pf-next"><span>' + esc(next.kind === "deadline" ? bi("Ближайший дедлайн", "Next deadline") : bi("Ближайшая поездка", "Next trip")) + '</span>' +
-        '<b>' + esc(L(next.ev.title)) + '</b>' +
-        '<em>' + esc(d === 0 ? bi("сегодня", "today") : bi("через " + d + " дн.", "in " + d + "d")) + '</em></div>';
+      var whenTxt = d <= 0 ? bi("сегодня", "today") : bi("через " + d + " дн.", "in " + d + "d");
+      nextHtml = '<button type="button" class="pf-next" data-info="' + esc(next.ev.id) + '">' +
+        '<span>' + esc(next.kind === "deadline" ? bi("Ближайший дедлайн:", "Next deadline:") : bi("Ближайшая поездка:", "Next trip:")) + '</span> ' +
+        '<b>' + esc(L(next.ev.title)) + '</b> ' +
+        '<em class="' + (d <= 3 ? "is-urgent" : "") + '">' + esc(whenTxt) + (d <= 3 ? " ⚠️" : "") + '</em>' +
+      '</button>';
     }
 
     var importBanner = pendingImport
@@ -937,6 +982,10 @@
       ["passport", bi("Паспорт и перенос", "Passport & sync")]
     ];
 
+    var xpLeft = st.rank === st.nextRank ? 0 : Math.max(0, st.nextRank.min - st.xp);
+    var authTag = state.auth.mode === "telegram" ? "Telegram" : "Local";
+    var rankTitle = bi(st.rank.ru, st.rank.en);
+
     var idCard =
       '<div class="pf-id-card" id="pf-id-card">' +
         '<div class="pf-id-glare" aria-hidden="true"></div>' +
@@ -944,46 +993,47 @@
         '<div class="pf-id-mid">' +
           avatarHtml("pf-id-av") +
           '<div><strong>' + esc(memberName()) + '</strong>' +
-          '<small>' + esc(state.auth.username ? "@" + state.auth.username : bi("Гость (не вошёл)", "Guest")) +
+          '<small>' + esc(state.auth.username ? "@" + state.auth.username : bi("Гость", "Guest")) +
           (state.auth.mode === "telegram" ? ' · <i class="pf-ver">✓ TG</i>' : state.auth.mode === "local" ? ' · <i class="pf-loc">LOCAL</i>' : '') + '</small>' +
           '<div class="pf-id-pills"><span>' + esc(committeeLabel(state.bio.committee)) + '</span><span>' + esc(roleLabel(state.bio.role) + " · " + state.bio.year) + '</span></div></div>' +
         '</div>' +
         '<div class="pf-id-stats">' +
-          '<div><small>' + esc(bi("Стран", "Countries")) + '</small><b>' + st.countriesCount + '</b></div>' +
-          '<div><small>LG</small><b>' + st.visits.length + '</b></div>' +
-          '<div><small>' + esc(bi("км", "km")) + '</small><b>≈ ' + st.km.toLocaleString("ru-RU") + '</b></div>' +
-          '<div><small>' + esc(bi("Ранг", "Rank")) + '</small><b>' + esc(bi(st.rank.ru, st.rank.en)) + '</b></div>' +
+          '<div><small>' + IC.globe + esc(bi("Страны", "Countries")) + '</small><b>' + st.countriesCount + '</b></div>' +
+          '<div><small>' + IC.org + 'LG</small><b>' + st.visits.length + '</b></div>' +
+          '<div><small>' + IC.dist + esc(bi("Дистанция", "Distance")) + '</small><b>≈ ' + st.km.toLocaleString("ru-RU") + ' ' + esc(bi("км", "km")) + '</b></div>' +
+          '<div><small>' + IC.medal + esc(bi("Ранг", "Rank")) + '</small><b>' + esc(rankTitle) + '</b></div>' +
         '</div>' +
       '</div>';
 
     var bodyHtml = activeTab === "trips" ? renderTripsTab(st)
       : activeTab === "docs" ? renderDocsTab()
       : activeTab === "passport" ? renderPassportTab(st)
-      : renderOverview(st);
+      : renderOverview(st, next);
 
     return '<section class="pf-page"><div class="wrap">' +
       importBanner +
       '<div class="pf-hero">' +
         '<div class="pf-hero-l">' +
-          '<small class="pf-kicker">ESTIEM SPB · ' + esc(isSignedIn() ? (state.auth.mode === "telegram" ? "TELEGRAM VERIFIED" : "TELEGRAM LOCAL") : "PERSONAL ACCOUNT") + '</small>' +
-          '<h1>' + esc(isSignedIn() ? bi("Привет, ", "Hi, ") + shortName() + "!" : bi("Личный кабинет", "Personal Account")) + '</h1>' +
+          '<h1>' + esc(isSignedIn() ? bi("Привет, ", "Hi, ") + shortName() + "! 👋" : bi("Личный кабинет 👋", "Personal Account 👋")) + '</h1>' +
+          '<p class="pf-sub">' + esc(rankTitle + " · " + authTag + " " + memberCode()) + '</p>' +
           '<div class="pf-rank-box">' +
-            '<div class="pf-rank-top"><b>' + esc(bi(st.rank.ru, st.rank.en)) + '</b><span>' + st.xp + ' XP' + (st.rank !== st.nextRank ? ' → ' + st.nextRank.min : '') + '</span></div>' +
+            '<div class="pf-rank-top"><b>' + st.xp + ' XP</b>' + (st.rank !== st.nextRank ? ' <span>/ ' + st.nextRank.min + ' XP</span>' : '') + '</div>' +
             '<div class="pf-bar"><i style="width:' + st.rankPct + '%"></i></div>' +
+            '<small class="pf-xp-left">' + esc(xpLeft > 0 ? bi("Осталось " + xpLeft + " XP до нового уровня", xpLeft + " XP to next rank") : bi("Максимальный уровень достигнут!", "Max rank achieved!")) + '</small>' +
           '</div>' +
           '<div class="pf-hero-btns">' +
-            (!isSignedIn() ? '<button type="button" class="btn pri" data-pf-login>' + tgSvg + '<span>' + esc(bi("Войти через Telegram", "Sign in with Telegram")) + '</span></button>' : '') +
-            '<button type="button" class="btn ' + (isSignedIn() ? "pri" : "line") + '" data-pf-stories>📸 ' + esc(bi("Скачать для Stories (PNG)", "Download Stories PNG")) + '</button>' +
+            (!isSignedIn() ? '<button type="button" class="pf-tg-cta" data-pf-login>' + tgSvg + '<span>' + esc(bi("Войти через Telegram", "Sign in with Telegram")) + '</span></button>' : '') +
+            '<button type="button" class="pf-stories-btn" data-pf-stories>' + IC.cam + '<span>' + esc(bi("Скачать карточку для Stories", "Download Stories Card")) + '</span></button>' +
           '</div>' +
           nextHtml +
         '</div>' +
         '<div class="pf-hero-r">' + idCard + '</div>' +
       '</div>' +
-      '<nav class="pf-tabs" role="tablist">' +
+      '<div class="pf-tabs-wrap"><nav class="pf-tabs" role="tablist">' +
         tabs.map(function (t) {
           return '<button type="button" role="tab" aria-selected="' + (activeTab === t[0]) + '" data-pf-tab="' + t[0] + '">' + esc(t[1]) + '</button>';
         }).join("") +
-      '</nav>' +
+      '</nav></div>' +
       '<div class="pf-body">' + bodyHtml + '</div>' +
     '</div></section>';
   }
@@ -1035,6 +1085,11 @@
       a.download = "estiem-spb-passport-" + (state.auth.username || "member") + ".png";
       document.body.appendChild(a); a.click();
       setTimeout(function () { a.remove(); }, 500);
+      return;
+    }
+    var sl = e.target.closest("[data-pf-setlang]");
+    if (sl) {
+      if (UI.setLang) UI.setLang(sl.dataset.pfSetlang);
       return;
     }
     if (e.target.closest("[data-pf-lang]")) {
