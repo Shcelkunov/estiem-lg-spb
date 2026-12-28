@@ -28,7 +28,15 @@
     org: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
     dist: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19 20 5M14 5h6v6M4 13v6h6"/></svg>',
     medal: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>',
-    tick: '<svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4z" clip-rule="evenodd"/></svg>'
+    tick: '<svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4z" clip-rule="evenodd"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    dl: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>'
   };
 
   function trophyRingSvg(got, total) {
@@ -842,73 +850,104 @@
       var done = cl.items.filter(function (it) { return !!evState[it.id]; }).length;
       var pct = Math.round((done / Math.max(1, cl.items.length)) * 100);
       return '<div class="pf-cl-card">' +
-        '<div class="pf-cl-top"><div><strong>' + esc(cl.title) + '</strong><small>' + esc([cl.city, cl.dates].filter(Boolean).join(" · ")) + '</small></div><span>' + done + '/' + cl.items.length + '</span></div>' +
+        '<div class="pf-cl-top">' +
+          '<div><strong>' + esc(cl.title) + '</strong><small>' + esc([cl.city, cl.dates].filter(Boolean).join(" · ")) + '</small></div>' +
+          '<span class="pf-cl-pill' + (done === cl.items.length ? " is-done" : "") + '">' + done + ' / ' + cl.items.length + '</span>' +
+        '</div>' +
         '<div class="pf-bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="pf-cl-items">' + cl.items.map(function (it) {
           var on = !!evState[it.id];
-          return '<label class="pf-cl-row' + (on ? " done" : "") + '"><input type="checkbox" data-pf-cl="' + esc(evId) + '" data-pf-cid="' + esc(it.id) + '"' + (on ? " checked" : "") + '><span>' + esc(it.label) + (it.due ? ' <em>' + esc(it.due) + '</em>' : '') + '</span></label>';
+          return '<label class="pf-cl-row' + (on ? " done" : "") + '">' +
+            '<input type="checkbox" data-pf-cl="' + esc(evId) + '" data-pf-cid="' + esc(it.id) + '"' + (on ? " checked" : "") + '>' +
+            '<span class="pf-cl-lbl">' + esc(it.label) + '</span>' +
+            (it.due ? '<em>' + esc(it.due) + '</em>' : '') +
+          '</label>';
         }).join("") + '</div>' +
       '</div>';
     }).join("");
 
-    var addClSelect = st.savedEvents.filter(function (e) { return !checks[e.id]; });
+    var pool = st.savedEvents.length ? st.savedEvents : (UI.getUpcomingTrips ? UI.getUpcomingTrips().slice(0, 8) : []);
+    var addClSelect = pool.filter(function (e) { return !checks[e.id]; });
 
     return '<div class="pf-card pf-cl-hub">' +
-        '<div class="pf-hub-h"><div><h3>' + esc(bi("Чек-листы подготовки", "Trip prep checklists")) + '</h3><p>' + esc(bi("Синхронизированы с чатом Нерпы — отмечай шаги в любом месте.", "Synced live with Nerpa chat.")) + '</p></div>' +
-        '<button type="button" class="btn pri" data-pf-ics-all>📅 ' + esc(bi("Все напоминания (.ics)", "All reminders (.ics)")) + '</button></div>' +
-        (clHtml ? '<div class="pf-cl-grid">' + clHtml + '</div>' : '<p class="pf-muted">' + esc(bi("Пока нет чек-листов — создай ниже или попроси Нерпу «Чек-лист подготовки».", "No checklists yet — add one below or ask Nerpa.")) + '</p>') +
-        (addClSelect.length ? '<div class="pf-cl-add"><select id="pf-cl-pick"><option value="">' + esc(bi("Добавить чек-лист для поездки…", "Add checklist for saved trip…")) + '</option>' + addClSelect.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(L(e.title)) + '</option>'; }).join("") + '</select><button type="button" class="btn line" data-pf-cl-add>＋ ' + esc(bi("Создать", "Create")) + '</button></div>' : '') +
+        '<div class="pf-hub-h">' +
+          '<div class="pf-hub-title"><span class="pf-h-ico">' + IC.check + '</span><div><h3>' + esc(bi("Чек-листы подготовки", "Trip prep checklists")) + '</h3><p>' + esc(bi("Синхронизированы с чатом Нерпы — отмечай шаги прямо здесь.", "Synced live with Nerpa chat.")) + '</p></div></div>' +
+          '<button type="button" class="pf-pill-pri" data-pf-ics-all>' + IC.cal + '<span>' + esc(bi("Все напоминания (.ics)", "All reminders (.ics)")) + '</span></button>' +
+        '</div>' +
+        (clHtml
+          ? '<div class="pf-cl-grid">' + clHtml + '</div>'
+          : '<div class="pf-empty-box"><p>' + esc(bi("Пока нет активных чек-листов. Выбери поездку ниже или попроси Нерпу собрать план подготовки.", "No checklists yet. Pick a trip below or ask Nerpa to build a prep plan.")) + '</p></div>') +
+        (addClSelect.length
+          ? '<div class="pf-cl-add"><select id="pf-cl-pick"><option value="">' + esc(bi("Создать чек-лист для поездки…", "Create checklist for a trip…")) + '</option>' + addClSelect.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(L(e.title)) + '</option>'; }).join("") + '</select><button type="button" class="pf-pill-btn" data-pf-cl-add>＋ ' + esc(bi("Добавить", "Add")) + '</button></div>'
+          : '') +
       '</div>' +
-      '<div class="pf-my-wrap">' + (UI.getMyTripsHtml ? UI.getMyTripsHtml() : "") + '</div>';
+      '<div class="pf-my-wrap is-trips-only">' + (UI.getMyTripsHtml ? UI.getMyTripsHtml() : "") + '</div>';
   }
 
   function renderDocsTab() {
     var pMon = monthsUntil(state.docs.passportExp);
     var sDays = daysUntil(state.docs.schengenExp);
     var passMsg = !state.docs.passportExp
-      ? bi("Укажи дату окончания загранпаспорта — радар проверит каждую поездку.", "Enter your passport expiry date to unlock trip checks.")
+      ? bi("Укажи дату окончания загранпаспорта — радар проверит каждую поездку.", "Enter your passport expiry date to check every trip.")
       : pMon < 0 ? bi("Срок действия загранпаспорта истёк!", "Your passport has expired!")
-      : pMon < 6 ? bi("Осталось меньше 6 мес. (" + pMon + " мес.) — пора менять для Шенгена!", "Less than 6 months left (" + pMon + "m) — renew before Schengen!")
+      : pMon < 6 ? bi("Осталось меньше 6 мес. (" + pMon + " мес.) — пора менять для Шенгена.", "Less than 6 months left (" + pMon + "m) — renew before Schengen.")
       : bi("Загран в порядке: ещё ~" + pMon + " мес.", "Passport valid: ~" + pMon + " months left.");
 
     var schMsg = !state.docs.schengenExp
-      ? bi("Нет действующего Шенгена — сначала покажем безвизовые направления.", "No Schengen added — visa-free hubs will be highlighted first.")
+      ? bi("Шенген не указан — сначала подсветим безвизовые направления.", "No Schengen added — visa-free hubs highlighted first.")
       : sDays < 0 ? bi("Шенгенская виза истекла.", "Schengen visa has expired.")
-      : bi("Шенген действует ещё " + sDays + " дн.", "Schengen valid for " + sDays + " more days.");
+      : bi("Шенген активен ещё " + sDays + " дн.", "Schengen valid for " + sDays + " more days.");
 
     var trips = UI.getUpcomingTrips ? UI.getUpcomingTrips() : [];
     var ready = trips.filter(function (e) { var r = evalEventRadar(e); return r && r.level === "ok"; }).slice(0, 6);
 
     var draftsHtml = state.drafts.map(function (d, i) {
+      var words = String(d.text || "").trim() ? String(d.text).trim().split(/\s+/).length : 0;
       return '<div class="pf-draft">' +
-        '<div class="pf-draft-top"><div><strong>' + esc(d.title) + '</strong><small>' + esc(d.updatedAt || "") + '</small></div>' +
-        '<div class="pf-draft-act"><button type="button" data-pf-copy-draft="' + i + '">📋 ' + esc(bi("Копия", "Copy")) + '</button><button type="button" data-pf-del-draft="' + i + '" aria-label="' + esc(bi("Удалить", "Delete")) + '">×</button></div></div>' +
+        '<div class="pf-draft-top">' +
+          '<div><strong>' + esc(d.title) + '</strong><small>' + esc((d.updatedAt || "") + (words ? " · " + words + " " + bi("слов", "words") : "")) + '</small></div>' +
+          '<div class="pf-draft-act">' +
+            '<button type="button" class="pf-pill-sm" data-pf-copy-draft="' + i + '">' + IC.copy + '<span>' + esc(bi("Копия", "Copy")) + '</span></button>' +
+            '<button type="button" class="pf-pill-sm is-danger" data-pf-del-draft="' + i + '" aria-label="' + esc(bi("Удалить", "Delete")) + '">' + IC.trash + '</button>' +
+          '</div>' +
+        '</div>' +
         '<textarea data-pf-edit-draft="' + i + '" rows="5">' + esc(d.text) + '</textarea>' +
       '</div>';
     }).join("");
 
     return '<div class="pf-bento">' +
       '<div class="pf-card pf-radar-card">' +
-        '<h3>🛂 ' + esc(bi("Визовый и паспортный радар", "Visa & passport radar")) + '</h3>' +
-        '<p class="pf-muted">' + esc(bi("Хранится строго локально в твоём браузере — без отправки номеров документов.", "Stored strictly locally in your browser — no document numbers needed.")) + '</p>' +
+        '<div class="pf-hub-h">' +
+          '<div class="pf-hub-title"><span class="pf-h-ico">' + IC.shield + '</span><div><h3>' + esc(bi("Визовый и паспортный радар", "Visa & passport radar")) + '</h3><p>' + esc(bi("Проверка сроков действия под все события ESTIEM.", "Checks document validity across all ESTIEM events.")) + '</p></div></div>' +
+          '<span class="pf-priv-pill">' + esc(bi("Локально", "Local only")) + '</span>' +
+        '</div>' +
         '<div class="pf-grid2">' +
           '<label><span>' + esc(bi("Загранпаспорт до", "Passport valid until")) + '</span><input type="date" id="pf-pass-exp" value="' + esc(state.docs.passportExp) + '"></label>' +
           '<label><span>' + esc(bi("Шенген до (если есть)", "Schengen valid until")) + '</span><input type="date" id="pf-sch-exp" value="' + esc(state.docs.schengenExp) + '"></label>' +
         '</div>' +
         '<div class="pf-r-alerts">' +
-          '<div class="pf-alert ' + (!state.docs.passportExp ? "" : pMon < 0 ? "bad" : pMon < 6 ? "warn" : "ok") + '">📘 ' + esc(passMsg) + '</div>' +
-          '<div class="pf-alert ' + (!state.docs.schengenExp ? "" : sDays < 0 ? "bad" : "ok") + '">🇪🇺 ' + esc(schMsg) + '</div>' +
+          '<div class="pf-alert ' + (!state.docs.passportExp ? "" : pMon < 0 ? "bad" : pMon < 6 ? "warn" : "ok") + '"><i class="pf-dot"></i><span>' + esc(passMsg) + '</span></div>' +
+          '<div class="pf-alert ' + (!state.docs.schengenExp ? "" : sDays < 0 ? "bad" : "ok") + '"><i class="pf-dot"></i><span>' + esc(schMsg) + '</span></div>' +
         '</div>' +
-        (ready.length ? '<div class="pf-ready"><h4>' + esc(bi("Куда можно лететь прямо сейчас:", "Ready to fly right now:")) + '</h4><div class="pf-ready-list">' +
-          ready.map(function (ev) {
-            var c = ev.city ? UI.getSite().cities[ev.city] : null;
-            return '<button type="button" class="pf-ready-pill" data-info="' + esc(ev.id) + '">' + (c ? UI.flag(c.flag) + " " : "") + esc(L(ev.title)) + '</button>';
-          }).join("") + '</div></div>' : '') +
+        (ready.length
+          ? '<div class="pf-ready"><div class="pf-ready-h"><h4>' + esc(bi("Куда можно лететь прямо сейчас", "Ready to fly right now")) + '</h4><a href="#/travel">' + esc(bi("Весь каталог →", "All trips →")) + '</a></div><div class="pf-ready-list">' +
+            ready.map(function (ev) {
+              var c = ev.city ? UI.getSite().cities[ev.city] : null;
+              return '<button type="button" class="pf-ready-pill" data-info="' + esc(ev.id) + '">' + (c ? UI.flag(c.flag) + " " : "") + '<span>' + esc(L(ev.title)) + '</span></button>';
+            }).join("") + '</div></div>'
+          : '') +
       '</div>' +
       '<div class="pf-card pf-vault-card">' +
-        '<div class="pf-hub-h"><div><h3>✉ ' + esc(bi("Копилка мотивационных писем", "Motivation letter vault")) + '</h3><p class="pf-muted">' + esc(bi("Сохраняй черновики из Нерпы и дорабатывай под новые заявки.", "Save drafts from Nerpa and reuse them across applications.")) + '</p></div>' +
-        '<button type="button" class="btn line" data-pf-new-draft>＋ ' + esc(bi("Новый", "New")) + '</button></div>' +
-        (draftsHtml ? '<div class="pf-draft-list">' + draftsHtml + '</div>' : '<p class="pf-muted">' + esc(bi("Пока пусто. Напиши Нерпе «Мотивационное письмо» и нажми «В кабинет»!", "Empty yet. Ask Nerpa for a motivation letter and hit Save!")) + '</p>') +
+        '<div class="pf-hub-h">' +
+          '<div class="pf-hub-title"><span class="pf-h-ico">' + IC.mail + '</span><div><h3>' + esc(bi("Копилка мотивационных писем", "Motivation letter vault")) + '</h3><p>' + esc(bi("Сохраняй черновики из Нерпы и редактируй под заявки.", "Save drafts from Nerpa and tailor for new events.")) + '</p></div></div>' +
+          '<div class="pf-vault-btns">' +
+            '<button type="button" class="pf-pill-btn" data-pf-nerpa-mot>' + IC.spark + '<span>' + esc(bi("Нерпа", "Nerpa")) + '</span></button>' +
+            '<button type="button" class="pf-pill-btn" data-pf-new-draft>＋ ' + esc(bi("Новый", "New")) + '</button>' +
+          '</div>' +
+        '</div>' +
+        (draftsHtml
+          ? '<div class="pf-draft-list">' + draftsHtml + '</div>'
+          : '<div class="pf-empty-box"><p>' + esc(bi("Здесь будут храниться твои мотивационные письма на английском.", "Your English motivation letter drafts will live here.")) + '</p><button type="button" class="pf-pill-pri" data-pf-nerpa-mot>' + IC.spark + '<span>' + esc(bi("Собрать письмо с Нерпой", "Draft with Nerpa")) + '</span></button></div>') +
       '</div>' +
     '</div>';
   }
@@ -917,42 +956,44 @@
     var badges = st.stampDefs.map(function (s) {
       var date = st.siteStamps[s.id];
       return '<div class="pf-badge' + (date ? " got" : "") + '" style="--bc:' + s.color + '">' +
-        '<span>' + esc(s.code) + '</span><b>' + esc(bi(s.ru, s.en)) + '</b><small>' + esc(date || bi(s.hintRu, s.hintEn)) + '</small></div>';
+        '<div class="pf-badge-top"><span>' + esc(s.code) + '</span>' + (date ? '<em class="pf-b-ok">' + IC.tick + '</em>' : '') + '</div>' +
+        '<b>' + esc(bi(s.ru, s.en)) + '</b>' +
+        '<small>' + esc(date || bi(s.hintRu, s.hintEn)) + '</small>' +
+      '</div>';
     }).join("");
 
     var tUrl = buildTransferUrl();
 
     return '<div class="pf-bento">' +
       '<div class="pf-card">' +
-        '<h3>🏅 ' + esc(bi("Ачивки сайта", "Site achievements")) + ' (' + st.siteGot + '/' + st.siteTotal + ')</h3>' +
+        '<div class="pf-hub-h">' +
+          '<div class="pf-hub-title"><div><h3>' + esc(bi("Ачивки сайта", "Site achievements")) + '</h3><p>' + esc(bi("Коллекционные чернильные штампы за активность на сайте.", "Collectible ink stamps earned across the site.")) + '</p></div></div>' +
+          '<span class="pf-kpi-ic is-ring">' + trophyRingSvg(st.siteGot, st.siteTotal) + '</span>' +
+        '</div>' +
         '<div class="pf-badges">' + badges + '</div>' +
       '</div>' +
       '<div class="pf-card">' +
-        '<h3>☁ ' + esc(bi("Синхронизация и перенос на телефон", "Sync & phone transfer")) + '</h3>' +
-        '<p class="pf-muted">' + esc(state.auth.mode === "telegram"
-          ? bi("Подтверждён Telegram-вход. Профиль готов к облачной синхронизации.", "Telegram verified. Ready for cloud sync.")
-          : bi("Сейчас включён локальный режим. Перенеси профиль на другое устройство ссылкой или JSON.", "Local mode active. Transfer to another device via link or JSON.")) + '</p>' +
+        '<div class="pf-hub-h">' +
+          '<div class="pf-hub-title"><span class="pf-h-ico">' + IC.cloud + '</span><div><h3>' + esc(bi("Синхронизация и перенос", "Sync & phone transfer")) + '</h3><p>' + esc(state.auth.mode === "telegram"
+            ? bi("Telegram подтверждён · облачная синхронизация готова.", "Telegram verified · cloud sync ready.")
+            : bi("Локальный режим · переноси профиль ссылкой или JSON.", "Local mode · transfer via link or JSON backup.")) + '</p></div></div>' +
+        '</div>' +
         (syncMsg ? '<div class="pf-sync-msg">' + esc(syncMsg) + '</div>' : '') +
         '<div class="pf-sync-btns">' +
-          '<button type="button" class="btn pri" data-pf-sync>☁ ' + esc(bi("Синхронизировать", "Sync now")) + '</button>' +
-          '<button type="button" class="btn line" data-pf-export>↓ ' + esc(bi("Скачать полный JSON", "Export full JSON")) + '</button>' +
-          '<button type="button" class="btn line" data-pf-import-btn>↑ ' + esc(bi("Загрузить JSON", "Import JSON")) + '</button>' +
+          '<button type="button" class="pf-save-btn" data-pf-sync>' + esc(bi("Синхронизировать", "Sync now")) + '</button>' +
+          '<button type="button" class="pf-pill-btn" data-pf-export>' + IC.dl + '<span>JSON</span></button>' +
+          '<button type="button" class="pf-pill-btn" data-pf-import-btn>' + IC.upload + '<span>' + esc(bi("Загрузить", "Import")) + '</span></button>' +
           '<input type="file" id="pf-import-file" accept="application/json" hidden>' +
         '</div>' +
         '<div class="pf-transfer">' +
           renderQrPreviewSvg(tUrl) +
-          '<div><strong>' + esc(bi("Ссылка переноса на телефон", "Phone transfer link")) + '</strong>' +
-          '<p>' + esc(bi("Открой эту ссылку на телефоне — приедут профиль, документы, штампы LG и ачивки.", "Open this link on your phone to bring profile, docs, LG stamps and badges.")) + '</p>' +
-          '<button type="button" class="btn line" data-pf-copy-link>📋 ' + esc(bi("Скопировать ссылку", "Copy transfer link")) + '</button></div>' +
+          '<div class="pf-tr-body"><strong>' + esc(bi("Перенос на телефон", "Phone transfer link")) + '</strong>' +
+          '<p>' + esc(bi("Открой ссылку на телефоне — приедут профиль, радар документов, штампы LG и ачивки.", "Open on your phone to bring profile, visa radar, LG stamps and badges.")) + '</p>' +
+          '<button type="button" class="pf-pill-btn" data-pf-copy-link>' + IC.copy + '<span>' + esc(bi("Скопировать ссылку", "Copy transfer link")) + '</span></button></div>' +
         '</div>' +
       '</div>' +
     '</div>' +
-    '<div class="pf-card pf-lg-sum">' +
-      '<h3>🛂 ' + esc(bi("Штампы локальных групп", "Local Group stamps")) + ' · ' + st.visits.length + ' LG · ≈ ' + st.km.toLocaleString("ru-RU") + ' ' + esc(bi("км", "km")) + '</h3>' +
-      (st.visits.length
-        ? '<div class="pf-lg-pills">' + st.visits.map(function (v) { return '<span>' + esc(v.name + " · " + v.label) + '</span>'; }).join("") + '</div>'
-        : '<p class="pf-muted">' + esc(bi("Добавляй штампы во вкладке «Поездки и чек-листы» → ESTIEM Passport.", "Add stamps under Trips & Checklists → ESTIEM Passport.")) + '</p>') +
-    '</div>';
+    '<div class="pf-my-wrap is-passport-only">' + (UI.getMyTripsHtml ? UI.getMyTripsHtml() : "") + '</div>';
   }
 
   /* ---------- Main Page Renderer ---------- */
@@ -1104,6 +1145,12 @@
         cs[sel.value] = cs[sel.value] || {};
         window.ESTIEM_PLAY.setCheckStore(cs);
         UI.renderNow();
+      }
+      return;
+    }
+    if (e.target.closest("[data-pf-nerpa-mot]")) {
+      if (window.ESTIEM_PLAY && window.ESTIEM_PLAY.openAssistant) {
+        window.ESTIEM_PLAY.openAssistant(bi("Напиши мотивационное письмо", "Write a motivation letter"));
       }
       return;
     }
