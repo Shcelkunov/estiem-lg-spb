@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-28T15:04:57.669Z",
+  "updated": "2026-12-29T14:12:42.654Z",
   "events": [
     {
       "id": 7021,
@@ -55,7 +55,7 @@ window.EVENT_FEED = {
         51.7075,
         8.7671
       ],
-      "registered": 27
+      "registered": 28
     },
     {
       "id": 7043,
@@ -115,7 +115,7 @@ window.EVENT_FEED = {
         48.1529,
         11.5565
       ],
-      "registered": 3,
+      "registered": 5,
       "cover": "https://estiem.blob.core.windows.net/localgroup-default/49-Munich--bg-2020-1-27-165457..jpg"
     },
     {
@@ -182,7 +182,8 @@ window.EVENT_FEED = {
       "gps": [
         59.3959,
         24.6714
-      ]
+      ],
+      "registered": 16
     },
     {
       "id": 7064,
@@ -217,7 +218,7 @@ window.EVENT_FEED = {
         41.1779,
         -8.5979
       ],
-      "registered": 4
+      "registered": 6
     },
     {
       "id": 7099,
@@ -296,7 +297,7 @@ window.EVENT_FEED = {
     {
       "id": 7105,
       "name": "22nd International Supply Chain Camp",
-      "place": "Istanbul",
+      "place": "Istanbul-Yildiz",
       "lg": "Istanbul-Yildiz",
       "type": 28,
       "start": "2027-02-07",
@@ -503,7 +504,7 @@ window.EVENT_FEED = {
         65.618,
         22.1402
       ],
-      "registered": 10
+      "registered": 11
     },
     {
       "id": 7065,
@@ -528,7 +529,7 @@ window.EVENT_FEED = {
     {
       "id": 7107,
       "name": "Beauty of Chaos Activity Week",
-      "place": "Istanbul",
+      "place": "Istanbul-Yildiz",
       "lg": "Istanbul-Yildiz",
       "type": 10,
       "start": "2027-03-14",
@@ -543,6 +544,7 @@ window.EVENT_FEED = {
         41.0521,
         29.0107
       ],
+      "excerpt": "Two continents, centuries of history, countless cultures, endless cups of tea and a little too much traffic. Somehow, it all works together. A place where mosques, churches and synagogues share the same neighbourhoods, where centuries-old traditions are still part of everyday life, and where every street has a different story to tell. And for six days, you’ll be part of this chaos.",
       "cover": "https://estiem.blob.core.windows.net/event7107/7107-header-0-2026-12-28-11-10-57.webp"
     },
     {
@@ -636,7 +638,8 @@ window.EVENT_FEED = {
       "gps": [
         51.0293,
         13.729
-      ]
+      ],
+      "excerpt": "Come together with your fellow Danubians for 3 amazing days of regional spirit, creativity and fresh ideas in beautiful Dresden! Picture good company, long conversations, plenty of laughs and a region full of lovely people who can't wait to meet you. That's ReCoM! It's also your chance to have a say in where the Danubian Region is heading next. Together, we'll explore how we can grow as a region, strengthen our Local Groups and support each other along the way. Through interactive sessions, you'll learn how to organise great events, become a more involved LG member and bring new ideas back home."
     },
     {
       "id": 7061,
