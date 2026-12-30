@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-29T14:12:42.654Z",
+  "updated": "2026-12-30T13:23:36.236Z",
   "events": [
     {
       "id": 7021,
@@ -115,7 +115,7 @@ window.EVENT_FEED = {
         48.1529,
         11.5565
       ],
-      "registered": 5,
+      "registered": 6,
       "cover": "https://estiem.blob.core.windows.net/localgroup-default/49-Munich--bg-2020-1-27-165457..jpg"
     },
     {
@@ -312,8 +312,28 @@ window.EVENT_FEED = {
         41.0521,
         29.0107
       ],
-      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png",
-      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants."
+      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants.",
+      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png"
+    },
+    {
+      "id": 7108,
+      "name": "Public Relations Coordination Meeting",
+      "place": "Grenoble",
+      "lg": "Grenoble",
+      "type": 7,
+      "start": "2027-02-09",
+      "end": "2027-02-14",
+      "opens": "2026-12-28",
+      "deadline": "2027-01-08",
+      "max": null,
+      "cancel": "2027-01-13",
+      "fee": 75,
+      "groupId": 30,
+      "gps": [
+        45.1885,
+        5.7245
+      ],
+      "cover": "https://estiem.blob.core.windows.net/localgroup-default/30-Grenoble--bg-2020-1-27-165456..jpg"
     },
     {
       "id": 7089,
@@ -326,14 +346,14 @@ window.EVENT_FEED = {
       "opens": "2026-12-01",
       "deadline": "2026-12-27",
       "max": null,
-      "cancel": "2027-01-03",
+      "cancel": "2027-01-07",
       "fee": 100,
       "groupId": 32,
       "gps": [
         53.5666,
         9.9846
       ],
-      "registered": 2
+      "registered": 16
     },
     {
       "id": 7083,
@@ -484,7 +504,8 @@ window.EVENT_FEED = {
       "gps": [
         63.4175,
         10.4043
-      ]
+      ],
+      "registered": 20
     },
     {
       "id": 7086,
@@ -558,7 +579,7 @@ window.EVENT_FEED = {
       "opens": "2026-12-16",
       "deadline": "2027-02-01",
       "max": null,
-      "cancel": "2027-02-15",
+      "cancel": "2027-03-01",
       "fee": 95,
       "groupId": 124,
       "gps": [
