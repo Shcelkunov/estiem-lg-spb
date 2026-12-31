@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-30T13:23:36.236Z",
+  "updated": "2026-12-31T13:39:20.899Z",
   "events": [
     {
       "id": 7021,
@@ -312,8 +312,8 @@ window.EVENT_FEED = {
         41.0521,
         29.0107
       ],
-      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants.",
-      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png"
+      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png",
+      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants."
     },
     {
       "id": 7108,
@@ -353,7 +353,7 @@ window.EVENT_FEED = {
         53.5666,
         9.9846
       ],
-      "registered": 16
+      "registered": 15
     },
     {
       "id": 7083,
@@ -509,23 +509,23 @@ window.EVENT_FEED = {
     },
     {
       "id": 7086,
-      "name": "Leaders Motivational Weekend 2027 part I",
+      "name": "Leaders Motivational Weekend",
       "place": "Northernmost LG AHA!",
       "lg": "Lulea",
       "type": 7,
       "start": "2027-03-04",
       "end": "2027-03-07",
       "opens": "2026-12-01",
-      "deadline": "2027-01-01",
+      "deadline": "2027-01-31",
       "max": null,
-      "cancel": "2027-01-05",
+      "cancel": "2027-02-07",
       "fee": 75,
       "groupId": 45,
       "gps": [
         65.618,
         22.1402
       ],
-      "registered": 11
+      "registered": 12
     },
     {
       "id": 7065,
@@ -566,7 +566,7 @@ window.EVENT_FEED = {
         29.0107
       ],
       "excerpt": "Two continents, centuries of history, countless cultures, endless cups of tea and a little too much traffic. Somehow, it all works together. A place where mosques, churches and synagogues share the same neighbourhoods, where centuries-old traditions are still part of everyday life, and where every street has a different story to tell. And for six days, you’ll be part of this chaos.",
-      "cover": "https://estiem.blob.core.windows.net/event7107/7107-header-0-2026-12-28-11-10-57.webp"
+      "cover": "https://estiem.blob.core.windows.net/event7107/7107-header-0-2026-12-30-18-53-48.webp"
     },
     {
       "id": 7100,
