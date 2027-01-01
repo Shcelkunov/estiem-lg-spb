@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2026-12-31T13:39:20.899Z",
+  "updated": "2027-01-01T14:09:39.407Z",
   "events": [
     {
       "id": 7021,
@@ -505,7 +505,7 @@ window.EVENT_FEED = {
         63.4175,
         10.4043
       ],
-      "registered": 20
+      "registered": 19
     },
     {
       "id": 7086,
