@@ -1,5 +1,5 @@
 window.EVENT_FEED = {
-  "updated": "2027-01-01T14:09:39.407Z",
+  "updated": "2027-01-02T12:47:48.134Z",
   "events": [
     {
       "id": 7021,
@@ -36,26 +36,6 @@ window.EVENT_FEED = {
         8.7671
       ],
       "registered": 8
-    },
-    {
-      "id": 7071,
-      "name": "Silvexitus - NYE",
-      "place": "Paderborn",
-      "lg": "Paderborn",
-      "type": 27,
-      "start": "2026-12-31",
-      "end": "2027-01-01",
-      "opens": "2026-11-14",
-      "deadline": "2026-11-26",
-      "max": null,
-      "cancel": "2026-11-29",
-      "fee": 50,
-      "groupId": 54,
-      "gps": [
-        51.7075,
-        8.7671
-      ],
-      "registered": 28
     },
     {
       "id": 7043,
@@ -237,7 +217,8 @@ window.EVENT_FEED = {
       "gps": [
         50.637,
         5.5631
-      ]
+      ],
+      "registered": 11
     },
     {
       "id": 7059,
@@ -312,8 +293,8 @@ window.EVENT_FEED = {
         41.0521,
         29.0107
       ],
-      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png",
-      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants."
+      "excerpt": "What is the 22nd International Supply Chain Camp? International Supply Chain Camp (SCC), Türkiye’s sole international and most prestigious supply chain and logistics event, has been honored with the “Best Concept Event” award in 2023 and 2024. As it does every year, it brings together professionals from the supply chain and logistics sector with eager students from all around the world. With over two decades of experience, knowledge, and an expanding global network, we are proud to continue this tradition and offer unique opportunities to our participants.",
+      "cover": "https://estiem.blob.core.windows.net/event7105/7105-header-0-2026-12-23-21-28-53.png"
     },
     {
       "id": 7108,
@@ -505,7 +486,7 @@ window.EVENT_FEED = {
         63.4175,
         10.4043
       ],
-      "registered": 19
+      "registered": 20
     },
     {
       "id": 7086,
@@ -565,8 +546,8 @@ window.EVENT_FEED = {
         41.0521,
         29.0107
       ],
-      "excerpt": "Two continents, centuries of history, countless cultures, endless cups of tea and a little too much traffic. Somehow, it all works together. A place where mosques, churches and synagogues share the same neighbourhoods, where centuries-old traditions are still part of everyday life, and where every street has a different story to tell. And for six days, you’ll be part of this chaos.",
-      "cover": "https://estiem.blob.core.windows.net/event7107/7107-header-0-2026-12-30-18-53-48.webp"
+      "cover": "https://estiem.blob.core.windows.net/event7107/7107-header-0-2026-12-30-18-53-48.webp",
+      "excerpt": "Two continents, centuries of history, countless cultures, endless cups of tea and a little too much traffic. Somehow, it all works together. A place where mosques, churches and synagogues share the same neighbourhoods, where centuries-old traditions are still part of everyday life, and where every street has a different story to tell. And for six days, you’ll be part of this chaos."
     },
     {
       "id": 7100,
